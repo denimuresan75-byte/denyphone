@@ -332,6 +332,9 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
     <button type="button" class="voce-menu" data-vai="s-installa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Installa sul dispositivo</span><span class="chev" aria-hidden="true">›</span></button>
     <button type="button" class="voce-menu" data-vai="s-condividi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a3 3 0 1 0 0-.01M6 15a3 3 0 1 0 0-.01M18 22a3 3 0 1 0 0-.01M8.6 13.5l6.8-4M8.6 16.5l6.8 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Condividi</span><span class="chev" aria-hidden="true">›</span></button>
   </div>
+  <button type="button" class="ko" id="mn-esci" hidden style="width:100%;margin-top:.8rem">Esci dalla classe</button>
+  <p class="nota" id="mn-classe"></p>
+
   <h2>Chiamate dal vivo</h2>
   <h3 id="ia-t">Annunci dello screen reader</h3>
   <div class="scelte2" role="group" aria-labelledby="ia-t">
@@ -464,7 +467,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <div class="riga">
     <button type="button" class="ok" id="ci-comincia">Comincia esercitazione</button>
     <button type="button" class="pri" id="ci-risultati">I miei risultati</button>
-    <button type="button" id="ci-esci">Esci dalla classe</button>
+    <button type="button" class="ko" id="ci-esci">Esci dalla classe</button>
   </div>
 </section>
 
@@ -472,7 +475,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 <section class="schermo" id="s-attesa" hidden>
   <h1 tabindex="-1">Richiesta inviata</h1>
   <p id="at-testo" class="avviso">Aspetta che il docente ti ammetta nella classe.</p>
-  <button type="button" id="at-esci">Annulla</button>
+  <button type="button" class="ko" id="at-esci">Esci dalla classe</button>
 </section>
 
 <!-- SCEGLI ESERCITAZIONE -->
@@ -549,7 +552,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 <!-- APP CHIUSA -->
 <section class="schermo" id="s-chiusa" hidden>
   <h1 tabindex="-1">Denyphone è chiusa</h1>
-  <p>Hai chiuso le chiamate e il collegamento con la classe.</p>
+  <p>Hai chiuso le chiamate e il collegamento.</p>
   <p id="ch-testo"></p>
   <button type="button" class="ok" id="ch-riapri">Riapri Denyphone</button>
 </section>
@@ -1232,30 +1235,39 @@ function tabClasse(box,X){
   box.append(el('div',{class:'riga'},el('button',{'data-k':'exp',onclick:()=>scarica('classe-'+S.code+'.json',new Blob([JSON.stringify(S)],{type:'application/json'})),text:'Scarica il file della classe'})),
    el('label',{for:'imp-f',text:'Carica il file di una classe'}),f);
   box.append(el('div',{class:'riga',style:'margin-top:1rem'},el('button',{class:'ko','data-k':'del',onclick:async()=>{if(await chiedi('Cancellare tutte le chiamate, le manovre e le valutazioni? I corsisti restano.'))agisci('cancellaRisultati')},text:'Cancella tutti i risultati'})))}
- box.append(el('div',{class:'riga',style:'margin-top:1rem'},el('button',{'data-k':'esci',onclick:async()=>{if(isHub&&!DEMO&&!await chiedi('Se esci, i corsisti non possono più collegarsi finché non rientri. Uscire?'))return;LS.del('dny_doc');chiudiTutto();chiudiRete();D.S=null;aHome()},text:'Esci dall\'area docenti'})))}
+ box.append(el('div',{class:'riga',style:'margin-top:1rem'},el('button',{'data-k':'esci',class:'ko',onclick:()=>esciClasse(),text:'Esci dalla classe'})))}
 
 /* ---------- CORSISTI ---------- */
 const STU={stato:null};
 function apriCorsisti(){const s=LS.get('dny_stud',null);const q=new URLSearchParams(location.search).get('classe');
  if(s&&s.token&&(!q||q.toUpperCase()===s.code)){if(!peer||isHub||D.S)entraCorsista(s.code,s.nome,s.token);return vai('s-corsista-info')}
- if(STU.stato==='attesa')return vai('s-attesa');
+ if(STU.stato==='attesa'||(s&&s.attesa&&!s.token)){if(!peer&&s)entraCorsista(s.code,s.nome,null);$('#at-testo').textContent='Hai già chiesto di entrare nella classe '+(s?s.code:'')+'. Aspetta che il docente ti ammetta: il telefono te lo dirà.';return vai('s-attesa')}
  if(q)$('#c-codice').value=q.toUpperCase();else if(s)$('#c-codice').value=s.code;if(s)$('#c-nome').value=s.nome;vai('s-corsista')}
 $('#h-corsisti').onclick=apriCorsisti;$('#in-corsista').onclick=apriCorsisti;
 MOSTRA['s-corsista-info']=()=>{const s=LS.get('dny_stud',{});$('#ci-testo').textContent='Sei nella classe '+(s.code||'')+' come '+(s.nome||'')+'.'};
 $('#f-corsista').onsubmit=ev=>{ev.preventDefault();const code=$('#c-codice').value.trim().toUpperCase().replace(/\s/g,''),n=$('#c-nome').value.trim();
  if(!code||!n)return annuncia('Scrivi il codice della classe e il tuo nome e cognome.',true);
  const s=LS.get('dny_stud',null);entraCorsista(code,n,s&&s.code===code?s.token:null,true)};
-async function entraCorsista(code,nome,token,mostraAttesa){chiudiRete();D.S=null;CODE=code;LS.set('dny_stud',{code,nome,token});STU.stato='collego';
+async function entraCorsista(code,nome,token,mostraAttesa){chiudiRete();D.S=null;CODE=code;const prec=LS.get('dny_stud',{})||{};LS.set('dny_stud',{code,nome,token,attesa:!token&&(prec.attesa||!!mostraAttesa)});STU.stato=token?'collego':'attesa';
  if(mostraAttesa){$('#at-testo').textContent='Mi collego alla classe '+code+'...';vai('s-attesa')}
  try{peer=await apriPeer()}catch(e){reteTesto('Non riesco a collegarmi a internet. Controlla la connessione e riprova.');$('#at-testo').textContent='Non riesco a collegarmi a internet. Controlla la connessione e riprova.';return}
  ON_OPEN=()=>aHub({t:'join',nome,token});collegaHub()}
 function esitoIngresso(m){const s=LS.get('dny_stud',{});STU.stato=m.stato;
  if(m.stato==='ammesso'){LS.set('dny_stud',{code:m.codice||s.code,nome:m.nome,token:m.token});
   if(CUR==='s-attesa'||CUR==='s-corsista'){annuncia('Il docente ti ha ammesso. Sei nella classe, '+m.nome+'.',true);STORIA.length=0;STORIA.push('s-home');mostra('s-corsista-info')}}
- else if(m.stato==='attesa'){$('#at-testo').textContent='Richiesta inviata. Aspetta che il docente ti ammetta nella classe: il telefono te lo dirà.';annuncia($('#at-testo').textContent)}
- else{const t=m.stato==='pieno'?'La classe è piena: massimo 20 corsisti.':'Il docente non ti ha ammesso in questa classe.';$('#at-testo').textContent=t;annuncia(t,true);LS.set('dny_stud',{code:s.code,nome:s.nome});chiudiRete()}}
-$('#at-esci').onclick=()=>{chiudiRete();STU.stato=null;aHome()};
-$('#ci-esci').onclick=async()=>{if(!await chiedi('Uscire dalla classe? Per rientrare il docente dovrà ammetterti di nuovo.'))return;chiudiTutto();LS.del('dny_stud');chiudiRete();STU.stato=null;aHome()};
+ else if(m.stato==='attesa'){LS.set('dny_stud',{code:s.code,nome:s.nome,token:null,attesa:true});$('#at-testo').textContent='Richiesta inviata. Aspetta che il docente ti ammetta nella classe: il telefono te lo dirà.';annuncia($('#at-testo').textContent)}
+ else{const t=m.stato==='pieno'?'La classe è piena: massimo 20 corsisti.':'Il docente non ti ha ammesso in questa classe.';$('#at-testo').textContent=t;annuncia(t,true);LS.set('dny_stud',{code:s.code,nome:s.nome,token:null,attesa:false});chiudiRete()}}
+async function esciClasse(){const stud=LS.get('dny_stud',null);const doc=LS.get('dny_doc',null);
+ if(!stud&&!doc)return annuncia('Non sei in nessuna classe.',true);
+ const chi=doc&&D.S?'docente':'corsista';
+ if(!await chiedi('Vuoi uscire dalla classe?'))return annuncia('Resti nella classe.');
+ const seconda=chi==='docente'?'Vuoi davvero uscire? Per rientrare dovrai scrivere di nuovo codice della classe, nome e password.'+(isHub?' Finché non rientri, i corsisti non possono collegarsi.':''):'Vuoi davvero uscire? Per rientrare dovrai scrivere di nuovo codice e nome, e il docente dovrà ammetterti di nuovo.';
+ if(!await chiedi(seconda))return annuncia('Resti nella classe.');
+ SOLO.stop();chiudiTutto();rilasciaMic();TEL.attivo=false;chiudiRete();
+ if(chi==='docente'){LS.del('dny_doc');D.S=null}else LS.del('dny_stud');STU.stato=null;
+ annuncia('Uscita dalla classe fatta.',true);aHome()}
+$('#at-esci').onclick=esciClasse;$('#mn-esci').onclick=esciClasse;
+$('#ci-esci').onclick=esciClasse;
 $('#ci-comincia').onclick=()=>comincia();
 
 /* ---------- COMINCIA ESERCITAZIONE ---------- */
@@ -1723,7 +1735,7 @@ MOSTRA['s-condividi']=()=>{const url=linkApp(),txt='Ti mando Denyphone, il simul
 $('#b-chiudi-app').onclick=async()=>{const t=isHub?'Se chiudi l\'app, i corsisti non possono più collegarsi alla classe finché non la riapri. Chiudere Denyphone?':occupato()?'Hai una chiamata o un\'esercitazione in corso. Chiudere Denyphone?':'Chiudere Denyphone?';
  if(!await chiedi(t))return;SOLO.stop();chiudiTutto();rilasciaMic();TEL.attivo=false;try{speechSynthesis.cancel()}catch(e){}chiudiRete();D.S=null;
  try{window.close()}catch(e){}
- setTimeout(()=>{$('#ch-testo').textContent=installata()?'Per toglierla dallo schermo, chiudila dall\'elenco delle app aperte del telefono.':'Ora puoi chiudere la scheda del browser.';STORIA.length=0;mostra('s-chiusa')},300)};
+ setTimeout(()=>{$('#ch-testo').textContent=(LS.get('dny_stud',null)||LS.get('dny_doc',null)?'Resti nella classe: quando riapri non devi rimettere i dati. ':'')+(installata()?'Per toglierla dallo schermo, chiudila dall\'elenco delle app aperte del telefono.':'Ora puoi chiudere la scheda del browser.');STORIA.length=0;mostra('s-chiusa')},300)};
 $('#ch-riapri').onclick=()=>location.reload();
 
 /* =================== FUNZIONI DA CENTRALINO VERO =================== */
@@ -1859,20 +1871,21 @@ $('#ia-suoni').onclick=()=>{IMP.suoni=IMP.suoni===false;applicaImp();disegnaImpC
 $('#ia-prom').onclick=()=>{IMP.promemoria=IMP.promemoria===false;applicaImp();disegnaImpChiamate();annuncia(IMP.promemoria?'Promemoria attivo.':'Promemoria spento.')};
 $('#ia-ascolta').onclick=async()=>{ac();const nomi={risposta:'Risposta',attesa:'Attesa',ripresa:'Ripresa',inoltro:'Inoltro',chiusura:'Chiusura',errore:'Manovra non possibile',promemoria:'Promemoria: c\'è qualcuno in attesa'};
  const vecchio=IMP.suoni;IMP.suoni=true;for(const k of Object.keys(nomi)){annuncia(nomi[k]);await new Promise(r=>setTimeout(r,1700));suono(k);await new Promise(r=>setTimeout(r,1100))}IMP.suoni=vecchio};
-MOSTRA['s-menu']=disegnaImpChiamate;
+MOSTRA['s-menu']=()=>{disegnaImpChiamate();const st=LS.get('dny_stud',null),dc=LS.get('dny_doc',null);const dentro=!!((st&&(st.token||st.attesa))||dc);$('#mn-esci').hidden=!dentro;
+ $('#mn-classe').textContent=dc?'Sei nella classe '+dc.code+' come docente. Chiudendo l\'app resti nella classe.':st&&st.token?'Sei nella classe '+st.code+' come '+st.nome+'. Chiudendo l\'app resti nella classe.':st&&st.attesa?'Hai chiesto di entrare nella classe '+st.code+'.':''};
 
 /* stato in sola lettura, per i collaudi automatici */
 window.denyphoneStato=()=>({ruolo:TEL.ruolo,inCoda:!!TEL.inCoda,linee:[1,2].map(n=>TEL.linee[n]&&{ext:TEL.linee[n].ext,stato:TEL.linee[n].stato,scen:TEL.linee[n].scen})});
 /* ---------- avvio ---------- */
 window.addEventListener('beforeunload',e=>{if((isHub&&!DEMO)||occupato()){e.preventDefault();e.returnValue=''}});
 MOSTRA['s-home']=()=>{const s=LS.get('dny_stud',null);
- $('#h-stato').textContent=D.S&&!DEMO?'Sei entrato come docente, classe '+D.S.code+'.':s&&s.token?'Sei nella classe '+s.code+' come '+s.nome+'.':''};
+ $('#h-stato').textContent=D.S&&!DEMO?'Sei nella classe '+D.S.code+' come docente.':s&&s.token?'Sei nella classe '+s.code+' come '+s.nome+'.':''};
 (function avvio(){
  const q=new URLSearchParams(location.search).get('classe');
  const d=LS.get('dny_doc',null);
  if(d&&d.code&&!q){const loc=LS.get('dny_hub_'+d.code,null);if(loc&&loc.docenti.some(x=>x.pw===d.pw)){S=loc;entraDocenteLocale(d.code,d.nome,false).then(()=>MOSTRA['s-home']())}else if(!loc&&d.pw)entraDocenteRemoto(d.code,d.nome,d.pw,false)}
  else{const s=LS.get('dny_stud',null);
-  if(s&&s.token&&(!q||q.toUpperCase()===s.code))entraCorsista(s.code,s.nome,s.token);
+  if(s&&s.code&&s.nome&&(s.token||s.attesa)&&(!q||q.toUpperCase()===s.code))entraCorsista(s.code,s.nome,s.token||null);
   else if(q){$('#c-codice').value=q.toUpperCase();STORIA.push('s-home');return mostra('s-corsista')}}
  mostra('s-home')})();
 }
