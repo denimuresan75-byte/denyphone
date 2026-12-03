@@ -577,7 +577,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <p>Sotto il ruolo c'è il display con il numero.</p>
   <p>Sotto c'è la tastiera blu, con asterisco, cancelletto e Cancella ultimo.</p>
   <p>Poi ci sono i tasti delle manovre: Presa, Inoltro, Attesa e Chiudi.</p>
-  <p>Più sotto: Attesa condivisa, Riprendi dall'attesa condivisa, Conferenza e Prendi messaggio.</p>
+  <p>Più sotto: Conferenza e Prendi messaggio.</p>
   <p>Ogni manovra ha il suo suono e il suo annuncio.</p>
   <p>Come si fa ogni manovra lo trovi nel Menu, in Manovre.</p>
   <h3>Le due linee</h3>
@@ -624,7 +624,6 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <div class="card"><h2>Trasferimento cieco</h2><p>Passi subito la chiamata senza annunciarla al collega, quando la richiesta è semplice e chiara.</p><p>Attesa, scrivi il numero, poi Inoltro. Tasto Inoltro, oppure F3.</p><p>Se l'ufficio non risponde, la chiamata torna a te.</p></div>
   <div class="card"><h2>Ritorno al centralino</h2><p>Se l'ufficio non risponde entro 25 secondi, la chiamata torna a te. Sul display leggi R e il numero dell'ufficio.</p><p>Premi Presa e chiedi all'utente se vuole riprovare più tardi o lasciare un messaggio.</p></div>
   <div class="card"><h2>Chiudi, o sgancio</h2><p>Chiudi la chiamata. Tasto Chiudi, oppure F4.</p><p>Se chiudi con un ufficio mentre l'utente è in attesa, l'utente resta in attesa: riprendilo con Attesa.</p><p>Frase di congedo: Prego, buona giornata.</p></div>
-  <div class="card"><h2>Attesa condivisa</h2><p>È un'attesa che può riprendere chiunque, non solo tu.</p><p>Tasto Attesa condivisa: la chiamata va in un posto numerato, da 701 a 709, e chi chiama sente la musica. L'app ti dice il numero del posto.</p><p>Per riprenderla, da qualunque telefono: scrivi il numero del posto, per esempio 701, e premi Riprendi dall'attesa condivisa.</p><p>Se nessuno la riprende entro 90 secondi, torna al centralino.</p><p>L'Attesa normale, il tasto giallo, invece tiene la chiamata solo sul tuo telefono.</p></div>
   <div class="card"><h2>Conferenza</h2><p>Con chi chiama in attesa e il collega in linea, premi Conferenza: siete in linea tutti e tre.</p><p>Chiudi fa uscire il collega e resti con chi chiama. Attesa chiude la conferenza e mette in attesa chi chiama.</p></div>
   <div class="card"><h2>Prendi messaggio</h2><p>Se il collega non c'è, premi Prendi messaggio e scrivi per chi è, nome, telefono e motivo. Il messaggio arriva subito al telefono del collega, in Messaggi.</p></div>
   <div class="card"><h2>Due linee</h2><p>Il telefono ha due linee. Se arriva una chiamata mentre parli, premi Presa: la prima va in attesa da sola.</p></div>
@@ -877,8 +876,6 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <div id="altre" class="card">
     <h2 style="margin-top:0">Altre manovre</h2>
     <div class="due">
-      <button type="button" class="pri" id="m-parcheggia">Attesa condivisa</button>
-      <button type="button" class="pri" id="m-riprendi">Riprendi dall'attesa condivisa</button>
       <button type="button" class="pri" id="m-conferenza">Conferenza</button>
       <button type="button" class="pri" id="m-messaggio">Prendi messaggio</button>
     </div>
@@ -2093,7 +2090,7 @@ function supChiamata(call){if(!SUP||call.peer!==SUP.target){try{call.close()}cat
  call.on('stream',rs=>{if(!SUP)return;SUP.audio.srcObject=rs;SUP.audio.play().catch(()=>sbloccaAudio())});call.on('close',()=>{if(SUP&&SUP.call===call){SUP.call=null;annuncia('La supervisione si è chiusa.')}});setTimeout(supMioAudio,300)}
 
 /* collegamento dei tasti */
-$('#m-parcheggia').onclick=parcheggia;$('#m-riprendi').onclick=riprendiParcheggio;$('#m-conferenza').onclick=conferenza;$('#m-messaggio').onclick=()=>vai('s-prendi');
+$('#m-conferenza').onclick=conferenza;$('#m-messaggio').onclick=()=>vai('s-prendi');
 $('#t-registro').onclick=()=>vai('s-registro');$('#t-msg').onclick=()=>vai('s-messaggi');$('#blf-leggi').onclick=leggiBLF;
 
 /* ---------- schermo sempre acceso durante la lezione, ricollegamento automatico ---------- */
