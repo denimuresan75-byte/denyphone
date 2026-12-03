@@ -1690,7 +1690,7 @@ MOSTRA['s-risultati']=()=>{const R=LS.get('dny_ris',[]);const box=$('#ri-elenco'
 $('#ri-cancella').onclick=async()=>{if(await chiedi('Cancellare tutti i tuoi risultati da questo dispositivo?')){LS.set('dny_ris',[]);MOSTRA['s-risultati']();annuncia('Risultati cancellati')}};
 
 /* ---------- INSTALLA ---------- */
-const URL_PUBBLICO='';
+const URL_PUBBLICO='https://denimuresan75-byte.github.io/denyphone/';
 const inCornice=()=>{try{return window.self!==window.top}catch(e){return true}};
 const installata=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 MOSTRA['s-installa']=()=>{const st=$('#ins-stato'),pp=$('#ins-passi');pp.textContent='';$('#ins-ora').hidden=true;$('#ins-chrome').hidden=true;
