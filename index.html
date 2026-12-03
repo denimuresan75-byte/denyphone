@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Denyphone</title>
-<meta name="description" content="Denyphone: simulatore di centralino accessibile.">
+<title>Denyphone 2</title>
+<meta name="description" content="Denyphone 2: simulatore di centralino accessibile.">
 <meta name="theme-color" content="#0b1a40">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Denyphone">
+<meta name="apple-mobile-web-app-title" content="Denyphone 2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
@@ -284,7 +284,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 <a class="salta" href="#principale">Vai al contenuto</a>
 <header class="barra">
   <button type="button" class="menu" id="b-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Menu</button>
-  <span class="marchio"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#ffd23f"/><path d="M22 18c2-2 5-2 6 1l3 7c1 2 0 4-2 5l-3 2c2 5 6 9 11 11l2-3c1-2 3-3 5-2l7 3c3 1 3 4 1 6l-3 3c-3 3-8 3-13 0-8-5-14-11-18-19-3-5-3-10 0-13z" fill="#0b2545"/></svg>Denyphone</span>
+  <span class="marchio"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#ffd23f"/><path d="M22 18c2-2 5-2 6 1l3 7c1 2 0 4-2 5l-3 2c2 5 6 9 11 11l2-3c1-2 3-3 5-2l7 3c3 1 3 4 1 6l-3 3c-3 3-8 3-13 0-8-5-14-11-18-19-3-5-3-10 0-13z" fill="#0b2545"/></svg>Denyphone 2</span>
   <button type="button" class="colori" id="b-colori">Cambia colori</button>
 </header>
 <nav class="strumenti" aria-label="Navigazione">
@@ -310,7 +310,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
       <path d="M52 44 Q52 24 72 22 H168 Q188 24 188 44 L176 48 Q170 36 160 36 H80 Q70 36 64 48 Z" class="i-cornetta"/>
     </svg>
     <div>
-      <h1 tabindex="-1" style="margin:0">Denyphone</h1>
+      <h1 tabindex="-1" style="margin:0">Denyphone 2</h1>
       <p style="margin:.3rem 0 0">Simulatore di centralino</p>
     </div>
   </div>
@@ -380,51 +380,238 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 <!-- GUIDA -->
 <section class="schermo" id="s-guida" hidden>
   <h1 tabindex="-1">Guida dell'app</h1>
+  <p>Questa guida è divisa in parti, ognuna con il suo titolo.</p>
+  <p>Con lo screen reader puoi saltare da un titolo all'altro.</p>
+  <p>Le parti sono: Che cos'è, Cosa serve, Come è fatta l'app, Guida per i docenti, Guida per i corsisti, Il telefono, Se qualcosa non va, Privacy.</p>
+
   <h2>Che cos'è</h2>
-  <p>Denyphone è un simulatore di centralino.</p>
+  <p>Denyphone 2 è un simulatore di centralino, pensato per chi si forma come centralinista, anche non vedente.</p>
   <p>Nelle esercitazioni il centralino è quello di un Comune, con il numero 055&nbsp;055.</p>
-  <p>I corsisti si chiamano davvero, con la voce, ognuno dal suo telefono o PC.</p>
-  <h2>Prima di cominciare</h2>
-  <p>Servono internet e il microfono.</p>
-  <p>Meglio usare cuffie o auricolari: la voce dello screen reader non si mescola con la chiamata.</p>
+  <p>Ci si può esercitare in due modi.</p>
+  <p>Da soli: chi chiama e gli uffici sono simulati dall'app.</p>
+  <p>Dal vivo, con la classe: i corsisti si chiamano davvero, con la voce, ognuno dal suo telefono, tablet o computer.</p>
+  <p>Denyphone 2 è gratuita.</p>
+
+  <h2>Cosa serve</h2>
+  <p>Un telefono, un tablet o un computer, con internet.</p>
+  <p>Su Android e sul computer usa Chrome. Sul computer va bene anche Edge.</p>
+  <p>Per le chiamate dal vivo serve il microfono. Per le esercitazioni da soli no.</p>
+  <p>Meglio usare cuffie o auricolari con il microfono: la voce dello screen reader non si mescola con la chiamata.</p>
   <p>Funziona anche senza cuffie: l'app toglie l'eco, ma tieni il volume basso.</p>
   <p>Meglio essere tutti sulla stessa rete Wi-Fi.</p>
-  <h2>Il docente</h2>
-  <p>Tocca Docenti e crea la classe: ricevi un codice da dare ai corsisti.</p>
-  <p>Ammette o nega chi chiede di entrare. Al massimo 20 corsisti e 3 docenti.</p>
-  <p>Assegna a ogni corsista un ufficio del Comune, con il suo numero.</p>
-  <p>Durante la lezione la pagina del docente resta aperta: collega i telefoni e salva i risultati.</p>
-  <p>Vede le manovre in tempo reale, la valutazione della giornata e, a fine corso, la valutazione proposta, con lo spazio per scrivere la sua.</p>
-  <h2>Il corsista</h2>
-  <p>Tocca Corsisti, scrive il nome della classe e il suo nome e cognome, e aspetta che il docente lo ammetta.</p>
-  <p>Poi tocca Comincia esercitazione.</p>
+  <p>Funziona con TalkBack, VoiceOver, NVDA e JAWS.</p>
+
+  <h2>Come è fatta l'app</h2>
+  <h3>La barra in alto</h3>
+  <p>A sinistra c'è il tasto Menu.</p>
+  <p>A destra c'è il tasto Cambia colori.</p>
+  <p>Sotto ci sono Torna indietro e Chiudi l'app.</p>
+  <p>In fondo a ogni pagina ci sono di nuovo Torna indietro e Torna alla home.</p>
+  <h3>La home</h3>
+  <p>Ci sono tre tasti: Corsisti, Docenti e Comincia esercitazione.</p>
+  <h3>Il Menu</h3>
+  <p>Comandi da tastiera per PC: i tasti rapidi per chi usa il computer.</p>
+  <p>Guida dell'app: questa pagina.</p>
+  <p>Manovre: come si fa ogni manovra del posto operatore, con le frasi da dire.</p>
+  <p>Installa sul dispositivo: mette l'icona di Denyphone 2 tra le app.</p>
+  <p>Condividi: manda Denyphone 2 ad altre persone, anche con un codice QR.</p>
+  <p>Se sei in una classe, nel Menu trovi anche Esci dalla classe.</p>
+  <p>Più sotto puoi scegliere annunci brevi o dettagliati, i suoni delle manovre, il promemoria per chi è in attesa, e la dimensione del testo.</p>
+  <h3>Colori e testo</h3>
+  <p>Cambia colori passa da un tema all'altro: sfondo nero, sfondo nero con giallo, blu notte, sfondo chiaro.</p>
+  <p>Tutti i temi hanno un contrasto forte e solo colori primari.</p>
+  <p>Il testo si ingrandisce dal Menu, fino a tre volte. Funziona anche lo zoom del dispositivo.</p>
+
+  <h2>Guida per i docenti</h2>
+
+  <h3>La cosa più importante: il dispositivo della classe</h3>
+  <p>La classe nasce sul dispositivo su cui il docente la crea.</p>
+  <p>Lo chiamiamo il dispositivo della classe.</p>
+  <p>Tutto si appoggia su questo dispositivo: l'elenco dei corsisti, gli uffici, le telefonate, le manovre e le valutazioni.</p>
+  <p>Mette in contatto i telefoni dei corsisti tra loro e passa ogni manovra da un telefono all'altro.</p>
+  <p>Per questo, durante tutta l'esercitazione, il dispositivo della classe deve restare acceso, collegato a internet, con Denyphone 2 aperta.</p>
+  <p>Se il dispositivo della classe si spegne, si addormenta o chiude l'app, nessuno può più collegarsi e le telefonate si fermano.</p>
+  <p>Appena lo riapri, i corsisti si ricollegano da soli, in meno di un minuto.</p>
+  <p>Gli altri docenti e i corsisti, invece, possono chiudere e riaprire l'app quando vogliono.</p>
+
+  <h3>Quale dispositivo scegliere</h3>
+  <p>Meglio un computer, oppure un tablet che durante la lezione non serve per telefonare.</p>
+  <p>Deve essere sempre lo stesso, a ogni lezione, perché la classe è salvata lì.</p>
+
+  <h3>Come tenere aperta l'esercitazione</h3>
+  <p>Prima della lezione, sul dispositivo della classe:</p>
+  <ul>
+    <li>Collegalo alla corrente, perché lo schermo resta sempre acceso e consuma batteria.</li>
+    <li>Collegalo al Wi-Fi.</li>
+    <li>Apri Denyphone 2, tocca Docenti ed entra nella classe.</li>
+    <li>Lascia Denyphone 2 aperta e in primo piano: non chiuderla e non aprire altre app sopra.</li>
+  </ul>
+  <p>Mentre la classe è aperta, Denyphone 2 tiene lo schermo acceso da sola.</p>
+  <p>Su un portatile non chiudere il coperchio, perché il computer si addormenta.</p>
+  <p>In cima al pannello del docente leggi: Tieni aperta l'app durante la lezione. Vuol dire che è tutto a posto.</p>
+  <p>Se tocchi Chiudi l'app sul dispositivo della classe, Denyphone 2 ti avvisa e ti chiede conferma.</p>
+  <p>A fine lezione puoi chiudere: la classe resta salvata e la ritrovi alla lezione dopo.</p>
+
+  <h3>Creare la classe</h3>
+  <p>Fallo una volta sola, sul dispositivo della classe.</p>
+  <p>Tocca Docenti, poi Crea una classe.</p>
+  <p>Scrivi il nome della classe, il tuo nome e cognome, una password di almeno 8 caratteri e la stessa password una seconda volta.</p>
+  <p>Il nome della classe è quello che i corsisti e gli altri docenti scriveranno per entrare.</p>
+  <p>Scegli un nome facile, per esempio Prato1. Servono almeno 3 lettere o numeri.</p>
+  <p>Maiuscole, minuscole, spazi e accenti non contano: Prato 1 e prato1 sono la stessa classe.</p>
+  <p>Se un'altra classe aperta usa già quel nome, l'app te lo dice: scegline un altro, per esempio aggiungendo un numero.</p>
+  <p>Il nome della classe poi non si può cambiare.</p>
+  <p>Creare la classe non vuol dire scrivere i nomi dei corsisti: ognuno scrive il suo quando entra.</p>
+  <p>Ricorda la password: serve per rientrare se esci dalla classe.</p>
+
+  <h3>Gli altri docenti</h3>
+  <p>In una classe possono esserci fino a 3 docenti.</p>
+  <p>Chi ha creato la classe aggiunge i colleghi: nel pannello apri Classe e docenti, poi Aggiungi un collega.</p>
+  <p>Scrivi il nome e cognome del collega e una password per lui, due volte.</p>
+  <p>Poi comunica al collega il nome della classe, il suo nome come l'hai scritto e la sua password.</p>
+  <p>Il collega, dal suo dispositivo, tocca Docenti, poi Entra nella classe, e scrive queste tre cose.</p>
+  <p>Il collega vede e fa tutto come te, ma si appoggia al dispositivo della classe: se quello è spento, il collega non entra.</p>
+  <p>Ogni docente può cambiare la sua password in Classe e docenti.</p>
+
+  <h3>Far entrare i corsisti</h3>
+  <p>In una classe possono esserci fino a 20 corsisti.</p>
+  <p>Dai ai corsisti il nome della classe.</p>
+  <p>Oppure, in Classe e docenti, trovi il link e il codice QR della classe: chi li apre trova il nome della classe già scritto.</p>
+  <p>Ogni corsista scrive il suo nome e cognome e chiede di entrare.</p>
+  <p>La richiesta ti arriva nel pannello, in Corsisti, sotto Richieste di ingresso.</p>
+  <p>Per ognuno tocca Ammetti oppure Nega. C'è anche Ammetti tutti.</p>
+  <p>Chi è stato negato finisce in Non ammessi: puoi rimetterlo tra le richieste.</p>
+  <p>Con Togli dalla classe fai uscire un corsista. I suoi risultati restano.</p>
+  <p>Dopo il primo ingresso il corsista non deve più scrivere niente, nemmeno se chiude l'app.</p>
+
+  <h3>Assegnare gli uffici</h3>
+  <p>Nel pannello apri Uffici.</p>
+  <p>Assegna a ogni corsista un ufficio del Comune: Anagrafe, Tributi e gli altri, ognuno con il suo numero di interno.</p>
+  <p>Un corsista per ufficio.</p>
+  <p>Il nome del corsista compare nella rubrica di tutti, accanto al suo ufficio.</p>
+
+  <h3>Durante l'esercitazione</h3>
+  <p>Nel pannello apri In tempo reale.</p>
+  <p>Vedi le esercitazioni e le chiamate da operatore, con la richiesta, l'ufficio giusto e l'esito.</p>
+  <p>Sotto vedi tutte le manovre, dalla più recente.</p>
+  <p>Con Annuncia ogni nuova manovra, lo screen reader ti legge ogni manovra appena succede.</p>
+  <p>L'app controlla da sola molti errori, per esempio un inoltro all'ufficio sbagliato o un'attesa troppo lunga.</p>
+  <p>Puoi sempre decidere tu, con Segna corretta oppure Segna con errori.</p>
+
+  <h3>Supervisione</h3>
+  <p>Nel pannello apri Supervisione e scegli un corsista che è al telefono.</p>
+  <p>Ascolta: senti la chiamata e nessuno ti sente.</p>
+  <p>Suggerisci: parli solo al corsista, chi chiama non ti sente.</p>
+  <p>Intervieni: entri nella chiamata e ti sentono tutti.</p>
+  <p>Il corsista viene sempre avvisato. Usa le cuffie, per non creare eco.</p>
+
+  <h3>Valutazioni</h3>
+  <p>Nel pannello apri Valutazioni.</p>
+  <p>Valutazione della giornata: scegli il giorno e leggi, per ogni corsista, le chiamate, quelle corrette, quelle con errori e gli errori più frequenti.</p>
+  <p>Valutazione di fine corso: per ogni corsista l'app propone un giudizio.</p>
+  <p>Dal 90 per cento di chiamate corrette Ottimo, dal 75 Buono, dal 60 Sufficiente, sotto Da migliorare.</p>
+  <p>Sotto c'è lo spazio per scrivere la tua valutazione. Tocca Salva.</p>
+  <p>Scarica i risultati per Excel crea un file con tutti i risultati.</p>
+  <p>Copia il riepilogo copia un testo da incollare in una mail o in un documento.</p>
+
+  <h3>Spostare la classe su un altro dispositivo</h3>
+  <p>Sul dispositivo della classe, in Classe e docenti, tocca Scarica il file della classe.</p>
+  <p>Sull'altro dispositivo tocca Docenti. In fondo alla pagina usa Carica il file di una classe, poi entra con il tuo nome e la password.</p>
+  <p>Poi non usare più il vecchio dispositivo per aprire la classe.</p>
+  <p>Da quel momento il dispositivo della classe è il nuovo.</p>
+
+  <h3>Cosa non fare</h3>
+  <p>Sul dispositivo della classe non cancellare i dati di Chrome e non disinstallare Denyphone 2: la classe si perderebbe.</p>
+  <p>Per sicurezza, ogni tanto scarica il file della classe.</p>
+  <p>Non aprire la stessa classe come dispositivo della classe su due dispositivi.</p>
+
+  <h3>Uscire dalla classe</h3>
+  <p>Esci dalla classe si trova nel Menu e in Classe e docenti.</p>
+  <p>L'app chiede conferma due volte.</p>
+  <p>Dopo, per rientrare, devi scrivere di nuovo nome della classe, tuo nome e password.</p>
+  <p>Se esci dal dispositivo della classe, finché non rientri i corsisti non possono collegarsi.</p>
+  <p>Con Cancella tutti i risultati azzeri chiamate, manovre e valutazioni, e i corsisti restano.</p>
+
+  <h2>Guida per i corsisti</h2>
+
+  <h3>Entrare nella classe</h3>
+  <p>Tocca Corsisti.</p>
+  <p>Scrivi il nome della classe, che ti dice il docente, e il tuo nome e cognome.</p>
+  <p>Maiuscole, minuscole e spazi non contano.</p>
+  <p>Se il docente ti ha mandato il link o il codice QR, il nome della classe è già scritto.</p>
+  <p>Tocca Entra nella classe e aspetta che il docente ti ammetta. L'app ti avvisa.</p>
+  <p>Lo fai una volta sola: il dispositivo ti ricorda, anche quando chiudi l'app.</p>
+  <p>Per uscire usa Esci dalla classe, nel Menu: l'app chiede conferma due volte, e per rientrare il docente dovrà ammetterti di nuovo.</p>
+  <p>Ogni dispositivo ricorda la classe per conto suo: se cambi dispositivo, devi entrare di nuovo.</p>
+
+  <h3>Scegliere l'esercitazione</h3>
+  <p>Tocca Comincia esercitazione. Ci sono tre esercitazioni.</p>
+  <p>Esercitazione base guidata: da solo, scegli la frase giusta tra alcune proposte, con i suggerimenti.</p>
+  <p>Esercitazione avanzata: da solo, scrivi la frase con parole tue.</p>
+  <p>Esercitazione dal vivo: con la classe, chiamate vere con la voce.</p>
+  <p>Le esercitazioni da solo funzionano anche senza classe.</p>
+  <p>Se sei in una classe, i risultati arrivano anche al docente.</p>
+
+  <h3>Le esercitazioni da solo</h3>
+  <p>Scegli come parla chi chiama: con la voce, oppure con il testo scritto che ti legge lo screen reader.</p>
+  <p>Con Prova la voce controlli che la voce si senta.</p>
+  <p>Scrivi il tuo nome, che userai per rispondere.</p>
+  <p>Puoi scegliere una sola chiamata, oppure il Turno completo: cinque chiamate a caso, una dopo l'altra.</p>
+  <p>Alla fine leggi l'esito e gli errori. Li ritrovi in I miei risultati.</p>
+
+  <h3>L'esercitazione dal vivo</h3>
+  <p>La prima volta il telefono chiede il permesso di usare il microfono: tocca Consenti.</p>
+  <p>Con Prova il microfono controlli che la tua voce arrivi.</p>
+  <p>Se il microfono non va, l'app ti spiega cosa fare. Intanto senti gli altri.</p>
+  <p>Poi scegli il tuo ruolo e comincia.</p>
+
   <h2>Il telefono</h2>
+  <h3>Il ruolo</h3>
   <p>In alto scegli il tuo ruolo: Operatore, Esterno oppure Ufficio.</p>
-  <p>Operatore: sei il centralino, interno 0. Rispondi a chi chiama e passi la chiamata all'ufficio giusto. Possono lavorare fino a 5 operatori insieme: chi chiama lo 055&nbsp;055 trova il primo operatore libero.</p>
-  <p>Esterno: scegli una richiesta e chiami il Comune allo 055&nbsp;055.</p>
-  <p>Ufficio: rispondi alle chiamate del tuo ufficio. Se scegli Operatore o Esterno il tuo numero si blocca, e si sblocca quando torni su Ufficio.</p>
-  <p>Sotto il ruolo c'è il display con il numero, poi la tastiera blu e i tasti delle manovre.</p>
-  <p>In alto a destra trovi Rubrica e Agenda. Puoi aprirle anche durante una chiamata.</p>
-  <h2>Il tuo stato</h2>
-  <p>Disponibile: ricevi le chiamate. Non disturbare o Assente: le chiamate non ti arrivano e chi chiama sente il motivo.</p>
-  <h2>Pannello interni</h2>
-  <p>In fondo al telefono vedi ogni ufficio con il suo stato: libero, squilla, occupato, non disturbare, assente o non collegato. Tocca un ufficio per metterlo sul display. Con Alt I senti tutto in una volta.</p>
-  <h2>La coda</h2>
-  <p>Se tutti gli operatori sono occupati, chi chiama lo 055&nbsp;055 entra in coda, sente la musica e la sua posizione, e passa al primo operatore libero. Gli operatori sentono quante chiamate sono in coda.</p>
-  <h2>Registro e messaggi</h2>
-  <p>Registro: le chiamate ricevute, fatte e perse. Messaggi: i messaggi lasciati per il tuo ufficio, da leggere o ascoltare.</p>
-  <h2>Per il docente: Supervisione</h2>
-  <p>Nella sezione Supervisione il docente può ascoltare una chiamata, suggerire solo al corsista o intervenire per tutti. Il corsista viene sempre avvisato.</p>
-  <h2>Rubrica</h2>
-  <p>Gli uffici del Comune, con il numero e il nome del corsista assegnato. Cerca per ufficio, nome o cognome.</p>
-  <p>Tocca il numero per metterlo sul display senza scriverlo.</p>
-  <h2>Agenda</h2>
-  <p>Scrivi un appunto durante la chiamata, rileggilo o ascoltalo, e cancellalo quando non serve più.</p>
-  <h2>Prova senza classe</h2>
-  <p>Da Comincia esercitazione, se non sei in una classe, puoi provare il posto operatore da solo: chi chiama e gli uffici sono simulati.</p>
+  <p>Operatore: sei il centralino, interno 0. Rispondi a chi chiama e passi la chiamata all'ufficio giusto.</p>
+  <p>Possono lavorare fino a 5 operatori insieme: chi chiama lo 055&nbsp;055 trova il primo operatore libero.</p>
+  <p>Esterno: sei un cittadino. Scegli una richiesta e chiami il Comune allo 055&nbsp;055.</p>
+  <p>Ufficio: rispondi alle chiamate del tuo ufficio, quello che ti ha assegnato il docente.</p>
+  <p>Se scegli Operatore o Esterno il tuo numero di ufficio si blocca, e si sblocca quando torni su Ufficio.</p>
+  <h3>Display e tastiera</h3>
+  <p>Sotto il ruolo c'è il display con il numero.</p>
+  <p>Sotto c'è la tastiera blu, con asterisco, cancelletto e Cancella ultimo.</p>
+  <p>Poi ci sono i tasti delle manovre: Presa, Inoltro, Attesa e Chiudi.</p>
+  <p>Più sotto: Attesa condivisa, Riprendi dall'attesa condivisa, Conferenza e Prendi messaggio.</p>
+  <p>Ogni manovra ha il suo suono e il suo annuncio.</p>
+  <p>Come si fa ogni manovra lo trovi nel Menu, in Manovre.</p>
+  <h3>Le due linee</h3>
+  <p>Il telefono ha due linee. Se arriva una chiamata mentre parli, premi Presa: la prima va in attesa da sola.</p>
+  <h3>Rubrica e Agenda</h3>
+  <p>In alto a destra trovi Rubrica e, sotto, Agenda. Puoi aprirle anche durante una chiamata.</p>
+  <p>Rubrica: gli uffici del Comune, con il numero e il nome del corsista. Cerca per ufficio, nome o cognome. Tocca il numero per metterlo sul display.</p>
+  <p>Agenda: scrivi un appunto, rileggilo o ascoltalo, e cancellalo quando non serve più.</p>
+  <h3>Il tuo stato</h3>
+  <p>Disponibile: ricevi le chiamate.</p>
+  <p>Non disturbare o Assente: le chiamate non ti arrivano e chi chiama sente il motivo.</p>
+  <h3>Pannello interni</h3>
+  <p>In fondo al telefono vedi ogni ufficio con il suo stato: libero, squilla, occupato, non disturbare, assente o non collegato.</p>
+  <p>Tocca un ufficio per metterlo sul display.</p>
+  <h3>La coda</h3>
+  <p>Se tutti gli operatori sono occupati, chi chiama entra in coda, sente la musica e la sua posizione, e passa al primo operatore libero.</p>
+  <p>Gli operatori sentono quante chiamate sono in coda.</p>
+  <h3>Registro e messaggi</h3>
+  <p>Registro: le chiamate ricevute, fatte e perse.</p>
+  <p>Messaggi: i messaggi lasciati per il tuo ufficio, da leggere o ascoltare.</p>
+  <h3>Sul computer</h3>
+  <p>Le manovre si fanno anche con la tastiera: F2 Presa, F3 Inoltro, F4 Chiudi, Alt A Attesa.</p>
+  <p>L'elenco completo è nel Menu, in Comandi da tastiera per PC.</p>
+
+  <h2>Se qualcosa non va</h2>
+  <p>La classe non risponde: il dispositivo della classe deve essere acceso, con Denyphone 2 aperta e internet.</p>
+  <p>Non sento o non mi sentono: controlla il permesso del microfono e usa Prova il microfono.</p>
+  <p>Non sento la voce nelle esercitazioni da solo: usa Prova la voce. Se non funziona, scegli il testo scritto.</p>
+  <p>L'app sembra vecchia: chiudi Denyphone 2 e riaprila, così prende l'ultima versione.</p>
+  <p>In alcune reti, per esempio di scuole o uffici, le chiamate potrebbero non passare: prova con un'altra rete Wi-Fi.</p>
+
   <h2>Privacy</h2>
   <p>Le voci non vengono registrate: passano in diretta da un dispositivo all'altro.</p>
-  <p>Nomi e risultati restano sul dispositivo del docente. Nessuno vede le altre classi.</p>
+  <p>Nomi e risultati restano sul dispositivo della classe. Nessuno vede le altre classi.</p>
 </section>
 
 <!-- MANOVRE -->
@@ -434,10 +621,10 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <div class="card"><h2>Attesa</h2><p>Metti chi chiama in attesa: sente una musica e non sente quello che dici.</p><p>Premi di nuovo Attesa per riprenderlo. Tasto Attesa, oppure Alt A.</p><p>Frase: Attenda in linea, le passo l'ufficio competente. Al ritorno: Grazie per l'attesa.</p><p>Non lasciare nessuno in attesa più di 90 secondi.</p></div>
   <div class="card"><h2>Consultazione</h2><p>Serve per chiedere un'informazione a un ufficio e poi rispondere tu all'utente.</p><p>Attesa, scrivi il numero dell'ufficio, Presa, chiedi l'informazione, poi di nuovo Attesa: chiudi con l'ufficio e torni dall'utente.</p></div>
   <div class="card"><h2>Trasferimento con annuncio</h2><p>Passi la chiamata dopo averla annunciata al collega. Serve con le persone agitate, le richieste delicate e le persone importanti.</p><p>Attesa, scrivi il numero, Presa, annuncia la chiamata, poi Inoltro.</p><p>Frase: Sono il centralino, ho in linea il signor Rossi per questo motivo. Posso passarle la chiamata?</p></div>
-  <div class="card"><h2>Trasferimento senza annuncio</h2><p>Passi subito la chiamata, quando la richiesta è semplice e chiara.</p><p>Attesa, scrivi il numero, poi Inoltro. Tasto Inoltro, oppure F3.</p></div>
+  <div class="card"><h2>Trasferimento cieco</h2><p>Passi subito la chiamata senza annunciarla al collega, quando la richiesta è semplice e chiara.</p><p>Attesa, scrivi il numero, poi Inoltro. Tasto Inoltro, oppure F3.</p><p>Se l'ufficio non risponde, la chiamata torna a te.</p></div>
   <div class="card"><h2>Ritorno al centralino</h2><p>Se l'ufficio non risponde entro 25 secondi, la chiamata torna a te. Sul display leggi R e il numero dell'ufficio.</p><p>Premi Presa e chiedi all'utente se vuole riprovare più tardi o lasciare un messaggio.</p></div>
   <div class="card"><h2>Chiudi, o sgancio</h2><p>Chiudi la chiamata. Tasto Chiudi, oppure F4.</p><p>Se chiudi con un ufficio mentre l'utente è in attesa, l'utente resta in attesa: riprendilo con Attesa.</p><p>Frase di congedo: Prego, buona giornata.</p></div>
-  <div class="card"><h2>Parcheggio e ripresa</h2><p>Metti una chiamata da parte in un posto numerato, da 701 a 709: chi chiama aspetta con la musica. Tasto Parcheggia.</p><p>Qualunque telefono la riprende: scrivi il numero del posto, per esempio 701, e premi Riprendi parcheggiata. Dopo 90 secondi senza ripresa torna al centralino.</p></div>
+  <div class="card"><h2>Attesa condivisa</h2><p>È un'attesa che può riprendere chiunque, non solo tu.</p><p>Tasto Attesa condivisa: la chiamata va in un posto numerato, da 701 a 709, e chi chiama sente la musica. L'app ti dice il numero del posto.</p><p>Per riprenderla, da qualunque telefono: scrivi il numero del posto, per esempio 701, e premi Riprendi dall'attesa condivisa.</p><p>Se nessuno la riprende entro 90 secondi, torna al centralino.</p><p>L'Attesa normale, il tasto giallo, invece tiene la chiamata solo sul tuo telefono.</p></div>
   <div class="card"><h2>Conferenza</h2><p>Con chi chiama in attesa e il collega in linea, premi Conferenza: siete in linea tutti e tre.</p><p>Chiudi fa uscire il collega e resti con chi chiama. Attesa chiude la conferenza e mette in attesa chi chiama.</p></div>
   <div class="card"><h2>Prendi messaggio</h2><p>Se il collega non c'è, premi Prendi messaggio e scrivi per chi è, nome, telefono e motivo. Il messaggio arriva subito al telefono del collega, in Messaggi.</p></div>
   <div class="card"><h2>Due linee</h2><p>Il telefono ha due linee. Se arriva una chiamata mentre parli, premi Presa: la prima va in attesa da sola.</p></div>
@@ -534,27 +721,27 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <button type="button" class="ok" id="ins-ora" hidden>Installa adesso</button>
   <a id="ins-chrome" class="nota" hidden>Apri in Chrome</a>
   <div id="ins-passi"></div>
-  <p class="nota">Una volta installata, Denyphone si apre dall'icona come le altre app e si aggiorna da sola.</p>
+  <p class="nota">Una volta installata, Denyphone 2 si apre dall'icona come le altre app e si aggiorna da sola.</p>
 </section>
 
 <!-- CONDIVIDI -->
 <section class="schermo" id="s-condividi" hidden>
   <h1 tabindex="-1">Condividi</h1>
-  <p>Manda Denyphone a un'altra persona, o aprila su un altro dispositivo.</p>
+  <p>Manda Denyphone 2 a un'altra persona, o aprila su un altro dispositivo.</p>
   <p id="co-link" style="word-break:break-all"></p>
   <div class="menu-lista" id="co-tasti"></div>
   <h2>Su un altro dispositivo vicino a te</h2>
   <p>Inquadra questo codice con la fotocamera dell'altro telefono.</p>
-  <div id="co-qr" class="qr" role="img" aria-label="Codice QR con il link di Denyphone"></div>
+  <div id="co-qr" class="qr" role="img" aria-label="Codice QR con il link di Denyphone 2"></div>
   <p id="co-esito" class="nota" role="status"></p>
 </section>
 
 <!-- APP CHIUSA -->
 <section class="schermo" id="s-chiusa" hidden>
-  <h1 tabindex="-1">Denyphone è chiusa</h1>
+  <h1 tabindex="-1">Denyphone 2 è chiusa</h1>
   <p>Hai chiuso le chiamate e il collegamento.</p>
   <p id="ch-testo"></p>
-  <button type="button" class="ok" id="ch-riapri">Riapri Denyphone</button>
+  <button type="button" class="ok" id="ch-riapri">Riapri Denyphone 2</button>
 </section>
 
 <!-- DOCENTE: ENTRATA -->
@@ -575,7 +762,11 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
     <div><label for="n-pw2">Ripeti la password</label><input id="n-pw2" type="password" autocomplete="new-password"></div>
     <button type="submit" class="pri" style="margin-top:.6rem">Crea la classe</button>
   </form>
-  <p class="nota">La classe vive su questo dispositivo: durante la lezione tieni aperta l'app, perché è lei che collega i telefoni dei corsisti.</p>
+  <p class="nota">La classe nasce su questo dispositivo, che diventa il dispositivo della classe: durante la lezione deve restare acceso con l'app aperta, perché tutto si appoggia su di lui.</p>
+  <h2>Porta qui una classe da un altro dispositivo</h2>
+  <p>Serve il file della classe, scaricato dal vecchio dispositivo in Classe e docenti.</p>
+  <label for="d-imp">Carica il file di una classe</label>
+  <input type="file" id="d-imp" accept=".json,application/json">
 </section>
 
 <!-- DOCENTE: PANNELLO -->
@@ -686,8 +877,8 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <div id="altre" class="card">
     <h2 style="margin-top:0">Altre manovre</h2>
     <div class="due">
-      <button type="button" class="pri" id="m-parcheggia">Parcheggia</button>
-      <button type="button" class="pri" id="m-riprendi">Riprendi parcheggiata</button>
+      <button type="button" class="pri" id="m-parcheggia">Attesa condivisa</button>
+      <button type="button" class="pri" id="m-riprendi">Riprendi dall'attesa condivisa</button>
       <button type="button" class="pri" id="m-conferenza">Conferenza</button>
       <button type="button" class="pri" id="m-messaggio">Prendi messaggio</button>
     </div>
@@ -753,7 +944,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 </main>
 <nav class="piede" id="piede" aria-label="Fine pagina" hidden><button type="button" id="b-indietro2">Torna indietro</button><button type="button" id="b-home">Torna alla home</button></nav>
 <dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t" style="margin-top:0"></h2><div class="riga"><button type="button" class="pri" id="dlg-si">Sì</button><button type="button" id="dlg-no">No</button></div></dialog>
-<p class="nota" style="text-align:center;margin:0 1rem 2rem">Denyphone, ideata da Denisa Muresan. Gratuita per uso didattico.</p>
+<p class="nota" style="text-align:center;margin:0 1rem 2rem">Denyphone 2, ideata da Denisa Muresan. Gratuita per uso didattico.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -798,7 +989,7 @@ function parlaVoce(t,lang,cb){cb=cb||(f=>{if(f)annuncia(t,true)});
   setTimeout(()=>speechSynthesis.speak(u),60);
   setTimeout(()=>{if(!partito&&!fatto){try{speechSynthesis.cancel()}catch(e){}TTS_OK=false;vocefallita();fine(true)}},3000);
   setTimeout(()=>fine(false),Math.max(5000,t.length*120));return true}catch(e){vocefallita();cb(true);return false}}
-function vocefallita(){if(TTS_AVVISATO)return;TTS_AVVISATO=true;annuncia('Su questo dispositivo la voce non funziona: le frasi te le legge lo screen reader. Per la voce apri Denyphone in Chrome.',true)}
+function vocefallita(){if(TTS_AVVISATO)return;TTS_AVVISATO=true;annuncia('Su questo dispositivo la voce non funziona: le frasi te le legge lo screen reader. Per la voce apri Denyphone 2 in Chrome.',true)}
 
 /* ---------- navigazione: Torna indietro e Torna alla home ---------- */
 const STORIA=[];let CUR='s-home';
@@ -831,7 +1022,7 @@ applicaImp();
 /* ---------- installa e condividi ---------- */
 let PROMPT_INST=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PROMPT_INST=e});
-window.addEventListener('appinstalled',()=>{PROMPT_INST=null;annuncia('Denyphone è installata.',true)});
+window.addEventListener('appinstalled',()=>{PROMPT_INST=null;annuncia('Denyphone 2 è installata.',true)});
 const LINK=()=>location.origin+location.pathname.replace(/index\.html$/,'');
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 
@@ -914,7 +1105,7 @@ function daHub(m){ULTIMO=Date.now();switch(m.t){
   if(CUR==='s-rubrica')disegnaRubrica();if(CUR==='s-telefono')disegnaBLF();return}
  case 'coda-pos':if(TEL.inCoda&&TEL.inCoda.pos!==m.pos){TEL.inCoda.pos=m.pos;ann('Posizione '+m.pos+'.','Sei il numero '+m.pos+' in coda.');aggiornaLinee()}return;
  case 'turno':if(TEL.inCoda){const c=TEL.inCoda;TEL.inCoda=null;musica(false);chiama('0',{peer:m.peer,callId:c.callId,scen:c.scen,ripeti:true})}return;
- case 'parcheggiata':suono('attesa');ann('Parcheggiata in '+m.slot+'.','Chiamata parcheggiata nel posto '+m.slot+'. Per riprenderla scrivi '+m.slot+' e premi Riprendi parcheggiata.',true);return;
+ case 'parcheggiata':suono('attesa');ann('In attesa condivisa nel '+m.slot+'.','Chiamata in attesa condivisa nel posto '+m.slot+'. Per riprenderla scrivi '+m.slot+' e premi Riprendi dall\'attesa condivisa.',true);return;
  case 'avviso':suono('errore');annuncia(m.testo,true);return;
  case 'msg-nuovo':MIEI_MSG.push(m.m);aggiornaContatori();suono('promemoria');ann('Nuovo messaggio.','Nuovo messaggio per il tuo ufficio, da '+m.m.nome+'. Lo trovi in Messaggi.',true);if(CUR==='s-messaggi')MOSTRA['s-messaggi']();return;
  case 'msg-tutti':MIEI_MSG=m.lista||[];aggiornaContatori();if(CUR==='s-messaggi')MOSTRA['s-messaggi']();return;
@@ -997,10 +1188,10 @@ function hubGestisci(e,m){e.visto=Date.now();
  case 'occ':{e.libero=!!m.libero;e.linea=m.linea||(m.libero?'libero':'occupato');e.pres=m.pres||'disponibile';e.linee=Array.isArray(m.linee)?m.linee.slice(0,2):[];if(m.libero)e.riservato=0;mandaDir();serviCoda();aggiornaPannello();return}
  case 'coda-entra':{CODA=CODA.filter(x=>x.peer!==e.peer);CODA.push({peer:e.peer,callId:m.callId,scen:m.scen});feed(nomeDi(e)+' è in coda al centralino');posizioni();mandaDir();serviCoda();return}
  case 'coda-esci':{CODA=CODA.filter(x=>x.peer!==e.peer);posizioni();mandaDir();return}
- case 'parcheggia':{let slot=null;for(let i=1;i<=9;i++)if(!PARK['70'+i]){slot='70'+i;break}if(!slot)return e.send({t:'avviso',testo:'Tutti i posti di parcheggio sono occupati.'});
-  PARK[slot]={peer:m.peer,op:e.peer,callId:m.callId,scen:m.scen};relayDa(e.peer,m.peer,{t:'parcheggio',slot,callId:m.callId,scen:m.scen});e.send({t:'parcheggiata',slot});feed(nomeDi(e)+' parcheggia una chiamata nel posto '+slot);mandaDir();return}
+ case 'parcheggia':{let slot=null;for(let i=1;i<=9;i++)if(!PARK['70'+i]){slot='70'+i;break}if(!slot)return e.send({t:'avviso',testo:'Tutti i posti di attesa condivisa sono occupati.'});
+  PARK[slot]={peer:m.peer,op:e.peer,callId:m.callId,scen:m.scen};relayDa(e.peer,m.peer,{t:'parcheggio',slot,callId:m.callId,scen:m.scen});e.send({t:'parcheggiata',slot});feed(nomeDi(e)+' mette una chiamata in attesa condivisa nel posto '+slot);mandaDir();return}
  case 'ritira':{const it=PARK[m.slot];if(!it)return e.send({t:'avviso',testo:'Nel posto '+m.slot+' non c\'è nessuna chiamata.'});delete PARK[m.slot];
-  relayDa(it.peer,e.peer,{t:'expect',callId:it.callId});relayDa(e.peer,it.peer,{t:'transfer',ext:e.ruolo||'0',peer:e.peer,callId:it.callId,scen:it.scen,annunciato:true});feed(nomeDi(e)+' riprende la chiamata parcheggiata nel posto '+m.slot);mandaDir();return}
+  relayDa(it.peer,e.peer,{t:'expect',callId:it.callId});relayDa(e.peer,it.peer,{t:'transfer',ext:e.ruolo||'0',peer:e.peer,callId:it.callId,scen:it.scen,annunciato:true});feed(nomeDi(e)+' riprende la chiamata dall\'attesa condivisa, posto '+m.slot);mandaDir();return}
  case 'parcheggio-fine':{for(const k of Object.keys(PARK))if(PARK[k].peer===e.peer)delete PARK[k];mandaDir();return}
  case 'msg':{if(!m.m)return;const x=m.m;S.messaggi=S.messaggi||[];const msg={id:uid(),a:String(x.a||'').slice(0,4),nome:String(x.nome||'').slice(0,80),tel:String(x.tel||'').slice(0,30),motivo:String(x.motivo||'').slice(0,500),da:nomeDi(e),ora:ora(),giorno:oggi(),letto:false};
   S.messaggi.push(msg);if(S.messaggi.length>300)S.messaggi.shift();for(const c of Object.keys(S.uffici))if(S.uffici[c]===msg.a)mandaA(c,{t:'msg-nuovo',m:msg});
@@ -1044,8 +1235,8 @@ const DESCR={presa:m=>m.ritorno?'Presa: riprende la chiamata tornata indietro da
  attesa:()=>'Mette in attesa',ripresa:()=>'Riprende la chiamata in attesa',
  chiama:m=>'Chiama l\'interno '+m.ext+(m.inAttesa?'':' senza mettere in attesa'),collegato:m=>'Parla con l\'interno '+m.ext,
  'fine-consulta':m=>'Chiude con l\'interno '+m.ext+' e torna da chi chiama',
- inoltro:m=>'Inoltra all\'interno '+m.ext+(m.annunciato?', con annuncio':', senza annuncio'),
- chiudi:()=>'Chiude la chiamata',conferenza:m=>'Apre una conferenza a tre con l\'interno '+m.ext,parcheggio:()=>'Parcheggia la chiamata',messaggio:m=>'Prende un messaggio per l\'interno '+m.ext,'chiude-utente':()=>'Chi chiamava ha chiuso','chiama-comune':m=>'Chiama il Comune'+(m.scen?': '+(RICH.find(r=>r.id===m.scen)||{}).testo:'')};
+ inoltro:m=>'Inoltra all\'interno '+m.ext+(m.annunciato?', con annuncio':', trasferimento cieco'),
+ chiudi:()=>'Chiude la chiamata',conferenza:m=>'Apre una conferenza a tre con l\'interno '+m.ext,parcheggio:()=>'Mette la chiamata in attesa condivisa',messaggio:m=>'Prende un messaggio per l\'interno '+m.ext,'chiude-utente':()=>'Chi chiamava ha chiuso','chiama-comune':m=>'Chiama il Comune'+(m.scen?': '+(RICH.find(r=>r.id===m.scen)||{}).testo:'')};
 function registraEvento(e,m){
  const chi=nomeDi(e);const f=DESCR[m.k];
  feed(chi+' ('+(m.ruolo==='0'?'operatore':m.ruolo==='U'?'esterno':'ufficio '+m.ruolo)+'): '+(f?f(m):m.k));
@@ -1077,6 +1268,8 @@ function valuta(r){
 const esitoFinale=r=>r.doc||r.esito;
 
 /* ---------- DOCENTI ---------- */
+async function importaClasse(f){try{const t=JSON.parse(await f.files[0].text());if(!t.code||!t.docenti)throw 0;if(!await chiedi('Portare la classe '+(t.nomeClasse||vis(t.code))+' su questo dispositivo? Da ora sarà questo il dispositivo della classe.'))return;LS.set('dny_hub_'+t.code,t);if(t.nomeClasse)ricordaNome(t.code,t.nomeClasse);chiudiRete();D.S=null;$('#d-codice').value=vis(t.code);vai('s-docente');annuncia('Classe caricata. Ora entra con il tuo nome e la password.',true)}catch(e){annuncia('Il file non è valido.',true)}finally{try{f.value=''}catch(x){}}}
+$('#d-imp').onchange=()=>importaClasse($('#d-imp'));
 const D={S:null,tab:'corsisti',nome:'',remoto:false,annunci:LS.get('dny_annunci',true)};
 $('#h-docenti').onclick=apriDocenti;$('#in-docente').onclick=apriDocenti;
 function apriDocenti(){if(D.S&&!DEMO)return vai('s-pannello');const s=LS.get('dny_doc',null);if(s&&s.code){$('#d-codice').value=vis(s.code);$('#d-nome').value=s.nome||''}vai('s-docente')}
@@ -1223,8 +1416,8 @@ function tabClasse(box,X){
  box.append(el('p',{},'Nome della classe da dare ai corsisti: ',el('strong',{text:vis(X.code)})),el('p',{class:'nota',text:'Si può scrivere con maiuscole o minuscole, con o senza spazi.'}));
  const link=linkApp()+'?classe='+X.code;
  box.append(el('p',{text:'Link per i corsisti, con il nome della classe già scritto: '+link}));
- {const d=el('div',{class:'qr',role:'img','aria-label':'Codice QR per entrare nella classe '+vis(X.code)});try{d.innerHTML=qrSvg(link,220)}catch(e){}box.append(el('p',{text:'I corsisti possono anche inquadrare questo codice con la fotocamera: si apre Denyphone con il nome della classe già scritto.'}),d)}
- box.append(el('button',{'data-k':'cl',onclick:async()=>{try{if(navigator.share){await navigator.share({title:'Denyphone',text:'Entra nella classe '+X.nomeClasse,url:link});return}throw 0}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(link);annuncia('Link copiato')}catch(e){annuncia('Non riesco a copiare.',true)}},text:'Condividi il link per i corsisti'}));
+ {const d=el('div',{class:'qr',role:'img','aria-label':'Codice QR per entrare nella classe '+vis(X.code)});try{d.innerHTML=qrSvg(link,220)}catch(e){}box.append(el('p',{text:'I corsisti possono anche inquadrare questo codice con la fotocamera: si apre Denyphone 2 con il nome della classe già scritto.'}),d)}
+ box.append(el('button',{'data-k':'cl',onclick:async()=>{try{if(navigator.share){await navigator.share({title:'Denyphone 2',text:'Entra nella classe '+X.nomeClasse,url:link});return}throw 0}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(link);annuncia('Link copiato')}catch(e){annuncia('Non riesco a copiare.',true)}},text:'Condividi il link per i corsisti'}));
  box.append(el('p',{class:'nota',text:'Il nome della classe non si può cambiare, perché i corsisti lo usano per entrare. Per un nuovo corso crea una nuova classe.'}));
  box.append(el('h3',{style:'margin-top:1rem',text:'Docenti ('+X.docenti.length+' su 3)'}),el('ul',{},X.docenti.map(d=>el('li',{text:d.nome}))));
  if(X.docenti.length<3){const n=el('input',{id:'dc-n'}),p=el('input',{id:'dc-p',type:'password'}),p2=el('input',{id:'dc-p2',type:'password'});
@@ -1236,9 +1429,9 @@ function tabClasse(box,X){
   el('button',{'data-k':'pw-ok',style:'margin-top:.6rem',onclick:async()=>{if(pn.value.length<8)return annuncia('La password deve avere almeno 8 caratteri.',true);agisci('pw',{nome:D.nome,vecchia:await hash(X.code+'|'+pv.value),nuova:await hash(X.code+'|'+pn.value)});annuncia('Se la password attuale era giusta, ora vale quella nuova.')},text:'Cambia la password'})));
  if(isHub&&!DEMO){
   box.append(el('h3',{style:'margin-top:1rem',text:'Salvataggio e trasferimento'}));
-  box.append(el('p',{class:'nota',text:'La classe è salvata su questo dispositivo. Per spostarla su un altro dispositivo, scarica il file e caricalo dall\'altro dispositivo.'}));
+  box.append(el('p',{class:'nota',text:'La classe è salvata su questo dispositivo. Per spostarla su un altro dispositivo, scarica il file e caricalo dalla pagina Docenti dell\'altro dispositivo.'}));
   const f=el('input',{type:'file',id:'imp-f',accept:'.json,application/json'});
-  f.onchange=async()=>{try{const t=JSON.parse(await f.files[0].text());if(!t.code||!t.docenti)throw 0;if(!await chiedi('Sostituire la classe '+t.code+' su questo dispositivo con il file?'))return;LS.set('dny_hub_'+t.code,t);annuncia('Classe caricata. Ora entra con il tuo nome e la password.',true);chiudiRete();D.S=null;$('#d-codice').value=t.code;vai('s-docente')}catch(e){annuncia('Il file non è valido.',true)}};
+  f.onchange=()=>importaClasse(f);
   box.append(el('div',{class:'riga'},el('button',{'data-k':'exp',onclick:()=>scarica('classe-'+S.code+'.json',new Blob([JSON.stringify(S)],{type:'application/json'})),text:'Scarica il file della classe'})),
    el('label',{for:'imp-f',text:'Carica il file di una classe'}),f);
   box.append(el('div',{class:'riga',style:'margin-top:1rem'},el('button',{class:'ko','data-k':'del',onclick:async()=>{if(await chiedi('Cancellare tutte le chiamate, le manovre e le valutazioni? I corsisti restano.'))agisci('cancellaRisultati')},text:'Cancella tutti i risultati'})))}
@@ -1292,14 +1485,14 @@ function chiudiTutto(){for(const n of [1,2])if(TEL.linee[n])chiudiLinea(n,true);
 function micStato(t,forte){$('#mic-stato').textContent=t;if(forte!==null)annuncia(t,forte)}
 function micPermesso(){const ua=navigator.userAgent;
  if(/iPhone|iPad|iPod/.test(ua))return 'Il permesso del microfono è negato. In Safari tocca aA a sinistra dell\'indirizzo, poi Impostazioni sito web, Microfono, Consenti. Poi tocca Attiva il microfono.';
- if(/Android/.test(ua))return 'Il permesso del microfono è negato. In Chrome tocca il simbolo a sinistra dell\'indirizzo, poi Autorizzazioni, Microfono, Consenti. Se Denyphone è installata: Impostazioni del telefono, App, Chrome, Autorizzazioni, Microfono, Consenti. Poi tocca Attiva il microfono.';
+ if(/Android/.test(ua))return 'Il permesso del microfono è negato. In Chrome tocca il simbolo a sinistra dell\'indirizzo, poi Autorizzazioni, Microfono, Consenti. Se Denyphone 2 è installata: Impostazioni del telefono, App, Chrome, Autorizzazioni, Microfono, Consenti. Poi tocca Attiva il microfono.';
  return 'Il permesso del microfono è negato. Fai clic sul lucchetto a sinistra dell\'indirizzo, metti Microfono su Consenti e poi fai clic su Attiva il microfono.'}
 function streamMuto(){try{const a=ac();const d=a.createMediaStreamDestination();return d.stream}catch(e){return new MediaStream()}}
 let MIC_PROMESSA=null;
 async function microfono(forte){if(TEL.stream&&TEL.stream.getAudioTracks().some(t=>t.readyState==='live'))return TEL.stream;
  if(MIC_PROMESSA)return MIC_PROMESSA;
  MIC_PROMESSA=(async()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){micStato(inCornice()?'Sei nell\'anteprima: qui il microfono è bloccato. Le chiamate dal vivo funzionano dal link pubblico di Denyphone.':'Questo browser non permette di usare il microfono. Usa Chrome, Edge o Safari aggiornati.',forte);throw new Error('nomic')}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){micStato(inCornice()?'Sei nell\'anteprima: qui il microfono è bloccato. Le chiamate dal vivo funzionano dal link pubblico di Denyphone 2.':'Questo browser non permette di usare il microfono. Usa Chrome, Edge o Safari aggiornati.',forte);throw new Error('nomic')}
   try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});TEL.stream=st;
    for(const t of st.getAudioTracks())t.onended=()=>{if(TEL.stream===st){TEL.stream=null;micStato('Il microfono si è scollegato. Tocca Attiva il microfono.',true)}};
    micStato('Microfono attivo. Gli altri ti sentono quando sei in conversazione.',forte?false:null);return st}
@@ -1355,7 +1548,7 @@ function nuovaAudio(){const a=el('audio',{autoplay:true});a.playsInline=true;$('
 function descr(L){if(L.meta&&L.meta.ritorno)return 'R '+L.meta.rext+': chiamata passata all\'interno '+L.meta.rext+' senza risposta, torna al centralino';
  if(L.ext==='U')return 'U, utente esterno';if(L.ext==='0')return 'Centralino, interno 0';const r=RUB.find(r=>r.ext===L.ext);return iniziali(L.ext)+L.ext+', '+nomeExt(L.ext)+(r&&r.nome?', '+r.nome:'')}
 const STATO={in:'squilla',out:'sta chiamando',parla:'in conversazione',attesa:'in attesa'};
-const testoLinea=n=>{if(SOLO.attivo)return SOLO.linea(n);const L=TEL.linee[n];if(!L&&n===1&&TEL.inCoda)return 'Linea 1: in coda al centralino'+(TEL.inCoda.pos?', posizione '+TEL.inCoda.pos:'');if(!L&&n===1&&TEL.inParcheggio)return 'Linea 1: in attesa, chiamata parcheggiata';if(L&&TEL.conf)return 'Linea '+n+': '+descr(L)+', in conferenza';return 'Linea '+n+': '+(L?descr(L)+', '+(L.holdRemoto?'ti ha messo in attesa':STATO[L.stato]):'libera')};
+const testoLinea=n=>{if(SOLO.attivo)return SOLO.linea(n);const L=TEL.linee[n];if(!L&&n===1&&TEL.inCoda)return 'Linea 1: in coda al centralino'+(TEL.inCoda.pos?', posizione '+TEL.inCoda.pos:'');if(!L&&n===1&&TEL.inParcheggio)return 'Linea 1: in attesa condivisa';if(L&&TEL.conf)return 'Linea '+n+': '+descr(L)+', in conferenza';return 'Linea '+n+': '+(L?descr(L)+', '+(L.holdRemoto?'ti ha messo in attesa':STATO[L.stato]):'libera')};
 function aggiornaLinee(){if(TEL.attivo&&!SOLO.attivo){segnalaOcc();supAggiorna()}const d=$('#t-linee');d.textContent='';for(const n of [1,2])d.append(el('p',{text:testoLinea(n)}));
  const t=occupato()?testoLinea(1)+'. '+testoLinea(2)+'.':'Nessuna chiamata in corso.';$('#r-linee').textContent=t;$('#a-linee').textContent=t}
 function letturaLinee(){return testoLinea(1)+'. '+testoLinea(2)+'. Display: '+(numero()?cifre(numero()):'vuoto')}
@@ -1401,7 +1594,7 @@ function aggancia(L){
  L.call.on('stream',rs=>{L.audio.srcObject=rs;L.audio.play().catch(()=>sbloccaAudio());
   if(L.stato==='out'&&TEL.linee[L.n]===L){L.stato='parla';L.t1=Date.now();clearTimeout(L.timer);applicaAudio();stopTono();suono('risposta');ann('Risponde '+etich(L)+'.','Ha risposto '+descr(L)+'. Sei in linea.',true);
    if(L.ctx)ev('collegato',{ext:L.ext});aggiornaLinee()}});
- L.call.on('close',()=>fineRemota(L,'chiusa'));L.call.on('error',()=>fineRemota(L,'errore'))}
+ L.call.on('close',()=>{if(L.stato==='out')setTimeout(()=>fineRemota(L,'chiusa'),1500);else fineRemota(L,'chiusa')});L.call.on('error',()=>fineRemota(L,'errore'))}
 function chiamataInArrivo(call){const m=call.metadata||{};if(m.sup)return supChiamata(call);
  const rifiuta=why=>{relay(call.peer,{t:'hangup',cid:call.connectionId,why});setTimeout(()=>{try{call.close()}catch(e){}},300)};
  if(!TEL.attivo||TEL.ruolo==null||SOLO.attivo)return rifiuta('spento');
@@ -1489,7 +1682,7 @@ function inoltro(){if(SOLO.attivo)return SOLO.manovra('inoltro');const L1=TEL.li
  const dest=listaPeer(num)[0]||null;
  relay(B.peer,{t:'transfer',ext:num,peer:dest,callId:B.callId,scen:B.scen,annunciato:false});
  if(TEL.ruolo==='0')ev('inoltro',{ext:num,annunciato:false,inAttesa:B.stato==='attesa'&&!B._autoHold,callId:B.callId,scen:B.scen});
- B.passata=true;$('#t-numero').value='';setTimeout(()=>chiudiLinea(B.n,false),400);suono('inoltro');ann('Inoltrata a '+num+'.','Chiamata inoltrata all\'interno '+num+', senza annuncio.')}
+ B.passata=true;$('#t-numero').value='';setTimeout(()=>{if(TEL.linee[B.n]===B)chiudiLinea(B.n,false)},400);suono('inoltro');ann('Inoltrata a '+num+'.','Chiamata inoltrata all\'interno '+num+', con trasferimento cieco.')}
 function chiudi(){if(SOLO.attivo)return SOLO.manovra('chiudi');if(!TEL.linee[1]&&!TEL.linee[2]){if(esciCoda()){suono('chiusura');return ann('Uscito dalla coda.','Hai riattaccato: sei uscito dalla coda.')}if(TEL.inParcheggio){clearTimeout(TEL.inParcheggio.timer);TEL.inParcheggio=null;aHub({t:'parcheggio-fine'});musica(false);suono('chiusura');return ann('Chiusa.','Hai riattaccato.')}}const L1=TEL.linee[1],L2=TEL.linee[2];
  const L=(TEL.conf&&L2)||[L1,L2].find(l=>l&&l.stato==='parla')||[L1,L2].find(l=>l&&l.stato==='out')||[L1,L2].find(l=>l&&l.stato==='in')||[L1,L2].find(l=>l&&l.stato==='attesa');
  if(!L){suono('errore');return ann('Niente da chiudere.','Nessuna chiamata da chiudere.')}
@@ -1536,14 +1729,14 @@ document.addEventListener('keydown',e=>{if(!TEL.attivo||!['s-telefono','s-rubric
 
 /* ---------- ESERCITAZIONI DA SOLO: base guidata e avanzata ---------- */
 const SC=[
- {id:'s1',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'201',titolo:'Carta d\'identità scaduta',voce:'Buongiorno, vorrei rinnovare la carta d\'identità, che è scaduta.'},
- {id:'s2',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'203',titolo:'Bolletta TARI sbagliata',voce:'Buongiorno, ho ricevuto la bolletta della TARI e secondo me l\'importo è sbagliato.'},
- {id:'s3',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'208',titolo:'Ritiro del divano',voce:'Salve, devo buttare un vecchio divano: come faccio a farlo ritirare?'},
- {id:'s4',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'207',titolo:'Mensa scolastica',voce:'Buongiorno, vorrei iscrivere mio figlio alla mensa della scuola elementare.'},
- {id:'s5',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'212',titolo:'Buca in strada',voce:'Buongiorno, in via dei Serragli c\'è una buca enorme, qualcuno ci cadrà!'},
- {id:'s6',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'205',titolo:'Ricorso per una multa',voce:'Buongiorno, ho preso una multa ma quel giorno ero in ospedale: vorrei fare ricorso.'},
- {id:'s7',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'211',titolo:'Contrassegno disabili',voce:'Buongiorno, sono cieco e mi accompagna mia figlia in auto: come si chiede il contrassegno per il parcheggio?'},
- {id:'s8',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'202',titolo:'Matrimonio a giugno',voce:'Buongiorno, mi sposo a giugno in Palazzo Vecchio: a chi devo rivolgermi?'},
+ {id:'s1',g:'Trasferimento cieco',tipo:'trasf',ext:'201',titolo:'Carta d\'identità scaduta',voce:'Buongiorno, vorrei rinnovare la carta d\'identità, che è scaduta.'},
+ {id:'s2',g:'Trasferimento cieco',tipo:'trasf',ext:'203',titolo:'Bolletta TARI sbagliata',voce:'Buongiorno, ho ricevuto la bolletta della TARI e secondo me l\'importo è sbagliato.'},
+ {id:'s3',g:'Trasferimento cieco',tipo:'trasf',ext:'208',titolo:'Ritiro del divano',voce:'Salve, devo buttare un vecchio divano: come faccio a farlo ritirare?'},
+ {id:'s4',g:'Trasferimento cieco',tipo:'trasf',ext:'207',titolo:'Mensa scolastica',voce:'Buongiorno, vorrei iscrivere mio figlio alla mensa della scuola elementare.'},
+ {id:'s5',g:'Trasferimento cieco',tipo:'trasf',ext:'212',titolo:'Buca in strada',voce:'Buongiorno, in via dei Serragli c\'è una buca enorme, qualcuno ci cadrà!'},
+ {id:'s6',g:'Trasferimento cieco',tipo:'trasf',ext:'205',titolo:'Ricorso per una multa',voce:'Buongiorno, ho preso una multa ma quel giorno ero in ospedale: vorrei fare ricorso.'},
+ {id:'s7',g:'Trasferimento cieco',tipo:'trasf',ext:'211',titolo:'Contrassegno disabili',voce:'Buongiorno, sono cieco e mi accompagna mia figlia in auto: come si chiede il contrassegno per il parcheggio?'},
+ {id:'s8',g:'Trasferimento cieco',tipo:'trasf',ext:'202',titolo:'Matrimonio a giugno',voce:'Buongiorno, mi sposo a giugno in Palazzo Vecchio: a chi devo rivolgermi?'},
  {id:'s9',g:'Trasferimento con annuncio',tipo:'annuncio',ext:'204',titolo:'Madre anziana sola',chi:'la signora Bianchi',motivo:'chiede assistenza per la madre anziana che non riesce ad alzarsi',chiave:/bianchi|madre|mamma|anzian|assisten/,voce:'Buongiorno... sono la signora Bianchi. Mia madre ha novant\'anni, vive sola e da ieri non riesce più ad alzarsi. Ho bisogno di aiuto, per favore!'},
  {id:'s10',g:'Trasferimento con annuncio',tipo:'annuncio',ext:'100',titolo:'Giornalista per il Sindaco',chi:'il giornalista Marchi de La Nazione',motivo:'chiede di parlare con il Sindaco',chiave:/marchi|giornalist|nazione|sindaco/,voce:'Buongiorno, sono Marchi, giornalista de La Nazione. Devo parlare subito con il Sindaco.'},
  {id:'s11',g:'Trasferimento con annuncio',tipo:'annuncio',ext:'210',titolo:'Utente arrabbiato',chi:'il signor Neri',motivo:'vuole fare un reclamo perché nessuno gli risponde da giorni',chiave:/neri|reclam|arrabbiat|lament/,voce:'Senta, sono il signor Neri: è la quinta volta che chiamo e nessuno mi risponde! Voglio fare un reclamo.'},
@@ -1594,7 +1787,7 @@ const SOLO={attivo:false,finito:true,livello:'base',modo:'voce',coda:[],idx:0,sc
   const P=[{t:'man',k:'presa',h:'Il telefono squilla: premi Presa per rispondere.'},{t:'fr',f:en?'greet':'saluto'},{t:'dice',chi:'u',x:sc.voce}];
   if(sc.tipo==='info')P.push({t:'fr',f:'attesaInfo'});else P.push({t:'fr',f:en?'hold':'attesa'});
   P.push({t:'man',k:'attesa',h:'Metti chi chiama in attesa: premi Attesa.'});
-  if(sc.tipo==='trasf'||en)P.push({t:'man',k:'inoltro',num:1,h:num+'Poi premi Inoltro: la richiesta è semplice, basta il trasferimento senza annuncio.'});
+  if(sc.tipo==='trasf'||en)P.push({t:'man',k:'inoltro',num:1,h:num+'Poi premi Inoltro: la richiesta è semplice, basta il trasferimento cieco.'});
   else if(sc.tipo==='annuncio')P.push({t:'man',k:'presa',num:1,h:num+'Poi premi Presa per chiamare il collega: questa chiamata va annunciata.'},{t:'dice',chi:'c',x:this.collega(sc.ext)},{t:'fr',f:'annuncio'},{t:'dice',chi:'c',x:'Va bene, me la passi pure.'},{t:'man',k:'inoltro',h:'Il collega accetta: premi Inoltro per passargli la chiamata.'});
   else if(sc.tipo==='info')P.push({t:'man',k:'presa',num:1,h:num+'Poi premi Presa per chiamare il collega e chiedere l\'informazione.'},{t:'dice',chi:'c',x:this.collega(sc.ext)},{t:'fr',f:'consulta'},{t:'dice',chi:'c',x:sc.risposta},{t:'man',k:'attesa',h:'Hai l\'informazione: premi Attesa per chiudere con il collega e tornare da chi chiama.'},{t:'fr',f:'ritorno'},{t:'dice',chi:'u',x:'Perfetto, grazie mille.'},{t:'fr',f:'congedo'},{t:'man',k:'chiudi',h:'Premi Chiudi per terminare la chiamata.'});
   else if(sc.tipo==='messaggio')P.push({t:'man',k:'presa',num:1,h:num+'Poi premi Presa per chiamare il collega.'},{t:'vuoto'},{t:'man',k:'attesa',h:'L\'ufficio non risponde: premi Attesa per chiudere e tornare da chi chiama.'},{t:'fr',f:'occupato'},{t:'dice',chi:'u',x:sc.messaggio},{t:'nota',h:'Apri l\'Agenda e scrivi il messaggio: nome, numero di telefono e motivo. Poi tocca Salva l\'appunto.'},{t:'fr',f:'congedo'},{t:'man',k:'chiudi',h:'Premi Chiudi per terminare la chiamata.'});
@@ -1638,7 +1831,7 @@ const SOLO={attivo:false,finito:true,livello:'base',modo:'voce',coda:[],idx:0,sc
   if(!P||this.finito)return annuncia('L\'esercitazione è finita. Scegli che cosa fare nel riquadro La chiamata.');
   if(P.t!=='man'){const msg=P.t==='fr'?'Prima rispondi: scegli o scrivi che cosa dici.':P.t==='nota'?'Prima scrivi il messaggio nell\'Agenda.':'Aspetta, sta parlando qualcuno.';return annuncia(msg,true)}
   if(k!==P.k){const S2={'attesa>inoltro':'Prima metti in attesa chi chiama: premi Attesa.','attesa>presa':'Prima metti in attesa chi chiama: premi Attesa.','attesa>chiudi':'Non chiudere: chi chiama aspetta ancora una risposta. Mettilo in attesa.',
-    'inoltro>presa':this.sc.tipo==='trasf'||this.sc.tipo==='inglese'?'Questa richiesta è semplice: non serve chiamare il collega, basta il trasferimento senza annuncio con Inoltro.':'Il collega ha già risposto: ora premi Inoltro.',
+    'inoltro>presa':this.sc.tipo==='trasf'||this.sc.tipo==='inglese'?'Questa richiesta è semplice: non serve chiamare il collega, basta il trasferimento cieco con Inoltro.':'Il collega ha già risposto: ora premi Inoltro.',
     'presa>inoltro':this.sc.tipo==='annuncio'?'Questa chiamata va annunciata: prima chiama il collega con Presa.':this.sc.tipo==='info'?'Qui serve una consultazione: chiedi tu l\'informazione al collega con Presa, non passare la chiamata.':'Prima chiama il collega con Presa.',
     'chiudi>attesa':'Hai già dato la risposta: ora chiudi la chiamata con Chiudi.','attesa>attesa':''};
    const m=S2[P.k+'>'+k]||(k==='chiudi'?'Non chiudere adesso: la chiamata non è finita.':'Non è la manovra giusta adesso.');
@@ -1685,7 +1878,7 @@ function disegnaModo(){const m=LS.get('dny_modo','voce');premi($('#mo-voce'),m==
 $('#mo-voce').onclick=()=>{LS.set('dny_modo','voce');disegnaModo();annuncia('Scelto: con la voce.');sbloccaVoce()};
 $('#mo-testo').onclick=()=>{LS.set('dny_modo','testo');disegnaModo();annuncia('Scelto: con il testo scritto.')};
 $('#mo-prova').onclick=()=>{sbloccaVoce();$('#mo-esito').textContent='Ascolta...';TTS_OK=null;TTS_AVVISATO=false;
- parlaVoce('Buongiorno, sono la voce di chi chiama il centralino.','it-IT',f=>{const t=f?'La voce non funziona su questo dispositivo: scegli Con il testo scritto, oppure apri Denyphone in Chrome.':'La voce funziona. Se non l\'hai sentita, alza il volume.';$('#mo-esito').textContent=t;if(f){LS.set('dny_modo','testo');disegnaModo()}annuncia(t,true)})};
+ parlaVoce('Buongiorno, sono la voce di chi chiama il centralino.','it-IT',f=>{const t=f?'La voce non funziona su questo dispositivo: scegli Con il testo scritto, oppure apri Denyphone 2 in Chrome.':'La voce funziona. Se non l\'hai sentita, alza il volume.';$('#mo-esito').textContent=t;if(f){LS.set('dny_modo','testo');disegnaModo()}annuncia(t,true)})};
 function apriImposta(l){LIV=l;$('#im-titolo').textContent=l==='base'?'Esercitazione base guidata':'Esercitazione avanzata';
  disegnaModo();$('#mo-esito').textContent='';$('#im-nome').value=LS.get('dny_nome','');
  const box=$('#im-elenco');box.textContent='';const gruppi=[...new Set(SC.map(s=>s.g))];
@@ -1715,18 +1908,18 @@ const installata=()=>matchMedia('(display-mode: standalone)').matches||navigator
 MOSTRA['s-installa']=()=>{const st=$('#ins-stato'),pp=$('#ins-passi');pp.textContent='';$('#ins-ora').hidden=true;$('#ins-chrome').hidden=true;
  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),andr=/Android/.test(ua),inapp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram/.test(ua);
  const passi=(t,a)=>{pp.append(el('h2',{text:t}),el('ol',{},a.map(x=>el('li',{text:x}))))};
- if(installata()){st.textContent='Denyphone è già installata su questo dispositivo.';return}
- if(inCornice()){st.textContent='Stai guardando un\'anteprima dentro un\'altra pagina: da qui il telefono non permette di installare. Apri il link di Denyphone nel browser, poi torna in Menu, Installa sul dispositivo.';if(URL_PUBBLICO)pp.append(el('a',{href:URL_PUBBLICO,target:'_blank',rel:'noopener',class:'btnlink',text:'Apri Denyphone nel browser'}));return}
+ if(installata()){st.textContent='Denyphone 2 è già installata su questo dispositivo.';return}
+ if(inCornice()){st.textContent='Stai guardando un\'anteprima dentro un\'altra pagina: da qui il telefono non permette di installare. Apri il link di Denyphone 2 nel browser, poi torna in Menu, Installa sul dispositivo.';if(URL_PUBBLICO)pp.append(el('a',{href:URL_PUBBLICO,target:'_blank',rel:'noopener',class:'btnlink',text:'Apri Denyphone 2 nel browser'}));return}
  if(PROMPT_INST){st.textContent='Il dispositivo è pronto: tocca Installa adesso e poi conferma.';$('#ins-ora').hidden=false;return}
  if(ios){const safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua);st.textContent=safari?'Su iPhone e iPad si installa da Safari, in tre passi.':'Su iPhone si installa solo da Safari: copia il link e aprilo in Safari.';
   if(!safari)pp.append(el('button',{type:'button',class:'pri',text:'Copia il link',onclick:copiaLink}));
   passi('Su iPhone, con Safari',['Tocca il tasto Condividi, in basso al centro.','Scorri e scegli Aggiungi alla schermata Home.','Tocca Aggiungi, in alto a destra.']);return}
- if(andr&&inapp){st.textContent='Hai aperto Denyphone dentro un\'altra app, per esempio WhatsApp. Per installarla aprila in Chrome.';const a=$('#ins-chrome');a.hidden=false;a.className='btnlink';a.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';return}
+ if(andr&&inapp){st.textContent='Hai aperto Denyphone 2 dentro un\'altra app, per esempio WhatsApp. Per installarla aprila in Chrome.';const a=$('#ins-chrome');a.hidden=false;a.className='btnlink';a.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';return}
  if(andr){st.textContent='Se non compare la finestra di installazione, fallo dal menu di Chrome.';passi('Su Android, con Chrome',['Tocca il menu di Chrome: i tre puntini in alto a destra.','Scegli Installa app, oppure Aggiungi a schermata Home.','Conferma con Installa.']);return}
- st.textContent='Sul computer si installa da Chrome o da Edge.';passi('Sul computer',['Apri il menu del browser: i tre puntini in alto a destra.','Scegli Installa Denyphone, oppure Trasmetti, salva e condividi, poi Installa pagina come app.','Conferma con Installa.'])};
+ st.textContent='Sul computer si installa da Chrome o da Edge.';passi('Sul computer',['Apri il menu del browser: i tre puntini in alto a destra.','Scegli Installa Denyphone 2, oppure Trasmetti, salva e condividi, poi Installa pagina come app.','Conferma con Installa.'])};
 window.addEventListener('beforeinstallprompt',()=>{if(CUR==='s-installa')setTimeout(MOSTRA['s-installa'],50)});
 $('#ins-ora').onclick=async()=>{if(!PROMPT_INST)return MOSTRA['s-installa']();PROMPT_INST.prompt();let r={outcome:'dismissed'};try{r=await PROMPT_INST.userChoice}catch(e){}PROMPT_INST=null;
- $('#ins-ora').hidden=true;$('#ins-stato').textContent=r.outcome==='accepted'?'Installazione avviata: tra poco trovi l\'icona di Denyphone tra le app.':'Installazione annullata. Puoi riprovare dal menu del browser.';annuncia($('#ins-stato').textContent,true)};
+ $('#ins-ora').hidden=true;$('#ins-stato').textContent=r.outcome==='accepted'?'Installazione avviata: tra poco trovi l\'icona di Denyphone 2 tra le app.':'Installazione annullata. Puoi riprovare dal menu del browser.';annuncia($('#ins-stato').textContent,true)};
 
 /* ---------- CONDIVIDI ---------- */
 /* QR code minimo (modo byte, correzione M, versioni 1-10), senza librerie esterne */
@@ -1774,15 +1967,15 @@ function qrSvg(testo,px){const M=qrMatrice(testo),n=M.length,q=4;let d='';for(le
 
 const linkApp=()=>URL_PUBBLICO||(location.origin+location.pathname.replace(/index\.html$/,''));
 async function copiaLink(){const u=linkApp();try{await navigator.clipboard.writeText(u);annuncia('Link copiato.',true);$('#co-esito').textContent='Link copiato.'}catch(e){annuncia('Non riesco a copiare. Il link è: '+u,true)}}
-MOSTRA['s-condividi']=()=>{const url=linkApp(),txt='Ti mando Denyphone, il simulatore di centralino accessibile: ',b=$('#co-tasti');b.textContent='';$('#co-esito').textContent='';
- const prova=inCornice()&&!URL_PUBBLICO;$('#co-link').textContent=prova?'Questa è un\'anteprima: il link da condividere sarà quello pubblico di Denyphone.':'Link: '+url;
- if(navigator.share&&!inCornice())b.append(el('button',{type:'button',class:'ok',text:'Condividi con le app del telefono',onclick:async()=>{try{await navigator.share({title:'Denyphone',text:txt,url});$('#co-esito').textContent='Condiviso.'}catch(e){}}}));
+MOSTRA['s-condividi']=()=>{const url=linkApp(),txt='Ti mando Denyphone 2, il simulatore di centralino accessibile: ',b=$('#co-tasti');b.textContent='';$('#co-esito').textContent='';
+ const prova=inCornice()&&!URL_PUBBLICO;$('#co-link').textContent=prova?'Questa è un\'anteprima: il link da condividere sarà quello pubblico di Denyphone 2.':'Link: '+url;
+ if(navigator.share&&!inCornice())b.append(el('button',{type:'button',class:'ok',text:'Condividi con le app del telefono',onclick:async()=>{try{await navigator.share({title:'Denyphone 2',text:txt,url});$('#co-esito').textContent='Condiviso.'}catch(e){}}}));
  const a=(href,t)=>el('a',{href,target:'_blank',rel:'noopener',class:'btnlink',text:t});const tu=encodeURIComponent(txt+url);
- b.append(a('https://wa.me/?text='+tu,'Manda con WhatsApp'),a('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(txt),'Manda con Telegram'),a('mailto:?subject='+encodeURIComponent('Denyphone, simulatore di centralino')+'&body='+tu,'Manda per email'),a('sms:?&body='+tu,'Manda con un SMS'),el('button',{type:'button',class:'pri',text:'Copia il link',onclick:copiaLink}));
+ b.append(a('https://wa.me/?text='+tu,'Manda con WhatsApp'),a('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(txt),'Manda con Telegram'),a('mailto:?subject='+encodeURIComponent('Denyphone 2, simulatore di centralino')+'&body='+tu,'Manda per email'),a('sms:?&body='+tu,'Manda con un SMS'),el('button',{type:'button',class:'pri',text:'Copia il link',onclick:copiaLink}));
  const q=$('#co-qr');q.hidden=false;try{q.innerHTML=qrSvg(url,240)}catch(e){q.hidden=true}};
 
 /* ---------- CHIUDI L'APP ---------- */
-$('#b-chiudi-app').onclick=async()=>{const t=isHub?'Se chiudi l\'app, i corsisti non possono più collegarsi alla classe finché non la riapri. Chiudere Denyphone?':occupato()?'Hai una chiamata o un\'esercitazione in corso. Chiudere Denyphone?':'Chiudere Denyphone?';
+$('#b-chiudi-app').onclick=async()=>{const t=isHub?'Se chiudi l\'app, i corsisti non possono più collegarsi alla classe finché non la riapri. Chiudere Denyphone 2?':occupato()?'Hai una chiamata o un\'esercitazione in corso. Chiudere Denyphone 2?':'Chiudere Denyphone 2?';
  if(!await chiedi(t))return;SOLO.stop();chiudiTutto();rilasciaMic();TEL.attivo=false;try{speechSynthesis.cancel()}catch(e){}chiudiRete();D.S=null;
  try{window.close()}catch(e){}
  setTimeout(()=>{$('#ch-testo').textContent=(LS.get('dny_stud',null)||LS.get('dny_doc',null)?'Resti nella classe: quando riapri non devi rimettere i dati. ':'')+(installata()?'Per toglierla dallo schermo, chiudila dall\'elenco delle app aperte del telefono.':'Ora puoi chiudere la scheda del browser.');STORIA.length=0;mostra('s-chiusa')},300)};
@@ -1800,7 +1993,7 @@ for(const [k,id] of [['disponibile','#pr-disp'],['dnd','#pr-dnd'],['assente','#p
 
 /* pannello interni (come i tasti luminosi dei posti operatore) */
 function statoDi(ext){const s=STATI[ext];return s?STATO_NOMI[s.s]||s.s:'non collegato'}
-function sintesiCentralino(){if(!OP_TOT)return 'Centralino: nessun operatore collegato.';return 'Centralino: '+OP_TOT+(OP_TOT===1?' operatore':' operatori')+', '+OP_LIBERI+(OP_LIBERI===1?' libero':' liberi')+'. In coda: '+CODA_N+'.'+(PARCHEGGI.length?' Parcheggiate: '+PARCHEGGI.join(', ')+'.':'')}
+function sintesiCentralino(){if(!OP_TOT)return 'Centralino: nessun operatore collegato.';return 'Centralino: '+OP_TOT+(OP_TOT===1?' operatore':' operatori')+', '+OP_LIBERI+(OP_LIBERI===1?' libero':' liberi')+'. In coda: '+CODA_N+'.'+(PARCHEGGI.length?' In attesa condivisa: '+PARCHEGGI.join(', ')+'.':'')}
 function disegnaBLF(){const box=$('#blf-elenco');if(!box)return;$('#blf-sintesi').textContent=sintesiCentralino();box.textContent='';
  for(const r of RUB){const st=statoDi(r.ext);const b=el('button',{type:'button',class:'blf blf-'+(STATI[r.ext]?STATI[r.ext].s:'off'),'aria-label':r.ext+', '+r.ufficio+(r.nome?', '+r.nome:'')+': '+st+'. Tocca per metterlo sul display'},
    el('span',{class:'blf-luce','aria-hidden':'true'}),el('span',{class:'blf-num',text:r.ext}),el('span',{class:'blf-nome',text:r.ufficio}),el('span',{class:'blf-st',text:st}));
@@ -1841,13 +2034,13 @@ function applicaAudio(){const L1=TEL.linee[1],L2=TEL.linee[2];const mic=TEL.stre
 
 /* parcheggio e ripresa */
 function parcheggia(){const L=[TEL.linee[1],TEL.linee[2]].find(l=>l&&l.stato==='attesa')||[TEL.linee[1],TEL.linee[2]].find(l=>l&&l.stato==='parla');
- if(!L){suono('errore');return ann('Niente da parcheggiare.','Non c\'è nessuna chiamata da parcheggiare.')}
+ if(!L){suono('errore');return ann('Niente da mettere in attesa condivisa.','Non c\'è nessuna chiamata da mettere in attesa condivisa.')}
  aHub({t:'parcheggia',peer:L.peer,callId:L.callId,scen:L.scen,ext:L.ext});L.passata=true;
- if(TEL.ruolo==='0')ev('parcheggio',{callId:L.callId,scen:L.scen});setTimeout(()=>chiudiLinea(L.n,false),400)}
+ if(TEL.ruolo==='0')ev('parcheggio',{callId:L.callId,scen:L.scen});setTimeout(()=>{if(TEL.linee[L.n]===L)chiudiLinea(L.n,false)},400)}
 function riprendiParcheggio(){const n=numero();const slot=n&&/^70\d$/.test(n)?n:PARCHEGGI[0];
- if(!slot){suono('errore');return ann('Nessuna parcheggiata.','Non ci sono chiamate parcheggiate.')}
+ if(!slot){suono('errore');return ann('Nessuna in attesa condivisa.','Non ci sono chiamate in attesa condivisa.')}
  if(!lineaLibera()){suono('errore');return ann('Linee occupate.','Nessuna linea libera per riprendere la chiamata.',true)}
- $('#t-numero').value='';aHub({t:'ritira',slot});ann('Riprendo la '+slot+'.','Riprendo la chiamata parcheggiata nel posto '+slot+'.')}
+ $('#t-numero').value='';aHub({t:'ritira',slot});ann('Riprendo la '+slot+'.','Riprendo la chiamata dall\'attesa condivisa, posto '+slot+'.')}
 
 /* registro chiamate */
 function registra(L){try{const R=LS.get('dny_reg',[]);R.push({ora:new Date().toLocaleDateString('it-IT')+' '+ora(),dir:L.dir,chi:etich(L),risposta:!!L.t1,durata:L.t1?Math.round((Date.now()-L.t1)/1000):0});LS.set('dny_reg',R.slice(-100))}catch(e){}}
