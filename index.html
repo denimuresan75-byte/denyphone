@@ -396,7 +396,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <p>Durante la lezione la pagina del docente resta aperta: collega i telefoni e salva i risultati.</p>
   <p>Vede le manovre in tempo reale, la valutazione della giornata e, a fine corso, la valutazione proposta, con lo spazio per scrivere la sua.</p>
   <h2>Il corsista</h2>
-  <p>Tocca Corsisti, scrive il codice della classe e il suo nome e cognome, e aspetta che il docente lo ammetta.</p>
+  <p>Tocca Corsisti, scrive il nome della classe e il suo nome e cognome, e aspetta che il docente lo ammetta.</p>
   <p>Poi tocca Comincia esercitazione.</p>
   <h2>Il telefono</h2>
   <p>In alto scegli il tuo ruolo: Operatore, Esterno oppure Ufficio.</p>
@@ -447,13 +447,13 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 <section class="schermo" id="s-corsista" hidden>
   <h1 tabindex="-1">Corsisti</h1>
   <form id="f-corsista" class="col" novalidate>
-    <div><label for="c-codice">Codice della classe</label>
-    <input id="c-codice" autocomplete="off" autocapitalize="characters"></div>
+    <div><label for="c-codice">Nome della classe</label>
+    <input id="c-codice" autocomplete="off" autocapitalize="words"></div>
     <div><label for="c-nome">Il tuo nome e cognome</label>
     <input id="c-nome" autocomplete="name"></div>
     <button type="submit" class="pri" style="margin-top:.6rem">Entra nella classe</button>
   </form>
-  <p class="nota">Il codice della classe te lo dà il docente. Il docente deve ammetterti. Dopo il primo ingresso il dispositivo ti ricorda.</p>
+  <p class="nota">Il nome della classe te lo dice il docente. Il docente deve ammetterti. Dopo il primo ingresso il dispositivo ti ricorda.</p>
   <h2>Senza classe</h2>
   <p>Puoi esercitarti anche da solo: i risultati restano su questo dispositivo.</p>
   <button type="button" class="pri" id="c-risultati">I miei risultati</button>
@@ -562,14 +562,14 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <h1 tabindex="-1">Docenti</h1>
   <h2>Entra nella tua classe</h2>
   <form id="f-dentra" class="col" novalidate>
-    <div><label for="d-codice">Codice della classe</label><input id="d-codice" autocomplete="off" autocapitalize="characters"></div>
+    <div><label for="d-codice">Nome della classe</label><input id="d-codice" autocomplete="off" autocapitalize="words"></div>
     <div><label for="d-nome">Il tuo nome e cognome</label><input id="d-nome" autocomplete="name"></div>
     <div><label for="d-pw">Password</label><input id="d-pw" type="password" autocomplete="current-password"></div>
     <button type="submit" class="pri" style="margin-top:.6rem">Entra</button>
   </form>
   <h2>Crea una nuova classe</h2>
   <form id="f-dcrea" class="col" novalidate>
-    <div><label for="n-classe">Nome della classe</label><input id="n-classe"></div>
+    <div><label for="n-classe">Nome della classe</label><input id="n-classe" autocomplete="off" autocapitalize="words" maxlength="24" aria-describedby="n-classe-a"><p class="nota" id="n-classe-a">Scegli un nome facile, per esempio Prato1. I corsisti scriveranno questo nome per entrare.</p></div>
     <div><label for="n-nome">Il tuo nome e cognome</label><input id="n-nome" autocomplete="name"></div>
     <div><label for="n-pw">Password, almeno 8 caratteri</label><input id="n-pw" type="password" autocomplete="new-password"></div>
     <div><label for="n-pw2">Ripeti la password</label><input id="n-pw2" type="password" autocomplete="new-password"></div>
@@ -769,6 +769,9 @@ const pad=n=>String(n).padStart(2,'0');
 const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const ora=t=>{const d=t?new Date(t):new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const dataIt=g=>{const [a,m,d]=g.split('-');return d+'/'+m+'/'+a};
+const codiceDa=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'').slice(0,24);
+const vis=c=>{if(!c)return '';const m=LS.get('dny_nomi',{})||{};return m[c]||c[0]+c.slice(1).toLowerCase()};
+const ricordaNome=(c,t)=>{t=String(t||'').trim().replace(/\s+/g,' ');if(!c||!t||codiceDa(t)!==c)return;const m=LS.get('dny_nomi',{})||{};m[c]=t.slice(0,24);LS.set('dny_nomi',m)};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');
 const cifre=s=>String(s).split('').join(' ');
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
@@ -926,8 +929,9 @@ function daHub(m){ULTIMO=Date.now();switch(m.t){
 let S=null,salvaT=null;
 function salva(){if(DEMO)return;clearTimeout(salvaT);salvaT=setTimeout(()=>LS.set('dny_hub_'+S.code,S),300)}
 function nuovoStato(code,nomeClasse,nome,pw){return {code,nomeClasse,creata:Date.now(),docenti:[{nome,pw}],corsisti:[],uffici:{},chiamate:{},valut:{},feed:[]}}
+let HUB_PRONTO=null;
 async function avviaHub(){
- try{peer=await apriPeer(PFX+CODE+'-hub');isHub=true}catch(e){
+ try{const h=HUB_PRONTO;HUB_PRONTO=null;peer=(h&&h.id===PFX+CODE+'-hub'&&!h.destroyed)?h:await apriPeer(PFX+CODE+'-hub');isHub=true}catch(e){
   if(e.type==='unavailable-id'){annuncia('Questa classe è già aperta su un altro dispositivo. Ti collego come docente.',true);return false}
   reteTesto(e.type==='nolib'?'Non riesco a caricare l\'app: controlla internet.':'Non riesco a collegarmi a internet. Riprovo tra poco.');setTimeout(()=>{if(!peer)avviaHub()},5000);return true}
  S.uffici=S.uffici||{};
@@ -1075,19 +1079,23 @@ const esitoFinale=r=>r.doc||r.esito;
 /* ---------- DOCENTI ---------- */
 const D={S:null,tab:'corsisti',nome:'',remoto:false,annunci:LS.get('dny_annunci',true)};
 $('#h-docenti').onclick=apriDocenti;$('#in-docente').onclick=apriDocenti;
-function apriDocenti(){if(D.S&&!DEMO)return vai('s-pannello');const s=LS.get('dny_doc',null);if(s&&s.code){$('#d-codice').value=s.code;$('#d-nome').value=s.nome||''}vai('s-docente')}
+function apriDocenti(){if(D.S&&!DEMO)return vai('s-pannello');const s=LS.get('dny_doc',null);if(s&&s.code){$('#d-codice').value=vis(s.code);$('#d-nome').value=s.nome||''}vai('s-docente')}
 $('#f-dcrea').onsubmit=async ev=>{ev.preventDefault();
  const nc=$('#n-classe').value.trim(),n=$('#n-nome').value.trim(),p1=$('#n-pw').value,p2=$('#n-pw2').value;
  if(!nc||!n)return annuncia('Scrivi il nome della classe e il tuo nome e cognome.',true);
  if(p1.length<8)return annuncia('La password deve avere almeno 8 caratteri.',true);
  if(p1!==p2)return annuncia('Le due password non sono uguali.',true);
- const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<5;i++)code+=A[Math.floor(Math.random()*A.length)];
- S=nuovoStato(code,nc,n,await hash(code+'|'+p1));LS.set('dny_hub_'+code,S);
+ const code=codiceDa(nc);
+ if(code.length<3)return annuncia('Il nome della classe deve avere almeno 3 lettere o numeri.',true);
+ if(LS.get('dny_hub_'+code,null))return annuncia('Su questo dispositivo c\'è già una classe '+vis(code)+'. Per aprirla usa Entra nella classe, oppure scegli un altro nome.',true);
+ reteTesto('Controllo che il nome sia libero...');
+ try{HUB_PRONTO=await apriPeer(PFX+code+'-hub')}catch(e){if(e.type==='unavailable-id'){reteTesto('');return annuncia('Il nome '+nc+' è già usato da un\'altra classe aperta. Scegli un altro nome, per esempio aggiungi un numero.',true)}}
+ ricordaNome(code,nc);S=nuovoStato(code,nc,n,await hash(code+'|'+p1));LS.set('dny_hub_'+code,S);
  LS.set('dny_doc',{code,nome:n,pw:S.docenti[0].pw});await entraDocenteLocale(code,n,true);
- annuncia('Classe creata. Il codice della classe è '+cifre(code)+'. Dallo ai corsisti.',true)};
+ annuncia('Classe creata. Il nome della classe è '+vis(code)+'. I corsisti scrivono questo nome per entrare.',true)};
 $('#f-dentra').onsubmit=async ev=>{ev.preventDefault();
- const code=$('#d-codice').value.trim().toUpperCase().replace(/\s/g,''),n=$('#d-nome').value.trim(),p=$('#d-pw').value;
- if(!code||!n||!p)return annuncia('Scrivi codice, nome e password.',true);
+ ricordaNome(codiceDa($('#d-codice').value),$('#d-codice').value);const code=codiceDa($('#d-codice').value),n=$('#d-nome').value.trim(),p=$('#d-pw').value;
+ if(!code||!n||!p)return annuncia('Scrivi nome della classe, tuo nome e password.',true);
  const pw=await hash(code+'|'+p);const loc=LS.get('dny_hub_'+code,null);
  if(loc){const d=loc.docenti.find(d=>norm(d.nome)===norm(n));if(!d||d.pw!==pw)return annuncia('Nome o password non corretti.',true);
   S=loc;LS.set('dny_doc',{code,nome:d.nome,pw});return entraDocenteLocale(code,d.nome,true)}
@@ -1107,7 +1115,7 @@ MOSTRA['s-pannello']=()=>disegnaPannello();
 function disegnaPannello(soft){
  if(CUR!=='s-pannello')return;const X=D.S;if(!X)return;
  $('#p-titolo').textContent='Classe: '+X.nomeClasse;
- $('#p-info').textContent=DEMO?'Prova senza classe: qui vedi i risultati come li vede il docente.':'Codice della classe: '+X.code+'. Docente: '+D.nome+(D.remoto?'.':'. Tieni aperta l\'app durante la lezione: collega i telefoni dei corsisti.');
+ $('#p-info').textContent=DEMO?'Prova senza classe: qui vedi i risultati come li vede il docente.':'Classe: '+vis(X.code)+'. Docente: '+D.nome+(D.remoto?'.':'. Tieni aperta l\'app durante la lezione: collega i telefoni dei corsisti.');
  for(const b of $$('[data-tab]')){if(b.dataset.tab===D.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
  const att=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
  const nuovo=el('div',{id:'p-corpo'});
@@ -1132,7 +1140,7 @@ function tabSup(box,X){
 function tabCorsisti(box,X){
  const on=X.online||{};const rich=X.corsisti.filter(c=>c.stato==='attesa'||c.nuovo);const amm=X.corsisti.filter(c=>c.stato==='ammesso');
  box.append(el('h2',{tabindex:'-1',text:'Richieste di ingresso ('+rich.length+')'}));
- if(!rich.length)box.append(el('p',{class:'nota',text:'Nessuna richiesta. I corsisti entrano da Corsisti con il codice '+X.code+'.'}));
+ if(!rich.length)box.append(el('p',{class:'nota',text:'Nessuna richiesta. I corsisti entrano da Corsisti scrivendo il nome della classe: '+vis(X.code)+'.'}));
  else{box.append(el('button',{class:'pri','data-k':'tutti',onclick:()=>agisci('ammettiTutti'),text:'Ammetti tutti'}));
   box.append(el('ul',{class:'elenco'},rich.map(c=>el('li',{},el('strong',{text:c.nome}),c.nuovo?' chiede di entrare da un nuovo dispositivo':' chiede di entrare',
    el('div',{class:'riga',style:'margin-top:.4rem'},el('button',{class:'ok','data-k':'a'+c.id,'aria-label':'Ammetti '+c.nome,onclick:()=>agisci('ammetti',c.id),text:'Ammetti'}),
@@ -1212,18 +1220,17 @@ async function copiaRiepilogo(X){const t=righeRiepilogo(X).map(r=>r[0]+': '+r[1]
  try{await navigator.clipboard.writeText(t);annuncia('Riepilogo copiato')}catch(e){annuncia('Non riesco a copiare.',true)}}
 function tabClasse(box,X){
  box.append(el('h2',{tabindex:'-1',text:'Classe e docenti'}));
- box.append(el('p',{},'Codice della classe: ',el('strong',{text:X.code})));
+ box.append(el('p',{},'Nome della classe da dare ai corsisti: ',el('strong',{text:vis(X.code)})),el('p',{class:'nota',text:'Si può scrivere con maiuscole o minuscole, con o senza spazi.'}));
  const link=linkApp()+'?classe='+X.code;
- box.append(el('p',{text:'Link per i corsisti, con il codice già scritto: '+link}));
- {const d=el('div',{class:'qr',role:'img','aria-label':'Codice QR per entrare nella classe '+X.code});try{d.innerHTML=qrSvg(link,220)}catch(e){}box.append(el('p',{text:'I corsisti possono anche inquadrare questo codice con la fotocamera: si apre Denyphone con il codice della classe già scritto.'}),d)}
+ box.append(el('p',{text:'Link per i corsisti, con il nome della classe già scritto: '+link}));
+ {const d=el('div',{class:'qr',role:'img','aria-label':'Codice QR per entrare nella classe '+vis(X.code)});try{d.innerHTML=qrSvg(link,220)}catch(e){}box.append(el('p',{text:'I corsisti possono anche inquadrare questo codice con la fotocamera: si apre Denyphone con il nome della classe già scritto.'}),d)}
  box.append(el('button',{'data-k':'cl',onclick:async()=>{try{if(navigator.share){await navigator.share({title:'Denyphone',text:'Entra nella classe '+X.nomeClasse,url:link});return}throw 0}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(link);annuncia('Link copiato')}catch(e){annuncia('Non riesco a copiare.',true)}},text:'Condividi il link per i corsisti'}));
- const nc=el('input',{id:'c-nc','data-k':'c-nc',value:X.nomeClasse});
- box.append(el('label',{for:'c-nc',text:'Nome della classe'}),nc,el('button',{'data-k':'c-ncs',style:'margin-top:.5rem',onclick:()=>{agisci('nomeClasse',nc.value.trim()||X.nomeClasse);annuncia('Nome salvato')},text:'Salva il nome'}));
+ box.append(el('p',{class:'nota',text:'Il nome della classe non si può cambiare, perché i corsisti lo usano per entrare. Per un nuovo corso crea una nuova classe.'}));
  box.append(el('h3',{style:'margin-top:1rem',text:'Docenti ('+X.docenti.length+' su 3)'}),el('ul',{},X.docenti.map(d=>el('li',{text:d.nome}))));
  if(X.docenti.length<3){const n=el('input',{id:'dc-n'}),p=el('input',{id:'dc-p',type:'password'}),p2=el('input',{id:'dc-p2',type:'password'});
   box.append(el('div',{class:'card'},el('h3',{text:'Aggiungi un collega'}),el('label',{for:'dc-n',text:'Nome e cognome del collega'}),n,el('label',{for:'dc-p',text:'Password per il collega, almeno 8 caratteri'}),p,el('label',{for:'dc-p2',text:'Ripeti la password'}),p2,
    el('button',{class:'pri','data-k':'dc-ok',style:'margin-top:.6rem',onclick:async()=>{if(!n.value.trim())return annuncia('Scrivi il nome del collega.',true);if(p.value.length<8)return annuncia('La password deve avere almeno 8 caratteri.',true);if(p.value!==p2.value)return annuncia('Le password non sono uguali.',true);
-    agisci('docente',{nome:n.value.trim(),pw:await hash(X.code+'|'+p.value)});annuncia('Collega aggiunto. Comunicagli codice, nome e password.')},text:'Aggiungi il collega'})))}
+    agisci('docente',{nome:n.value.trim(),pw:await hash(X.code+'|'+p.value)});annuncia('Collega aggiunto. Comunicagli nome della classe, suo nome e password.')},text:'Aggiungi il collega'})))}
  const pv=el('input',{id:'pw-v',type:'password'}),pn=el('input',{id:'pw-n',type:'password'});
  box.append(el('div',{class:'card'},el('h3',{text:'Cambia la tua password'}),el('label',{for:'pw-v',text:'Password attuale'}),pv,el('label',{for:'pw-n',text:'Nuova password, almeno 8 caratteri'}),pn,
   el('button',{'data-k':'pw-ok',style:'margin-top:.6rem',onclick:async()=>{if(pn.value.length<8)return annuncia('La password deve avere almeno 8 caratteri.',true);agisci('pw',{nome:D.nome,vecchia:await hash(X.code+'|'+pv.value),nuova:await hash(X.code+'|'+pn.value)});annuncia('Se la password attuale era giusta, ora vale quella nuova.')},text:'Cambia la password'})));
@@ -1240,13 +1247,13 @@ function tabClasse(box,X){
 /* ---------- CORSISTI ---------- */
 const STU={stato:null};
 function apriCorsisti(){const s=LS.get('dny_stud',null);const q=new URLSearchParams(location.search).get('classe');
- if(s&&s.token&&(!q||q.toUpperCase()===s.code)){if(!peer||isHub||D.S)entraCorsista(s.code,s.nome,s.token);return vai('s-corsista-info')}
+ if(s&&s.token&&(!q||codiceDa(q)===s.code)){if(!peer||isHub||D.S)entraCorsista(s.code,s.nome,s.token);return vai('s-corsista-info')}
  if(STU.stato==='attesa'||(s&&s.attesa&&!s.token)){if(!peer&&s)entraCorsista(s.code,s.nome,null);$('#at-testo').textContent='Hai già chiesto di entrare nella classe '+(s?s.code:'')+'. Aspetta che il docente ti ammetta: il telefono te lo dirà.';return vai('s-attesa')}
- if(q)$('#c-codice').value=q.toUpperCase();else if(s)$('#c-codice').value=s.code;if(s)$('#c-nome').value=s.nome;vai('s-corsista')}
+ if(q)$('#c-codice').value=vis(codiceDa(q));else if(s)$('#c-codice').value=vis(s.code);if(s)$('#c-nome').value=s.nome;vai('s-corsista')}
 $('#h-corsisti').onclick=apriCorsisti;$('#in-corsista').onclick=apriCorsisti;
 MOSTRA['s-corsista-info']=()=>{const s=LS.get('dny_stud',{});$('#ci-testo').textContent='Sei nella classe '+(s.code||'')+' come '+(s.nome||'')+'.'};
-$('#f-corsista').onsubmit=ev=>{ev.preventDefault();const code=$('#c-codice').value.trim().toUpperCase().replace(/\s/g,''),n=$('#c-nome').value.trim();
- if(!code||!n)return annuncia('Scrivi il codice della classe e il tuo nome e cognome.',true);
+$('#f-corsista').onsubmit=ev=>{ev.preventDefault();ricordaNome(codiceDa($('#c-codice').value),$('#c-codice').value);const code=codiceDa($('#c-codice').value),n=$('#c-nome').value.trim();
+ if(!code||!n)return annuncia('Scrivi il nome della classe e il tuo nome e cognome.',true);
  const s=LS.get('dny_stud',null);entraCorsista(code,n,s&&s.code===code?s.token:null,true)};
 async function entraCorsista(code,nome,token,mostraAttesa){chiudiRete();D.S=null;CODE=code;const prec=LS.get('dny_stud',{})||{};LS.set('dny_stud',{code,nome,token,attesa:!token&&(prec.attesa||!!mostraAttesa)});STU.stato=token?'collego':'attesa';
  if(mostraAttesa){$('#at-testo').textContent='Mi collego alla classe '+code+'...';vai('s-attesa')}
@@ -1261,7 +1268,7 @@ async function esciClasse(){const stud=LS.get('dny_stud',null);const doc=LS.get(
  if(!stud&&!doc)return annuncia('Non sei in nessuna classe.',true);
  const chi=doc&&D.S?'docente':'corsista';
  if(!await chiedi('Vuoi uscire dalla classe?'))return annuncia('Resti nella classe.');
- const seconda=chi==='docente'?'Vuoi davvero uscire? Per rientrare dovrai scrivere di nuovo codice della classe, nome e password.'+(isHub?' Finché non rientri, i corsisti non possono collegarsi.':''):'Vuoi davvero uscire? Per rientrare dovrai scrivere di nuovo codice e nome, e il docente dovrà ammetterti di nuovo.';
+ const seconda=chi==='docente'?'Vuoi davvero uscire? Per rientrare dovrai scrivere di nuovo nome della classe, tuo nome e password.'+(isHub?' Finché non rientri, i corsisti non possono collegarsi.':''):'Vuoi davvero uscire? Per rientrare dovrai scrivere di nuovo nome della classe e tuo nome, e il docente dovrà ammetterti di nuovo.';
  if(!await chiedi(seconda))return annuncia('Resti nella classe.');
  SOLO.stop();chiudiTutto();rilasciaMic();TEL.attivo=false;chiudiRete();
  if(chi==='docente'){LS.del('dny_doc');D.S=null}else LS.del('dny_stud');STU.stato=null;
@@ -1915,7 +1922,7 @@ $('#ia-prom').onclick=()=>{IMP.promemoria=IMP.promemoria===false;applicaImp();di
 $('#ia-ascolta').onclick=async()=>{ac();const nomi={risposta:'Risposta',attesa:'Attesa',ripresa:'Ripresa',inoltro:'Inoltro',chiusura:'Chiusura',errore:'Manovra non possibile',promemoria:'Promemoria: c\'è qualcuno in attesa'};
  const vecchio=IMP.suoni;IMP.suoni=true;for(const k of Object.keys(nomi)){annuncia(nomi[k]);await new Promise(r=>setTimeout(r,1700));suono(k);await new Promise(r=>setTimeout(r,1100))}IMP.suoni=vecchio};
 MOSTRA['s-menu']=()=>{disegnaImpChiamate();const st=LS.get('dny_stud',null),dc=LS.get('dny_doc',null);const dentro=!!((st&&(st.token||st.attesa))||dc);$('#mn-esci').hidden=!dentro;
- $('#mn-classe').textContent=dc?'Sei nella classe '+dc.code+' come docente. Chiudendo l\'app resti nella classe.':st&&st.token?'Sei nella classe '+st.code+' come '+st.nome+'. Chiudendo l\'app resti nella classe.':st&&st.attesa?'Hai chiesto di entrare nella classe '+st.code+'.':''};
+ $('#mn-classe').textContent=dc?'Sei nella classe '+vis(dc.code)+' come docente. Chiudendo l\'app resti nella classe.':st&&st.token?'Sei nella classe '+vis(st.code)+' come '+st.nome+'. Chiudendo l\'app resti nella classe.':st&&st.attesa?'Hai chiesto di entrare nella classe '+vis(st.code)+'.':''};
 
 /* stato in sola lettura, per i collaudi automatici */
 window.denyphoneStato=()=>({ruolo:TEL.ruolo,inCoda:!!TEL.inCoda,linee:[1,2].map(n=>TEL.linee[n]&&{ext:TEL.linee[n].ext,stato:TEL.linee[n].stato,scen:TEL.linee[n].scen})});
@@ -1928,8 +1935,8 @@ MOSTRA['s-home']=()=>{const s=LS.get('dny_stud',null);
  const d=LS.get('dny_doc',null);
  if(d&&d.code&&!q){const loc=LS.get('dny_hub_'+d.code,null);if(loc&&loc.docenti.some(x=>x.pw===d.pw)){S=loc;entraDocenteLocale(d.code,d.nome,false).then(()=>MOSTRA['s-home']())}else if(!loc&&d.pw)entraDocenteRemoto(d.code,d.nome,d.pw,false)}
  else{const s=LS.get('dny_stud',null);
-  if(s&&s.code&&s.nome&&(s.token||s.attesa)&&(!q||q.toUpperCase()===s.code))entraCorsista(s.code,s.nome,s.token||null);
-  else if(q){$('#c-codice').value=q.toUpperCase();STORIA.push('s-home');return mostra('s-corsista')}}
+  if(s&&s.code&&s.nome&&(s.token||s.attesa)&&(!q||codiceDa(q)===s.code))entraCorsista(s.code,s.nome,s.token||null);
+  else if(q){$('#c-codice').value=vis(codiceDa(q));STORIA.push('s-home');return mostra('s-corsista')}}
  mostra('s-home')})();
 }
 </script>
