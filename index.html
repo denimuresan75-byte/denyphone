@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="scuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denyphone</title>
+<meta name="description" content="Denyphone: simulatore di centralino accessibile.">
+<meta name="theme-color" content="#0b1a40">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Denyphone">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/*
+VOICE: moderno, calmo, da strumento di lavoro accessibile.
+IDEA: il pannello di un posto operatore: tastiera blu, display, tasti grandi.
+PICTURE: la tastiera blu con i numeri bianchi e il display sopra.
+COLOUR and TYPE: quattro temi ad alto contrasto, Atkinson Hyperlegible.
+LAYOUT: una colonna centrata, barra in alto con Menu e Cambia colori.
+*/
+:root{--bg:#ffffff;--surf:#f1f4f9;--ink:#0d1b2a;--muted:#33414f;--line:#0d1b2a;--soft:#8a97a8;--accent:#13265a;--accent-ink:#fff;--ok:#065a26;--ok-ink:#fff;--ko:#b00020;--ko-ink:#fff;--rosso:#8b0000;--rosso-ink:#fff;--inol:#13265a;--inol-ink:#fff;--att:#ffd23f;--att-ink:#000;--menu:#13265a;--menu-ink:#fff;--btn:#fff;--btn-ink:#0d1b2a;--pad:#13265a;--pad-ink:#fff;--pad-line:#0b1a40;--focus:#d14900;font-size:100%}
+[data-tema=azzurro]{--bg:#cfe8ff;--surf:#e6f3ff;--ink:#000;--muted:#000;--line:#000;--soft:#000;--accent:#000;--accent-ink:#fff;--ok:#000;--ok-ink:#fff;--ko:#000;--ko-ink:#fff;--rosso:#000;--rosso-ink:#fff;--inol:#000;--inol-ink:#fff;--att:#000;--att-ink:#fff;--menu:#000;--menu-ink:#fff;--btn:#000;--btn-ink:#fff;--pad:#000;--pad-ink:#fff;--pad-line:#000;--focus:#b00020}
+[data-tema=blu]{--bg:#0b1a40;--surf:#13265a;--ink:#fff;--muted:#fff;--line:#fff;--soft:#fff;--accent:#fff;--accent-ink:#000;--ok:#fff;--ok-ink:#000;--ko:#fff;--ko-ink:#000;--rosso:#fff;--rosso-ink:#000;--inol:#fff;--inol-ink:#000;--att:#fff;--att-ink:#000;--menu:#fff;--menu-ink:#000;--btn:#fff;--btn-ink:#000;--pad:#fff;--pad-ink:#000;--pad-line:#000;--focus:#ffeb3b}
+[data-tema=scuro]{--bg:#0d1117;--surf:#161b22;--ink:#f0f6fc;--muted:#d0d7de;--line:#f0f6fc;--soft:#8b949e;--accent:#79b8ff;--accent-ink:#000;--ok:#56d364;--ok-ink:#000;--ko:#ff8b84;--ko-ink:#000;--rosso:#ff9e9e;--rosso-ink:#000;--inol:#79b8ff;--inol-ink:#000;--att:#ffd23f;--att-ink:#000;--menu:#79b8ff;--menu-ink:#000;--btn:#161b22;--btn-ink:#f0f6fc;--pad:#1d3570;--pad-ink:#fff;--pad-line:#79b8ff;--focus:#ffd400}
+[data-tema=giallo]{--bg:#000;--surf:#000;--ink:#ffeb3b;--muted:#ffeb3b;--line:#ffeb3b;--soft:#ffeb3b;--accent:#ffeb3b;--accent-ink:#000;--ok:#ffeb3b;--ok-ink:#000;--ko:#ffeb3b;--ko-ink:#000;--rosso:#ffeb3b;--rosso-ink:#000;--inol:#ffeb3b;--inol-ink:#000;--att:#ffeb3b;--att-ink:#000;--menu:#ffeb3b;--menu-ink:#000;--btn:#ffeb3b;--btn-ink:#000;--pad:#ffeb3b;--pad-ink:#000;--pad-line:#ffeb3b;--focus:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.5 "Atkinson Hyperlegible",Verdana,Arial,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+.salta{position:absolute;left:-9999px}.salta:focus{left:8px;top:8px;z-index:9;background:var(--surf);padding:8px}
+header.barra{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:min(.6rem,3vw);justify-content:space-between;align-items:center;padding:min(.6rem,3vw) min(1rem,4vw);background:var(--surf);border-bottom:3px solid var(--line)}
+header.barra button,.strumenti button,.piede button{min-width:min(10em,100%);justify-content:center;font-size:min(1.125rem,6.5vw);min-height:2.7em;padding:.4em 1em}
+button.menu svg{width:1.2em;height:1.2em;flex:none}
+.strumenti{display:flex;flex-wrap:wrap;gap:min(.6rem,3vw);justify-content:space-between;padding:min(.6rem,3vw) min(1rem,4vw);background:var(--bg)}
+.strumenti #b-indietro[hidden]+#b-chiudi-app{margin-left:auto}
+@media (max-width:700px){header.barra,.strumenti{display:grid;grid-template-columns:1fr 1fr}header.barra button,.strumenti button{min-width:0;width:100%}.strumenti #b-chiudi-app{grid-column:2}}
+html.grande header.barra,html.grande .strumenti{display:grid;grid-template-columns:1fr 1fr}html.grande .strumenti #b-chiudi-app{grid-column:2}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.tre{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.due button,.tre button{width:100%}
+header.barra .spazio{flex:1}
+main{max-width:46rem;margin:0 auto;padding:min(1rem,4vw)}
+h1{font-size:2rem;line-height:1.15;margin:.6rem 0 1rem;text-wrap:balance}
+h2{font-size:1.4rem;margin:1.6rem 0 .6rem}
+h3{font-size:1.15rem;margin:.2rem 0 .3rem}
+h1:focus,h2:focus,h3:focus{outline:none}
+h1{font-size:min(2rem,11vw)}h2{font-size:min(1.4rem,11vw)}body{font-size:min(1.125rem,13vw)}
+h1,h2,h3,p,li,label,legend,button,a,dd,dt,td,th{overflow-wrap:normal;word-break:normal;hyphens:none}
+button{max-width:100%}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:3rem;padding:.45rem 1.1rem;border:3px solid var(--line);border-radius:.9rem;background:var(--btn);color:var(--btn-ink);cursor:pointer;font-weight:700}
+button.rosso{background:var(--rosso);color:var(--rosso-ink);border-color:var(--line)}
+button.inol{background:var(--inol);color:var(--inol-ink);border-color:var(--line)}
+button.att{background:var(--att);color:var(--att-ink);border-color:var(--line)}
+button.menu{background:var(--menu);color:var(--menu-ink);border-color:var(--line);display:inline-flex;align-items:center;gap:.5rem}
+
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--line)}
+button.ok{background:var(--ok);color:var(--ok-ink);border-color:var(--line)}
+button.ko{background:var(--ko);color:var(--ko-ink);border-color:var(--line)}
+button:disabled{border-style:dashed;cursor:not-allowed}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+input,select,textarea{background:var(--surf);border:3px solid var(--line);border-radius:.7rem;padding:.55rem .7rem;min-height:3rem;width:100%}
+label{display:block;font-weight:700;margin:.8rem 0 .3rem}
+.riga{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.col{display:grid;gap:.4rem}
+.card{border:3px solid var(--soft);border-radius:1rem;padding:1rem;margin:.8rem 0;background:var(--surf)}
+.nota{color:var(--muted)}
+.avviso{border-left:8px solid var(--accent);padding:.6rem 1rem;background:var(--surf);border-radius:.4rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* home */
+.home-due{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.home-due button{min-height:6rem;font-size:1.4rem}
+.home-via{display:flex;justify-content:center;margin:1.4rem 0}
+.home-via button{min-height:5rem;font-size:1.45rem;padding:.6rem 2rem;border-radius:2.5rem;width:100%;max-width:30rem}
+.logo{display:flex;align-items:center;gap:.8rem}.logo svg{width:3.5rem;height:3.5rem;flex:none}
+/* menu */
+.menu-lista{display:grid;gap:.7rem}.menu-lista button{text-align:left;min-height:3.8rem;font-size:1.2rem}
+/* telefono */
+.tel-testa{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between}
+.tel-testa .lato{display:grid;gap:.5rem;flex:none}
+.tel-testa .lato button{min-width:min(9rem,100%)}
+fieldset{border:3px solid var(--soft);border-radius:1rem;padding:.6rem 1rem 1rem;margin:.6rem 0}
+legend{font-weight:700;padding:0 .4rem}
+.ruoli{display:grid;gap:.5rem}
+.ruoli label{display:flex;gap:.7rem;align-items:center;margin:0;border:3px solid var(--soft);border-radius:.8rem;padding:.5rem .8rem;font-weight:700;cursor:pointer}
+.ruoli input{width:1.6rem;height:1.6rem;min-height:0;flex:none;accent-color:var(--accent)}
+.scelte2{display:grid;gap:.6rem}
+.opz{text-align:left;width:100%;min-height:3.6rem}
+.opz .spunta{display:none}
+.opz[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);outline:4px solid var(--ink);outline-offset:3px}
+.opz[aria-pressed=true] .spunta{display:inline}
+.ruoli label:has(input:checked){border-color:var(--accent);outline:2px solid var(--accent)}
+.ruoli label:has(input:disabled){border-style:dashed}
+.display{background:#000;color:#fff;border-radius:1rem;padding:1rem 1.2rem;margin:1rem auto .6rem;max-width:22rem;border:3px solid var(--pad-line)}
+.display .num{font-size:2.3rem;letter-spacing:.12em;min-height:3rem;text-align:center;font-variant-numeric:tabular-nums;word-break:break-all}
+.display .linee{font-size:1.05rem;border-top:2px solid #6f8fd6;margin-top:.4rem;padding-top:.4rem}
+.display .linee p{margin:.15rem 0}
+.tastiera{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;max-width:22rem;margin:0 auto}
+.tastiera button{padding:.2rem;min-width:0;background:var(--pad);color:var(--pad-ink);border:3px solid var(--pad-line);min-height:4rem;font-size:1.8rem;border-radius:1rem}
+.tastiera .canc{grid-column:1 / -1;font-size:1.2rem;min-height:3.4rem}
+.manovre{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;max-width:22rem;margin:1.2rem auto}
+.manovre button{min-height:4.4rem;font-size:1.35rem;border-radius:1.2rem}
+.elenco{list-style:none;padding:0;margin:0}
+.elenco>li{border:3px solid var(--soft);border-radius:1rem;padding:.8rem 1rem;margin:.6rem 0;background:var(--surf)}
+.elenco .num-btn{font-size:1.4rem;letter-spacing:.08em}
+.esito-ok{color:var(--ok);font-weight:700}.esito-ko{color:var(--ko);font-weight:700}
+table{border-collapse:collapse;width:100%}th,td{border:2px solid var(--soft);padding:.45rem;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+.tabs button[aria-current=page]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.piede{max-width:46rem;margin:1rem auto 2rem;padding:1rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem;border-top:3px solid var(--soft)}
+dl.tasti{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}dl.tasti dt{font-weight:700}dl.tasti dd{margin:0}
+dialog{background:var(--surf);color:var(--ink);border:4px solid var(--line);border-radius:1rem;padding:1.2rem;max-width:30rem}dialog::backdrop{background:rgba(0,0,0,.6)}
+
+.voce{border-left:8px solid var(--accent);background:var(--surf);padding:.7rem 1rem;border-radius:.4rem;font-size:1.15rem}
+.scelte{display:grid;gap:.6rem}.scelte button{text-align:left;font-weight:400;line-height:1.35;padding:.7rem 1rem}
+.scelte button[aria-disabled=true]{text-decoration:line-through;opacity:.6}
+.gruppo{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr))}.gruppo button{text-align:left}
+.qr{background:#fff;padding:12px;display:inline-block;border-radius:.6rem}
+a.btnlink{display:flex;align-items:center;min-height:3.8rem;padding:.45rem 1.1rem;border:3px solid var(--line);border-radius:.9rem;background:var(--rosso);color:var(--rosso-ink);font-weight:700;text-decoration:none;font-size:1.2rem}
+html.grande .home-due,html.grande .due,html.grande .tre,html.grande .piede{grid-template-columns:1fr}
+html.grande .tel-testa{flex-direction:column;align-items:stretch}html.grande .tel-testa .lato{grid-template-columns:1fr 1fr;width:100%}
+html.grande .display,html.grande .tastiera,html.grande .manovre{max-width:none}
+html.grande header.barra{position:static}
+html.grande header.barra button,html.grande .strumenti button{min-width:0;width:100%;padding:.3em .4em}
+html.grande .logo svg{width:min(3.5rem,14vw);height:min(3.5rem,14vw)}
+html.enorme .manovre,html.enorme .lato{grid-template-columns:1fr!important}
+@media (max-width:520px){h1{font-size:min(1.6rem,11vw)}.home-due button{min-height:5rem;font-size:1.25rem}.tel-testa .lato button{min-width:7rem;padding:.4rem .7rem}}
+@media (prefers-reduced-motion:no-preference){button{transition:transform .08s}button:active{transform:scale(.97)}}
+
+/* ===================== ESTETICA ===================== */
+:root{--hdr:#0b2545;--hdr-ink:#fff;--ombra:0 1px 2px rgba(13,27,42,.06),0 10px 28px rgba(13,27,42,.10);--bordo-card:#dbe2ec;--corpo:#1b2a44;--corpo2:#0f1a2e;--lcd:#071a10;--lcd-ink:#dcffe8;--menu-hdr:#ffd23f;--menu-hdr-ink:#0b2545;--i1:#13265a;--i2:#1b2a44;--i3:#ffd23f}
+[data-tema=chiaro]{--bg:#eef2f8;--surf:#ffffff}
+[data-tema=azzurro]{--hdr:#000;--hdr-ink:#fff;--ombra:none;--bordo-card:#000;--corpo:#000;--corpo2:#000;--lcd:#000;--lcd-ink:#fff;--pad-line:#fff;--menu-hdr:#fff;--menu-hdr-ink:#000;--i1:#000;--i2:#000;--i3:#fff}
+[data-tema=scuro]{--hdr:#010409;--hdr-ink:#f0f6fc;--ombra:0 10px 28px rgba(0,0,0,.55);--bordo-card:#30363d;--corpo:#1c2333;--corpo2:#0b0f17;--lcd:#000;--lcd-ink:#dcffe8;--menu-hdr:#ffd23f;--menu-hdr-ink:#000;--i1:#1d3570;--i2:#30363d;--i3:#ffd23f}
+[data-tema=giallo]{--hdr:#000;--hdr-ink:#ffeb3b;--ombra:none;--bordo-card:#ffeb3b;--corpo:#000;--corpo2:#000;--lcd:#000;--lcd-ink:#ffeb3b;--menu-hdr:#ffeb3b;--menu-hdr-ink:#000;--i1:#ffeb3b;--i2:#000;--i3:#ffeb3b}
+[data-tema=blu]{--hdr:#060f26;--hdr-ink:#fff;--ombra:none;--bordo-card:#fff;--corpo:#060f26;--corpo2:#060f26;--lcd:#000;--lcd-ink:#fff;--menu-hdr:#fff;--menu-hdr-ink:#000;--i1:#fff;--i2:#060f26;--i3:#fff}
+body{background:var(--bg);letter-spacing:.005em}
+.ic{width:1.35em;height:1.35em;flex:none}
+button{border-width:2px;border-radius:1rem;box-shadow:0 2px 0 rgba(13,27,42,.18);display:inline-flex;align-items:center;justify-content:center;gap:.55rem;text-align:center}
+[data-tema=giallo] button,[data-tema=azzurro] button{box-shadow:none}
+button:active{box-shadow:none}
+header.barra{background:var(--hdr);border-bottom:0;box-shadow:var(--ombra)}
+header.barra button{border-color:var(--hdr-ink)}
+header.barra button.menu{background:var(--menu-hdr);color:var(--menu-hdr-ink);border-color:var(--menu-hdr)}
+header.barra button.colori{background:transparent;color:var(--hdr-ink);border-color:var(--hdr-ink)}
+.marchio{display:flex;align-items:center;gap:.5rem;color:var(--hdr-ink);font-weight:700;font-size:1.2rem}
+.marchio svg{width:1.8rem;height:1.8rem}
+@media (max-width:700px){.marchio{display:none}}
+html.grande .marchio{display:none}
+.strumenti{background:transparent}
+.strumenti button,.piede button{border-radius:2rem}
+.card,.elenco>li,fieldset{background:var(--surf);border:2px solid var(--bordo-card);border-radius:1.2rem;box-shadow:var(--ombra)}
+main{padding-top:min(1.2rem,4vw)}
+h1{letter-spacing:-.01em}
+/* home */
+.eroe{display:flex;align-items:center;gap:1rem;background:var(--surf);border:2px solid var(--bordo-card);border-radius:1.4rem;padding:1rem 1.2rem;box-shadow:var(--ombra);margin-bottom:1.2rem}
+.illu{width:min(9rem,34vw);height:auto;flex:none}
+.i-ombra{fill:#000;opacity:.12}.i-corpo{fill:var(--i2)}.i-lcd{fill:#071a10}.i-num{fill:#dcffe8;font:700 11px Atkinson Hyperlegible,Arial,sans-serif;letter-spacing:1px}
+.i-tasti rect{fill:var(--i1);stroke:#fff;stroke-width:.6}.i-verde{fill:#1f9d55}.i-rosso{fill:#d62839}.i-cornetta{fill:var(--i3);stroke:var(--i2);stroke-width:2}
+html.grande .eroe{flex-direction:column;text-align:center}
+.home-due{gap:1rem;margin-top:0}
+.tile{flex-direction:column;gap:.5rem;min-height:7.5rem!important;border-radius:1.4rem;font-size:1.35rem}
+.tile .ic{width:2.4rem;height:2.4rem}
+.home-via{margin:1rem 0}
+.tile-lunga{flex-direction:row;width:100%;max-width:none!important;min-height:5.5rem!important;border-radius:3rem!important}
+.tile-lunga .ic{width:2rem;height:2rem}
+/* menu */
+.voce-menu{justify-content:flex-start!important;text-align:left;gap:.9rem;padding:.7rem 1.1rem;border-radius:1.1rem;background:var(--surf)}
+.voce-menu span{flex:1}
+.voce-menu .chev{flex:none;font-size:1.8rem;line-height:1}
+.voce-menu .ic{color:var(--accent)}
+[data-tema=azzurro] .voce-menu .ic{color:inherit}
+/* telefono */
+.tel-testa .lato button{gap:.4rem}
+.corpo{background:linear-gradient(180deg,var(--corpo),var(--corpo2));border-radius:2rem;padding:1.1rem;max-width:26rem;margin:1.2rem auto;box-shadow:var(--ombra);border:2px solid var(--bordo-card)}
+html.grande .corpo{max-width:none;padding:.7rem}
+.display{background:var(--lcd);color:var(--lcd-ink);border:2px solid #2d4a6b;box-shadow:inset 0 3px 10px rgba(0,0,0,.6);margin:0 0 1rem;max-width:none;border-radius:1rem}
+.display .num{color:var(--lcd-ink)!important;font-variant-numeric:tabular-nums;letter-spacing:.15em}
+.display .linee{color:var(--lcd-ink);border-top-color:#2d5a3e}
+.tastiera{max-width:none;gap:.6rem}
+.tastiera button{flex-direction:column;gap:0;line-height:1.05;background:linear-gradient(180deg,#1d3570,var(--pad));border:2px solid var(--pad-line);box-shadow:0 3px 0 rgba(0,0,0,.45);min-height:4.3rem;border-radius:1.1rem}
+.tastiera button small{font-size:.62rem;letter-spacing:.12em;font-weight:700;opacity:.95}
+[data-tema=azzurro] .tastiera button,[data-tema=giallo] .tastiera button{background:var(--pad)}
+[data-tema=azzurro] .manovre button,[data-tema=azzurro] .lato button{border-color:#fff}
+[data-tema=azzurro] .corpo{border-color:#000}
+.tastiera .canc{flex-direction:row;font-size:1.1rem;background:#26364f;border-color:var(--pad-line)}
+[data-tema=giallo] .tastiera .canc,[data-tema=azzurro] .tastiera .canc{background:#000}
+.manovre{max-width:none;margin:1rem 0 0;gap:.7rem}
+.manovre button{flex-direction:column;gap:.25rem;min-height:5rem;border-radius:1.3rem;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.manovre .ic{width:1.8rem;height:1.8rem}
+.opz{justify-content:flex-start!important;text-align:left}
+.scelte button{justify-content:flex-start!important}
+
+/* temi ad alto contrasto: tasti pieni, scritte grandi e marcate */
+[data-tema=giallo] button,[data-tema=blu] button{background:var(--btn);color:var(--btn-ink);border:3px solid var(--line);font-weight:800;box-shadow:none}
+[data-tema=giallo] button.colori,[data-tema=blu] button.colori,[data-tema=giallo] header.barra button,[data-tema=blu] header.barra button{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+[data-tema=blu] button{font-size:1.15em;border-color:#000}
+[data-tema=blu] .tastiera button{font-size:1.9rem}
+[data-tema=blu] .tastiera .canc{font-size:1.15rem}
+[data-tema=giallo] .tastiera button,[data-tema=blu] .tastiera button,[data-tema=giallo] .tastiera .canc,[data-tema=blu] .tastiera .canc{background:var(--pad);color:var(--pad-ink)}
+[data-tema=giallo] .corpo,[data-tema=blu] .corpo{border-color:var(--hdr-ink)}
+[data-tema=giallo] .opz[aria-pressed=true],[data-tema=blu] .opz[aria-pressed=true]{background:var(--bg);color:var(--ink);border:4px solid var(--ink);outline:4px solid var(--ink);outline-offset:3px}
+[data-tema=giallo] .voce-menu .ic,[data-tema=blu] .voce-menu .ic{color:inherit}
+[data-tema=blu] .display{border-color:#fff}[data-tema=giallo] .display{border-color:#ffeb3b}
+[data-tema=giallo] .avviso,[data-tema=blu] .avviso,[data-tema=giallo] .voce,[data-tema=blu] .voce{border-left-color:var(--ink)}
+[data-tema=giallo] a.btnlink,[data-tema=blu] a.btnlink{background:var(--btn);color:var(--btn-ink);border-color:var(--line)}
+.avviso:empty,.voce:empty{display:none}
+html{background:var(--bg);min-height:100%}
+
+/* nero e giallo: scritte dei tasti nere e molto spesse */
+[data-tema=giallo] button{font-weight:700;-webkit-text-stroke:.6px currentColor;paint-order:stroke fill}
+/* nero e giallo: pagina delle esercitazioni */
+[data-tema=giallo] #sc-base,[data-tema=giallo] #sc-avanzata{background:#000;color:#fff;border:6px solid #ffeb3b}
+[data-tema=giallo] #sc-vivo{background:#002611;color:#fff;border:6px solid #ffeb3b}
+[data-tema=giallo] #sc-base span,[data-tema=giallo] #sc-avanzata span,[data-tema=giallo] #sc-vivo span{color:#fff;-webkit-text-stroke:0}
+
+/* contrasto dei controlli (WCAG 1.4.11): bordi chiari sul corpo scuro del telefono */
+.voce-menu{background:var(--btn);color:var(--btn-ink)}
+[data-tema=chiaro] .tastiera button,[data-tema=scuro] .tastiera button{border-color:#bcd2f5}
+[data-tema=chiaro] .manovre button,[data-tema=scuro] .manovre button{border-color:#fff}
+[data-tema=chiaro] .display,[data-tema=scuro] .display{border-color:#9fb7d9}
+.display .num{border-bottom:2px solid var(--lcd-ink)!important;border-radius:0}
+.salta:focus{background:#fff;color:#0d1b2a}
+html.grande dl.tasti{grid-template-columns:1fr}html.grande dl.tasti dd{margin-bottom:.6rem}
+
+/* nessuna parola spezzata: gli elementi vanno a capo interi */
+.eroe{flex-wrap:wrap}.eroe>div{flex:1 1 9em;min-width:0}
+.tel-testa{flex-wrap:wrap}.tel-testa>div:first-child{flex:1 1 9em;min-width:0}
+.tel-testa .lato{display:flex!important;flex-wrap:wrap;gap:.5rem;flex:1 1 auto;justify-content:flex-end}.tel-testa .lato button{flex:1 1 auto;min-width:0}
+.tre{grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr))}
+dl.tasti{grid-template-columns:1fr}dl.tasti dd{margin-bottom:.6rem}
+html.grande .voce-menu .ic{display:none}
+html.grande .tile-lunga{flex-direction:column}
+button span{min-width:0}
+
+button{flex-wrap:wrap}
+.due{grid-template-columns:repeat(auto-fit,minmax(min(10em,100%),1fr))}
+.tel-testa>div:first-child{flex:1 1 auto}.tel-testa .lato{flex:0 1 auto}
+
+/* pannello interni */
+.blf-griglia{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(min(14em,100%),1fr))}
+.blf{justify-content:flex-start!important;text-align:left;flex-wrap:nowrap!important;gap:.6rem;padding:.5rem .8rem;min-height:3.4rem}
+.blf .blf-luce{width:1.1rem;height:1.1rem;border-radius:50%;flex:none;border:2px solid currentColor;background:transparent}
+.blf-libero .blf-luce{background:#1f9d55}.blf-occupato .blf-luce{background:#d62839}.blf-squilla .blf-luce{background:#ffb703}.blf-dnd .blf-luce{background:#7b2cbf}.blf-assente .blf-luce{background:#8a8f98}
+@media (prefers-reduced-motion:no-preference){.blf-squilla .blf-luce{animation:lampeggia 1s steps(2) infinite}}@keyframes lampeggia{50%{opacity:.2}}
+.blf .blf-num{font-weight:800;min-width:2.6em}.blf .blf-nome{flex:1;min-width:0}.blf .blf-st{font-weight:800}
+
+/* ===== COLORI PRIMARI: rosso, giallo, blu, con bianco e nero ===== */
+html[data-tema=scuro]{--bg:#000;--surf:#000;--ink:#ececec;--muted:#ececec;--line:#ececec;--soft:#ececec;--bordo-card:#ececec;--accent:#0000cc;--accent-ink:#ececec;--ok:#0000cc;--ok-ink:#ececec;--ko:#990000;--ko-ink:#ececec;--rosso:#990000;--rosso-ink:#ececec;--inol:#ececec;--inol-ink:#000;--att:#e6c200;--att-ink:#000;--menu:#e6c200;--menu-ink:#000;--btn:#000;--btn-ink:#fff;--pad:#0000cc;--pad-ink:#ececec;--pad-line:#ececec;--focus:#e6c200;--hdr:#000;--hdr-ink:#ececec;--menu-hdr:#e6c200;--menu-hdr-ink:#000;--corpo:#000;--corpo2:#000;--lcd:#000;--lcd-ink:#ececec;--i1:#0000cc;--i2:#000;--i3:#e6c200;--ombra:none}
+html[data-tema=chiaro]{--bg:#f2f1ec;--surf:#f2f1ec;--ink:#000;--muted:#000;--line:#000;--soft:#000;--bordo-card:#000;--accent:#0000cc;--accent-ink:#ececec;--ok:#0000cc;--ok-ink:#ececec;--ko:#990000;--ko-ink:#ececec;--rosso:#990000;--rosso-ink:#ececec;--inol:#ececec;--inol-ink:#000;--att:#e6c200;--att-ink:#000;--menu:#e6c200;--menu-ink:#000;--btn:#f2f1ec;--btn-ink:#000;--pad:#0000cc;--pad-ink:#ececec;--pad-line:#ececec;--focus:#990000;--hdr:#000;--hdr-ink:#fff;--menu-hdr:#e6c200;--menu-hdr-ink:#000;--corpo:#000;--corpo2:#000;--lcd:#000;--lcd-ink:#ececec;--i1:#0000cc;--i2:#000;--i3:#e6c200;--ombra:none}
+html[data-tema=blu]{--bg:#00008b;--surf:#00008b;--ink:#ececec;--muted:#ececec;--line:#ececec;--soft:#ececec;--bordo-card:#ececec;--btn:#ececec;--btn-ink:#000;--accent:#ececec;--ok:#ececec;--ko:#ececec;--rosso:#ececec;--inol:#ececec;--att:#ececec;--menu:#ececec;--pad:#ececec;--menu-hdr:#ececec;--hdr-ink:#ececec;--lcd-ink:#ececec;--hdr:#000;--hdr-ink:#fff;--corpo:#000;--corpo2:#000;--lcd:#000;--lcd-ink:#ececec;--focus:#e6c200;--i1:#fff;--i2:#000;--i3:#e6c200}
+html[data-tema=giallo]{--focus:#fff}
+header.barra{border-bottom:3px solid var(--hdr-ink)}
+html[data-tema=scuro] button,html[data-tema=chiaro] button{box-shadow:none;font-weight:800}
+.tastiera button,html[data-tema] .tastiera button{background:var(--pad)!important;color:var(--pad-ink)!important;border:3px solid var(--pad-line)!important}
+html[data-tema=scuro] .tastiera .canc,html[data-tema=chiaro] .tastiera .canc{background:#000!important;color:#ececec!important;border-color:#ececec!important}
+html[data-tema=scuro] .manovre button,html[data-tema=chiaro] .manovre button{border:3px solid #ececec}
+html[data-tema=scuro] .display,html[data-tema=chiaro] .display{border-color:#ececec;box-shadow:none}
+html[data-tema=scuro] .corpo,html[data-tema=chiaro] .corpo{border:3px solid var(--line)}
+html[data-tema=chiaro] .corpo{border-color:#000}
+.voce-menu .ic{color:inherit!important}
+.esito-ok,.esito-ko{color:var(--ink)!important}
+a{color:var(--ink);text-decoration-thickness:2px}
+.i-verde{fill:#0000cc}.i-rosso{fill:#990000}.i-lcd{fill:#000}.i-num{fill:#fff}
+.blf-libero .blf-luce{background:#0000cc}.blf-occupato .blf-luce{background:#990000}.blf-squilla .blf-luce{background:#e6c200}.blf-dnd .blf-luce{background:#990000;border-style:dashed}.blf-assente .blf-luce{background:transparent;border-style:dotted}
+html[data-tema=scuro] .opz[aria-pressed=true],html[data-tema=chiaro] .opz[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);outline:4px solid var(--ink);outline-offset:3px}
+html[data-tema=scuro] #sc-base,html[data-tema=scuro] #sc-avanzata{background:#000;color:#ececec;border:5px solid #e6c200}
+html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid #e6c200}
+
+/* niente che abbagli: nessun lampeggio, niente bianco puro */
+.blf-squilla .blf-luce{animation:none!important}
+.i-num{fill:#ececec}
+[data-tema=giallo]{--ink:#e6d200;--muted:#e6d200;--line:#e6d200;--soft:#e6d200;--accent:#e6d200;--ok:#e6d200;--ko:#e6d200;--rosso:#e6d200;--inol:#e6d200;--att:#e6d200;--menu:#e6d200;--btn:#e6d200;--pad:#e6d200;--pad-line:#e6d200;--hdr-ink:#e6d200;--menu-hdr:#e6d200;--lcd-ink:#e6d200;--bordo-card:#e6d200}
+[data-tema=giallo] #sc-base,[data-tema=giallo] #sc-avanzata,[data-tema=giallo] #sc-vivo{color:#ececec!important;border-color:#e6d200!important}
+[data-tema=giallo] #sc-base span,[data-tema=giallo] #sc-avanzata span,[data-tema=giallo] #sc-vivo span{color:#ececec!important}
+.display .linee{border-top-color:currentColor!important}
+</style>
+</head>
+<body>
+<a class="salta" href="#principale">Vai al contenuto</a>
+<header class="barra">
+  <button type="button" class="menu" id="b-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Menu</button>
+  <span class="marchio"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#ffd23f"/><path d="M22 18c2-2 5-2 6 1l3 7c1 2 0 4-2 5l-3 2c2 5 6 9 11 11l2-3c1-2 3-3 5-2l7 3c3 1 3 4 1 6l-3 3c-3 3-8 3-13 0-8-5-14-11-18-19-3-5-3-10 0-13z" fill="#0b2545"/></svg>Denyphone</span>
+  <button type="button" class="colori" id="b-colori">Cambia colori</button>
+</header>
+<nav class="strumenti" aria-label="Navigazione">
+  <button type="button" id="b-indietro">Torna indietro</button>
+  <button type="button" class="ko" id="b-chiudi-app">Chiudi l'app</button>
+</nav>
+<div id="ann-p" class="sr" role="status" aria-live="polite"></div>
+<div id="ann-a" class="sr" aria-live="assertive"></div>
+<div id="t-audio" hidden></div>
+
+<main id="principale">
+
+<!-- HOME -->
+<section class="schermo" id="s-home">
+  <div class="eroe">
+    <svg class="illu" viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+      <ellipse cx="120" cy="138" rx="96" ry="8" class="i-ombra"/>
+      <path d="M40 128 L58 58 Q60 50 68 50 H172 Q180 50 182 58 L200 128 Z" class="i-corpo"/>
+      <rect x="84" y="62" width="72" height="20" rx="5" class="i-lcd"/>
+      <text x="120" y="77" text-anchor="middle" class="i-num">055&nbsp;055</text>
+      <g class="i-tasti"><rect x="88" y="88" width="18" height="9" rx="3"/><rect x="110" y="88" width="18" height="9" rx="3"/><rect x="132" y="88" width="18" height="9" rx="3"/><rect x="88" y="100" width="18" height="9" rx="3"/><rect x="110" y="100" width="18" height="9" rx="3"/><rect x="132" y="100" width="18" height="9" rx="3"/><rect x="88" y="112" width="18" height="9" rx="3"/><rect x="110" y="112" width="18" height="9" rx="3"/><rect x="132" y="112" width="18" height="9" rx="3"/></g>
+      <rect x="64" y="90" width="16" height="10" rx="3" class="i-verde"/><rect x="160" y="90" width="16" height="10" rx="3" class="i-rosso"/>
+      <path d="M52 44 Q52 24 72 22 H168 Q188 24 188 44 L176 48 Q170 36 160 36 H80 Q70 36 64 48 Z" class="i-cornetta"/>
+    </svg>
+    <div>
+      <h1 tabindex="-1" style="margin:0">Denyphone</h1>
+      <p style="margin:.3rem 0 0">Simulatore di centralino</p>
+    </div>
+  </div>
+  <div class="home-due">
+    <button type="button" class="rosso tile" id="h-corsisti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Corsisti</span></button>
+    <button type="button" class="rosso tile" id="h-docenti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18v11H3zM8 21l4-5 4 5M7 9h6M7 12h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Docenti</span></button>
+  </div>
+  <div class="home-via"><button type="button" class="ok tile tile-lunga" id="h-comincia"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2M20 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2M17 17v1a3 3 0 0 1-3 3h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Comincia esercitazione</span></button></div>
+  <p class="nota" id="h-stato" style="text-align:center"></p>
+</section>
+
+<!-- MENU -->
+<section class="schermo" id="s-menu" hidden>
+  <h1 tabindex="-1">Menu</h1>
+  <div class="menu-lista">
+    <button type="button" class="voce-menu" data-vai="s-tasti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Comandi da tastiera per PC</span><span class="chev" aria-hidden="true">›</span></button>
+    <button type="button" class="voce-menu" data-vai="s-guida"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Guida dell'app</span><span class="chev" aria-hidden="true">›</span></button>
+    <button type="button" class="voce-menu" data-vai="s-manovre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Manovre</span><span class="chev" aria-hidden="true">›</span></button>
+    <button type="button" class="voce-menu" data-vai="s-installa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Installa sul dispositivo</span><span class="chev" aria-hidden="true">›</span></button>
+    <button type="button" class="voce-menu" data-vai="s-condividi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a3 3 0 1 0 0-.01M6 15a3 3 0 1 0 0-.01M18 22a3 3 0 1 0 0-.01M8.6 13.5l6.8-4M8.6 16.5l6.8 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Condividi</span><span class="chev" aria-hidden="true">›</span></button>
+  </div>
+  <h2>Chiamate dal vivo</h2>
+  <h3 id="ia-t">Annunci dello screen reader</h3>
+  <div class="scelte2" role="group" aria-labelledby="ia-t">
+    <button type="button" class="opz" id="ia-brevi" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Annunci brevi: poche parole, non coprono la voce</button>
+    <button type="button" class="opz" id="ia-dett" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Annunci dettagliati: spiegano anche cosa fare</button>
+  </div>
+  <h3 id="ia-t2">Suoni</h3>
+  <div class="scelte2" role="group" aria-labelledby="ia-t2">
+    <button type="button" class="opz" id="ia-suoni" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Suoni delle manovre</button>
+    <button type="button" class="opz" id="ia-prom" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Promemoria ogni 20 secondi se qualcuno è in attesa</button>
+  </div>
+  <button type="button" class="pri" id="ia-ascolta" style="margin-top:.6rem">Ascolta i suoni delle manovre</button>
+
+  <h2>Dimensione del testo</h2>
+  <div class="tre">
+    <button type="button" class="pri" id="b-meno">Testo più piccolo</button>
+    <button type="button" class="pri" id="b-norm">Testo normale</button>
+    <button type="button" class="pri" id="b-piu">Testo più grande</button>
+  </div>
+  <p class="nota" id="mn-dim"></p>
+</section>
+
+<!-- COMANDI DA TASTIERA -->
+<section class="schermo" id="s-tasti" hidden>
+  <h1 tabindex="-1">Comandi da tastiera per PC</h1>
+  <p>Funzionano nel telefono, nella rubrica e nell'agenda, anche con NVDA e JAWS senza cambiare modalità.</p>
+  <dl class="tasti" id="tasti-lista">
+    <dt>F2</dt><dd>Presa: rispondi, oppure chiama il numero sul display</dd>
+    <dt>F3</dt><dd>Inoltro</dd>
+    <dt>F4</dt><dd>Chiudi la chiamata</dd>
+    <dt>Alt A</dt><dd>Attesa e ripresa</dd>
+    <dt>Alt N</dt><dd>Vai al display per scrivere il numero, poi Invio per chiamare</dd>
+    <dt>Alt D</dt><dd>Leggi il display e le linee</dd>
+    <dt>Alt B, oppure Alt R</dt><dd>Apri la rubrica</dd>
+    <dt>Alt U, oppure Alt G</dt><dd>Apri l'agenda, per gli appunti</dd>
+    <dt>Alt P, oppure Alt T</dt><dd>Torna al telefono, il posto operatore</dd>
+    <dt>Alt I</dt><dd>Leggi lo stato degli interni e della coda</dd>
+    <dt>Alt H</dt><dd>Ascolta questo elenco</dd>
+  </dl>
+  <p class="nota">Sul display puoi scrivere i numeri con la tastiera del PC e premere Invio per chiamare. Su Mac usa Opzione al posto di Alt. Su molti portatili i tasti F si premono insieme a Fn.</p>
+</section>
+
+<!-- GUIDA -->
+<section class="schermo" id="s-guida" hidden>
+  <h1 tabindex="-1">Guida dell'app</h1>
+  <h2>Che cos'è</h2>
+  <p>Denyphone è un simulatore di centralino.</p>
+  <p>Nelle esercitazioni il centralino è quello di un Comune, con il numero 055&nbsp;055.</p>
+  <p>I corsisti si chiamano davvero, con la voce, ognuno dal suo telefono o PC.</p>
+  <h2>Prima di cominciare</h2>
+  <p>Servono internet e il microfono.</p>
+  <p>Meglio usare cuffie o auricolari: la voce dello screen reader non si mescola con la chiamata.</p>
+  <p>Funziona anche senza cuffie: l'app toglie l'eco, ma tieni il volume basso.</p>
+  <p>Meglio essere tutti sulla stessa rete Wi-Fi.</p>
+  <h2>Il docente</h2>
+  <p>Tocca Docenti e crea la classe: ricevi un codice da dare ai corsisti.</p>
+  <p>Ammette o nega chi chiede di entrare. Al massimo 20 corsisti e 3 docenti.</p>
+  <p>Assegna a ogni corsista un ufficio del Comune, con il suo numero.</p>
+  <p>Durante la lezione la pagina del docente resta aperta: collega i telefoni e salva i risultati.</p>
+  <p>Vede le manovre in tempo reale, la valutazione della giornata e, a fine corso, la valutazione proposta, con lo spazio per scrivere la sua.</p>
+  <h2>Il corsista</h2>
+  <p>Tocca Corsisti, scrive il codice della classe e il suo nome e cognome, e aspetta che il docente lo ammetta.</p>
+  <p>Poi tocca Comincia esercitazione.</p>
+  <h2>Il telefono</h2>
+  <p>In alto scegli il tuo ruolo: Operatore, Esterno oppure Ufficio.</p>
+  <p>Operatore: sei il centralino, interno 0. Rispondi a chi chiama e passi la chiamata all'ufficio giusto. Possono lavorare fino a 5 operatori insieme: chi chiama lo 055&nbsp;055 trova il primo operatore libero.</p>
+  <p>Esterno: scegli una richiesta e chiami il Comune allo 055&nbsp;055.</p>
+  <p>Ufficio: rispondi alle chiamate del tuo ufficio. Se scegli Operatore o Esterno il tuo numero si blocca, e si sblocca quando torni su Ufficio.</p>
+  <p>Sotto il ruolo c'è il display con il numero, poi la tastiera blu e i tasti delle manovre.</p>
+  <p>In alto a destra trovi Rubrica e Agenda. Puoi aprirle anche durante una chiamata.</p>
+  <h2>Il tuo stato</h2>
+  <p>Disponibile: ricevi le chiamate. Non disturbare o Assente: le chiamate non ti arrivano e chi chiama sente il motivo.</p>
+  <h2>Pannello interni</h2>
+  <p>In fondo al telefono vedi ogni ufficio con il suo stato: libero, squilla, occupato, non disturbare, assente o non collegato. Tocca un ufficio per metterlo sul display. Con Alt I senti tutto in una volta.</p>
+  <h2>La coda</h2>
+  <p>Se tutti gli operatori sono occupati, chi chiama lo 055&nbsp;055 entra in coda, sente la musica e la sua posizione, e passa al primo operatore libero. Gli operatori sentono quante chiamate sono in coda.</p>
+  <h2>Registro e messaggi</h2>
+  <p>Registro: le chiamate ricevute, fatte e perse. Messaggi: i messaggi lasciati per il tuo ufficio, da leggere o ascoltare.</p>
+  <h2>Per il docente: Supervisione</h2>
+  <p>Nella sezione Supervisione il docente può ascoltare una chiamata, suggerire solo al corsista o intervenire per tutti. Il corsista viene sempre avvisato.</p>
+  <h2>Rubrica</h2>
+  <p>Gli uffici del Comune, con il numero e il nome del corsista assegnato. Cerca per ufficio, nome o cognome.</p>
+  <p>Tocca il numero per metterlo sul display senza scriverlo.</p>
+  <h2>Agenda</h2>
+  <p>Scrivi un appunto durante la chiamata, rileggilo o ascoltalo, e cancellalo quando non serve più.</p>
+  <h2>Prova senza classe</h2>
+  <p>Da Comincia esercitazione, se non sei in una classe, puoi provare il posto operatore da solo: chi chiama e gli uffici sono simulati.</p>
+  <h2>Privacy</h2>
+  <p>Le voci non vengono registrate: passano in diretta da un dispositivo all'altro.</p>
+  <p>Nomi e risultati restano sul dispositivo del docente. Nessuno vede le altre classi.</p>
+</section>
+
+<!-- MANOVRE -->
+<section class="schermo" id="s-manovre" hidden>
+  <h1 tabindex="-1">Manovre del posto operatore</h1>
+  <div class="card"><h2>Presa</h2><p>Rispondi alla chiamata che squilla. Tasto Presa, oppure F2.</p><p>Se sul display c'è un numero e nessuno chiama, Presa chiama quel numero.</p><p>Frase: Buongiorno, Comune di Firenze, sono il tuo nome, come posso esserle utile?</p></div>
+  <div class="card"><h2>Attesa</h2><p>Metti chi chiama in attesa: sente una musica e non sente quello che dici.</p><p>Premi di nuovo Attesa per riprenderlo. Tasto Attesa, oppure Alt A.</p><p>Frase: Attenda in linea, le passo l'ufficio competente. Al ritorno: Grazie per l'attesa.</p><p>Non lasciare nessuno in attesa più di 90 secondi.</p></div>
+  <div class="card"><h2>Consultazione</h2><p>Serve per chiedere un'informazione a un ufficio e poi rispondere tu all'utente.</p><p>Attesa, scrivi il numero dell'ufficio, Presa, chiedi l'informazione, poi di nuovo Attesa: chiudi con l'ufficio e torni dall'utente.</p></div>
+  <div class="card"><h2>Trasferimento con annuncio</h2><p>Passi la chiamata dopo averla annunciata al collega. Serve con le persone agitate, le richieste delicate e le persone importanti.</p><p>Attesa, scrivi il numero, Presa, annuncia la chiamata, poi Inoltro.</p><p>Frase: Sono il centralino, ho in linea il signor Rossi per questo motivo. Posso passarle la chiamata?</p></div>
+  <div class="card"><h2>Trasferimento senza annuncio</h2><p>Passi subito la chiamata, quando la richiesta è semplice e chiara.</p><p>Attesa, scrivi il numero, poi Inoltro. Tasto Inoltro, oppure F3.</p></div>
+  <div class="card"><h2>Ritorno al centralino</h2><p>Se l'ufficio non risponde entro 25 secondi, la chiamata torna a te. Sul display leggi R e il numero dell'ufficio.</p><p>Premi Presa e chiedi all'utente se vuole riprovare più tardi o lasciare un messaggio.</p></div>
+  <div class="card"><h2>Chiudi, o sgancio</h2><p>Chiudi la chiamata. Tasto Chiudi, oppure F4.</p><p>Se chiudi con un ufficio mentre l'utente è in attesa, l'utente resta in attesa: riprendilo con Attesa.</p><p>Frase di congedo: Prego, buona giornata.</p></div>
+  <div class="card"><h2>Parcheggio e ripresa</h2><p>Metti una chiamata da parte in un posto numerato, da 701 a 709: chi chiama aspetta con la musica. Tasto Parcheggia.</p><p>Qualunque telefono la riprende: scrivi il numero del posto, per esempio 701, e premi Riprendi parcheggiata. Dopo 90 secondi senza ripresa torna al centralino.</p></div>
+  <div class="card"><h2>Conferenza</h2><p>Con chi chiama in attesa e il collega in linea, premi Conferenza: siete in linea tutti e tre.</p><p>Chiudi fa uscire il collega e resti con chi chiama. Attesa chiude la conferenza e mette in attesa chi chiama.</p></div>
+  <div class="card"><h2>Prendi messaggio</h2><p>Se il collega non c'è, premi Prendi messaggio e scrivi per chi è, nome, telefono e motivo. Il messaggio arriva subito al telefono del collega, in Messaggi.</p></div>
+  <div class="card"><h2>Due linee</h2><p>Il telefono ha due linee. Se arriva una chiamata mentre parli, premi Presa: la prima va in attesa da sola.</p></div>
+</section>
+
+<!-- CORSISTA: ENTRATA -->
+<section class="schermo" id="s-corsista" hidden>
+  <h1 tabindex="-1">Corsisti</h1>
+  <form id="f-corsista" class="col" novalidate>
+    <div><label for="c-codice">Codice della classe</label>
+    <input id="c-codice" autocomplete="off" autocapitalize="characters"></div>
+    <div><label for="c-nome">Il tuo nome e cognome</label>
+    <input id="c-nome" autocomplete="name"></div>
+    <button type="submit" class="pri" style="margin-top:.6rem">Entra nella classe</button>
+  </form>
+  <p class="nota">Il codice della classe te lo dà il docente. Il docente deve ammetterti. Dopo il primo ingresso il dispositivo ti ricorda.</p>
+  <h2>Senza classe</h2>
+  <p>Puoi esercitarti anche da solo: i risultati restano su questo dispositivo.</p>
+  <button type="button" class="pri" id="c-risultati">I miei risultati</button>
+</section>
+
+<!-- CORSISTA: SCHEDA -->
+<section class="schermo" id="s-corsista-info" hidden>
+  <h1 tabindex="-1">Corsisti</h1>
+  <p id="ci-testo" class="avviso"></p>
+  <p id="ci-rete" class="nota"></p>
+  <div class="riga">
+    <button type="button" class="ok" id="ci-comincia">Comincia esercitazione</button>
+    <button type="button" class="pri" id="ci-risultati">I miei risultati</button>
+    <button type="button" id="ci-esci">Esci dalla classe</button>
+  </div>
+</section>
+
+<!-- CORSISTA: ATTESA -->
+<section class="schermo" id="s-attesa" hidden>
+  <h1 tabindex="-1">Richiesta inviata</h1>
+  <p id="at-testo" class="avviso">Aspetta che il docente ti ammetta nella classe.</p>
+  <button type="button" id="at-esci">Annulla</button>
+</section>
+
+<!-- SCEGLI ESERCITAZIONE -->
+<section class="schermo" id="s-scegli" hidden>
+  <h1 tabindex="-1">Scegli l'esercitazione</h1>
+  <div class="menu-lista">
+    <button type="button" class="pri" id="sc-base" style="flex-direction:column;align-items:flex-start;text-align:left">Esercitazione base guidata<br><span style="font-weight:400">Da solo. Scegli la frase giusta, con i suggerimenti.</span></button>
+    <button type="button" class="pri" id="sc-avanzata" style="flex-direction:column;align-items:flex-start;text-align:left">Esercitazione avanzata<br><span style="font-weight:400">Da solo. Scrivi la frase con parole tue.</span></button>
+    <button type="button" class="ok" id="sc-vivo" style="flex-direction:column;align-items:flex-start;text-align:left">Esercitazione dal vivo<br><span style="font-weight:400">Con la classe: chiamate vere, con la voce.</span></button>
+  </div>
+  <p class="nota">Nelle esercitazioni da solo chi chiama e i colleghi sono simulati. Funzionano anche senza classe, e se sei nella classe i risultati arrivano al docente.</p>
+</section>
+
+<!-- IMPOSTA ESERCITAZIONE DA SOLO -->
+<section class="schermo" id="s-imposta" hidden>
+  <h1 tabindex="-1" id="im-titolo">Esercitazione</h1>
+  <h2 id="mo-t">Come parla chi chiama</h2>
+  <div class="scelte2" role="group" aria-labelledby="mo-t">
+    <button type="button" class="opz" id="mo-voce" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Con la voce: senti la voce di chi chiama</button>
+    <button type="button" class="opz" id="mo-testo" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Con il testo scritto: te lo legge lo screen reader</button>
+  </div>
+  <button type="button" class="pri" id="mo-prova" style="margin-top:.6rem">Prova la voce</button>
+  <p id="mo-esito" class="nota"></p>
+  <label for="im-nome">Il tuo nome, per la risposta</label>
+  <input id="im-nome" autocomplete="given-name">
+  <h2>Turno completo</h2>
+  <p>Cinque chiamate a caso, una dopo l'altra.</p>
+  <button type="button" class="ok" id="im-turno">Comincia il turno completo</button>
+  <h2>Una chiamata singola</h2>
+  <p class="nota">Le chiamate sono divise per manovra.</p>
+  <div id="im-elenco"></div>
+</section>
+
+<!-- DAL VIVO SENZA CLASSE -->
+<section class="schermo" id="s-vivo-info" hidden>
+  <h1 tabindex="-1">Esercitazione dal vivo</h1>
+  <p>Le chiamate dal vivo si fanno con la classe: entra prima come corsista o come docente.</p>
+  <div class="menu-lista">
+    <button type="button" class="rosso" id="in-corsista">Entra come corsista</button>
+    <button type="button" class="rosso" id="in-docente">Entra come docente</button>
+  </div>
+</section>
+
+<!-- I MIEI RISULTATI -->
+<section class="schermo" id="s-risultati" hidden>
+  <h1 tabindex="-1">I miei risultati</h1>
+  <p id="ri-sintesi" class="avviso"></p>
+  <div id="ri-elenco"></div>
+  <button type="button" id="ri-cancella" style="margin-top:1rem">Cancella i miei risultati</button>
+</section>
+
+<!-- INSTALLA -->
+<section class="schermo" id="s-installa" hidden>
+  <h1 tabindex="-1">Installa sul dispositivo</h1>
+  <p id="ins-stato" class="avviso"></p>
+  <button type="button" class="ok" id="ins-ora" hidden>Installa adesso</button>
+  <a id="ins-chrome" class="nota" hidden>Apri in Chrome</a>
+  <div id="ins-passi"></div>
+  <p class="nota">Una volta installata, Denyphone si apre dall'icona come le altre app e si aggiorna da sola.</p>
+</section>
+
+<!-- CONDIVIDI -->
+<section class="schermo" id="s-condividi" hidden>
+  <h1 tabindex="-1">Condividi</h1>
+  <p>Manda Denyphone a un'altra persona, o aprila su un altro dispositivo.</p>
+  <p id="co-link" style="word-break:break-all"></p>
+  <div class="menu-lista" id="co-tasti"></div>
+  <h2>Su un altro dispositivo vicino a te</h2>
+  <p>Inquadra questo codice con la fotocamera dell'altro telefono.</p>
+  <div id="co-qr" class="qr" role="img" aria-label="Codice QR con il link di Denyphone"></div>
+  <p id="co-esito" class="nota" role="status"></p>
+</section>
+
+<!-- APP CHIUSA -->
+<section class="schermo" id="s-chiusa" hidden>
+  <h1 tabindex="-1">Denyphone è chiusa</h1>
+  <p>Hai chiuso le chiamate e il collegamento con la classe.</p>
+  <p id="ch-testo"></p>
+  <button type="button" class="ok" id="ch-riapri">Riapri Denyphone</button>
+</section>
+
+<!-- DOCENTE: ENTRATA -->
+<section class="schermo" id="s-docente" hidden>
+  <h1 tabindex="-1">Docenti</h1>
+  <h2>Entra nella tua classe</h2>
+  <form id="f-dentra" class="col" novalidate>
+    <div><label for="d-codice">Codice della classe</label><input id="d-codice" autocomplete="off" autocapitalize="characters"></div>
+    <div><label for="d-nome">Il tuo nome e cognome</label><input id="d-nome" autocomplete="name"></div>
+    <div><label for="d-pw">Password</label><input id="d-pw" type="password" autocomplete="current-password"></div>
+    <button type="submit" class="pri" style="margin-top:.6rem">Entra</button>
+  </form>
+  <h2>Crea una nuova classe</h2>
+  <form id="f-dcrea" class="col" novalidate>
+    <div><label for="n-classe">Nome della classe</label><input id="n-classe"></div>
+    <div><label for="n-nome">Il tuo nome e cognome</label><input id="n-nome" autocomplete="name"></div>
+    <div><label for="n-pw">Password, almeno 8 caratteri</label><input id="n-pw" type="password" autocomplete="new-password"></div>
+    <div><label for="n-pw2">Ripeti la password</label><input id="n-pw2" type="password" autocomplete="new-password"></div>
+    <button type="submit" class="pri" style="margin-top:.6rem">Crea la classe</button>
+  </form>
+  <p class="nota">La classe vive su questo dispositivo: durante la lezione tieni aperta l'app, perché è lei che collega i telefoni dei corsisti.</p>
+</section>
+
+<!-- DOCENTE: PANNELLO -->
+<section class="schermo" id="s-pannello" hidden>
+  <h1 tabindex="-1" id="p-titolo">La classe</h1>
+  <p id="p-info" class="nota"></p>
+  <nav class="tabs" aria-label="Sezioni della classe">
+    <button type="button" data-tab="corsisti">Corsisti</button>
+    <button type="button" data-tab="uffici">Uffici</button>
+    <button type="button" data-tab="vivo">In tempo reale</button>
+    <button type="button" data-tab="valuta">Valutazioni</button>
+    <button type="button" data-tab="sup">Supervisione</button>
+    <button type="button" data-tab="classe">Classe e docenti</button>
+  </nav>
+  <div id="p-corpo"></div>
+</section>
+
+<!-- TELEFONO -->
+<section class="schermo" id="s-telefono" hidden>
+  <div class="tel-testa">
+    <div>
+      <h1 tabindex="-1" id="t-titolo">Esercitazione</h1>
+      <p id="t-rete" class="nota" style="margin:0"></p>
+    </div>
+    <div class="lato">
+      <button type="button" class="rosso" id="t-rubrica"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rubrica</span></button>
+      <button type="button" class="rosso" id="t-registro"><span>Registro</span></button>
+      <button type="button" class="rosso" id="t-msg"><span>Messaggi<span id="t-messaggi-n"></span></span></button>
+      <button type="button" class="rosso" id="t-agenda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h14v17H5zM9 2v4M15 2v4M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Agenda</span></button>
+    </div>
+  </div>
+
+  <div id="solo" hidden>
+    <h2 id="solo-h" tabindex="-1" style="margin-top:.4rem">La chiamata</h2>
+    <p id="solo-info" class="nota"></p>
+    <p id="solo-voce" class="voce">Il telefono è pronto.</p>
+    <p id="solo-cosa" class="avviso"></p>
+    <div id="solo-azione"></div>
+    <div class="riga" style="margin-top:.6rem">
+      <button type="button" id="solo-ripeti">Ripeti l'ultima frase</button>
+      <button type="button" id="solo-aiuto">Suggerimento</button>
+    </div>
+  </div>
+
+  <div id="mic" class="card">
+    <h2 style="margin-top:0">Microfono</h2>
+    <p id="mic-stato">Il microfono non è ancora attivo.</p>
+    <div class="due">
+      <button type="button" class="ok" id="mic-attiva">Attiva il microfono</button>
+      <button type="button" class="pri" id="mic-prova">Prova il microfono</button>
+    </div>
+  </div>
+
+  <div id="t-ruoli" class="card">
+    <h2 id="ru-t" style="margin-top:0">Il tuo ruolo</h2>
+    <div class="scelte2" role="group" aria-labelledby="ru-t">
+      <button type="button" class="opz" id="ru-op" data-r="0" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Operatore, interno 0</button>
+      <button type="button" class="opz" id="ru-est" data-r="U" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Esterno: chiami il Comune</button>
+      <button type="button" class="opz" id="ru-uff" data-r="uff" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span><span id="ru-uff-t">Ufficio</span></button>
+    </div>
+    <p id="t-ruolo" class="nota" style="margin:.6rem 0 0"></p>
+  </div>
+
+  <div id="t-stato" class="card">
+    <h2 id="pr-t" style="margin-top:0">Il tuo stato</h2>
+    <div class="scelte2 tre" role="group" aria-labelledby="pr-t">
+      <button type="button" class="opz" id="pr-disp" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Disponibile</button>
+      <button type="button" class="opz" id="pr-dnd" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Non disturbare</button>
+      <button type="button" class="opz" id="pr-ass" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Assente</button>
+    </div>
+  </div>
+
+  <div id="t-richiesta" class="card" hidden>
+    <h2 style="margin-top:0">La tua richiesta</h2>
+    <label for="t-scelta">Scegli che cosa chiedere al Comune</label>
+    <select id="t-scelta"></select>
+    <p id="t-cosa"></p>
+    <button type="button" class="pri" id="t-chiama-comune">Chiama il Comune, 055&nbsp;055</button>
+  </div>
+
+  <button type="button" class="ok" id="audio-sblocca" hidden style="width:100%;min-height:4rem;font-size:1.3rem">Senti la voce</button>
+  <div class="corpo">
+  <h2 class="sr" id="h-display">Display</h2>
+  <div class="display">
+    <label for="t-numero" class="sr">Display, numero composto</label>
+    <input id="t-numero" class="num" inputmode="tel" autocomplete="off" style="background:transparent;border:0;color:inherit;text-align:center;font-size:2.3rem;padding:0">
+    <div class="linee" id="t-linee"></div>
+  </div>
+
+  <h2 class="sr">Tastiera</h2>
+  <div class="tastiera" role="group" aria-label="Tastiera numerica">
+    <button type="button" data-n="1">1</button><button type="button" data-n="2" aria-label="2">2<small aria-hidden="true">ABC</small></button><button type="button" data-n="3" aria-label="3">3<small aria-hidden="true">DEF</small></button>
+    <button type="button" data-n="4" aria-label="4">4<small aria-hidden="true">GHI</small></button><button type="button" data-n="5" aria-label="5">5<small aria-hidden="true">JKL</small></button><button type="button" data-n="6" aria-label="6">6<small aria-hidden="true">MNO</small></button>
+    <button type="button" data-n="7" aria-label="7">7<small aria-hidden="true">PQRS</small></button><button type="button" data-n="8" aria-label="8">8<small aria-hidden="true">TUV</small></button><button type="button" data-n="9" aria-label="9">9<small aria-hidden="true">WXYZ</small></button>
+    <button type="button" data-n="*" aria-label="asterisco">*</button><button type="button" data-n="0">0</button><button type="button" data-n="#" aria-label="cancelletto">#</button>
+    <button type="button" class="canc" id="t-canc">Cancella ultimo numero</button>
+  </div>
+
+  <h2 class="sr">Manovre</h2>
+  <div class="manovre">
+    <button type="button" class="ok" id="m-presa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Presa</span></button>
+    <button type="button" class="ko" id="m-chiudi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 14.5c5-4.5 13-4.5 18 0l-2.2 2.6-3.6-1.6.2-2.6a10 10 0 0 0-6.8 0l.2 2.6-3.6 1.6z" fill="currentColor"/></svg><span>Chiudi</span></button>
+    <button type="button" class="inol" id="m-inoltro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Inoltro</span></button>
+    <button type="button" class="att" id="m-attesa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg><span>Attesa</span></button>
+  </div>
+  </div>
+
+  <div id="altre" class="card">
+    <h2 style="margin-top:0">Altre manovre</h2>
+    <div class="due">
+      <button type="button" class="pri" id="m-parcheggia">Parcheggia</button>
+      <button type="button" class="pri" id="m-riprendi">Riprendi parcheggiata</button>
+      <button type="button" class="pri" id="m-conferenza">Conferenza</button>
+      <button type="button" class="pri" id="m-messaggio">Prendi messaggio</button>
+    </div>
+  </div>
+
+  <div id="t-blf" class="card">
+    <h2 style="margin-top:0">Pannello interni</h2>
+    <p id="blf-sintesi"></p>
+    <button type="button" class="pri" id="blf-leggi" style="margin-bottom:.6rem">Leggi lo stato degli interni</button>
+    <div id="blf-elenco" class="blf-griglia"></div>
+  </div>
+</section>
+
+<!-- REGISTRO -->
+<section class="schermo" id="s-registro" hidden>
+  <h1 tabindex="-1">Registro chiamate</h1>
+  <ul class="elenco" id="reg-elenco"></ul>
+  <button type="button" id="reg-svuota" style="margin-top:1rem">Cancella il registro</button>
+</section>
+
+<!-- MESSAGGI RICEVUTI -->
+<section class="schermo" id="s-messaggi" hidden>
+  <h1 tabindex="-1">Messaggi</h1>
+  <p id="ms-info" class="nota"></p>
+  <ul class="elenco" id="ms-elenco"></ul>
+</section>
+
+<!-- PRENDI MESSAGGIO -->
+<section class="schermo" id="s-prendi" hidden>
+  <h1 tabindex="-1">Prendi messaggio</h1>
+  <div class="col">
+    <div><label for="pm-per">Per chi è il messaggio</label><select id="pm-per"></select></div>
+    <div><label for="pm-nome">Nome di chi chiama</label><input id="pm-nome" autocomplete="off"></div>
+    <div><label for="pm-tel">Numero di telefono</label><input id="pm-tel" inputmode="tel" autocomplete="off"></div>
+    <div><label for="pm-motivo">Motivo della chiamata</label><textarea id="pm-motivo" rows="3"></textarea></div>
+    <button type="button" class="ok" id="pm-invia" style="margin-top:.6rem">Manda il messaggio</button>
+  </div>
+</section>
+
+<!-- RUBRICA -->
+<section class="schermo" id="s-rubrica" hidden>
+  <h1 tabindex="-1">Rubrica</h1>
+  <p id="r-linee" class="nota"></p>
+  <label for="r-cerca">Cerca un ufficio, un nome o un cognome</label>
+  <input id="r-cerca" type="search" autocomplete="off">
+  <ul class="elenco" id="r-elenco"></ul>
+</section>
+
+<!-- AGENDA -->
+<section class="schermo" id="s-agenda" hidden>
+  <h1 tabindex="-1">Agenda</h1>
+  <p id="a-linee" class="nota"></p>
+  <label for="a-testo">Scrivi un appunto: nome di chi chiama, telefono, motivo</label>
+  <textarea id="a-testo" rows="4"></textarea>
+  <div class="riga" style="margin-top:.6rem">
+    <button type="button" class="pri" id="a-salva">Salva l'appunto</button>
+    <button type="button" id="a-svuota">Cancella tutti gli appunti</button>
+  </div>
+  <h2>I tuoi appunti</h2>
+  <ul class="elenco" id="a-elenco"></ul>
+</section>
+
+</main>
+<nav class="piede" id="piede" aria-label="Fine pagina" hidden><button type="button" id="b-indietro2">Torna indietro</button><button type="button" id="b-home">Torna alla home</button></nav>
+<dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t" style="margin-top:0"></h2><div class="riga"><button type="button" class="pri" id="dlg-si">Sì</button><button type="button" id="dlg-no">No</button></div></dialog>
+<p class="nota" style="text-align:center;margin:0 1rem 2rem">Denyphone, ideata da Denisa Muresan. Gratuita per uso didattico.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ora=t=>{const d=t?new Date(t):new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dataIt=g=>{const [a,m,d]=g.split('-');return d+'/'+m+'/'+a};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');
+const cifre=s=>String(s).split('').join(' ');
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
+
+/* ---------- conferma accessibile e annunci ---------- */
+function chiedi(t){return new Promise(res=>{const d=$('#dlg');const prima=document.activeElement;$('#dlg-t').textContent=t;
+ const fin=v=>{try{d.close()}catch(e){d.removeAttribute('open')}prima&&prima.focus&&prima.focus();res(v)};$('#dlg-si').onclick=()=>fin(true);$('#dlg-no').onclick=()=>fin(false);
+ d.oncancel=e=>{e.preventDefault();fin(false)};try{d.showModal()}catch(e){d.setAttribute('open','')}$('#dlg-no').focus()})}
+const ANN={t:[],forte:false,timer:null};
+function premi(el,v){el.setAttribute('aria-pressed',v?'true':'false')}
+function annuncia(t,forte){if(!t)return;t=String(t).trim();if(!t)return;if(ANN.t[ANN.t.length-1]!==t)ANN.t.push(t);ANN.forte=ANN.forte||!!forte;clearTimeout(ANN.timer);
+ ANN.timer=setTimeout(()=>{const testo=ANN.t.join(' ');const r=ANN.forte?$('#ann-a'):$('#ann-p');ANN.t=[];ANN.forte=false;r.textContent='';setTimeout(()=>{r.textContent=testo},60)},150)}
+let TTS_OK=null,TTS_AVVISATO=false;
+function vocePer(lang){try{const v=speechSynthesis.getVoices();const l=lang.slice(0,2);return v.find(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith(lang.toLowerCase()))||v.find(x=>x.lang&&x.lang.toLowerCase().startsWith(l))||null}catch(e){return null}}
+try{window.speechSynthesis&&speechSynthesis.getVoices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function sbloccaVoce(){try{if(window.speechSynthesis&&window.SpeechSynthesisUtterance){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+/* parla con la voce del dispositivo; se non c'è voce, cb(true) e il testo passa allo screen reader */
+function parlaVoce(t,lang,cb){cb=cb||(f=>{if(f)annuncia(t,true)});
+ if(TTS_OK===false||!window.speechSynthesis||!window.SpeechSynthesisUtterance){vocefallita();cb(true);return false}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang||'it-IT';const v=vocePer(u.lang);if(v)u.voice=v;u.rate=1;
+  let partito=false,fatto=false;const fine=f=>{if(fatto)return;fatto=true;cb(!!f)};
+  u.onstart=()=>{partito=true;TTS_OK=true};u.onend=()=>fine(false);u.onerror=()=>{if(!partito){TTS_OK=false;vocefallita();fine(true)}else fine(false)};
+  setTimeout(()=>speechSynthesis.speak(u),60);
+  setTimeout(()=>{if(!partito&&!fatto){try{speechSynthesis.cancel()}catch(e){}TTS_OK=false;vocefallita();fine(true)}},3000);
+  setTimeout(()=>fine(false),Math.max(5000,t.length*120));return true}catch(e){vocefallita();cb(true);return false}}
+function vocefallita(){if(TTS_AVVISATO)return;TTS_AVVISATO=true;annuncia('Su questo dispositivo la voce non funziona: le frasi te le legge lo screen reader. Per la voce apri Denyphone in Chrome.',true)}
+
+/* ---------- navigazione: Torna indietro e Torna alla home ---------- */
+const STORIA=[];let CUR='s-home';
+const MOSTRA={};
+function mostra(id){if(id.startsWith('s-pannello|')){D.tab=id.split('|')[1];id='s-pannello'}CUR=id;for(const s of $$('.schermo'))s.hidden=s.id!==id;
+ $('#b-indietro').hidden=id==='s-home';$('#piede').hidden=id==='s-home';
+ MOSTRA[id]&&MOSTRA[id]();const h=$('#'+id+' h1');if(h)h.focus();window.scrollTo(0,0)}
+const statoOra=()=>CUR==='s-pannello'?'s-pannello|'+D.tab:CUR;
+function vai(id){if(id===CUR)return;STORIA.push(statoOra());if(STORIA.length>30)STORIA.shift();mostra(id)}
+function indietro(){let p=STORIA.pop();while(p&&p===statoOra())p=STORIA.pop();mostra(p||'s-home')}
+function aHome(){STORIA.length=0;mostra('s-home')}
+$('#b-indietro').onclick=indietro;$('#b-indietro2').onclick=indietro;
+$('#b-home').onclick=async()=>{if(SOLO.attivo&&!SOLO.finito){if(!await chiedi('Interrompere l\'esercitazione e tornare alla home?'))return}else if(occupato()){if(!await chiedi('Hai una chiamata in corso. Chiuderla e tornare alla home?'))return}SOLO.stop();chiudiTutto();rilasciaMic();TEL.attivo=false;aHome()};
+$('#b-menu').onclick=()=>vai('s-menu');
+for(const b of $$('[data-vai]'))b.onclick=()=>vai(b.dataset.vai);
+
+/* ---------- colori e dimensione del testo ---------- */
+const TEMI=[['scuro','sfondo nero, tasti rossi, gialli e blu'],['giallo','sfondo nero, scritte e tasti gialli'],['blu','sfondo blu, tasti bianchi con scritte nere'],['chiaro','sfondo bianco, tasti rossi, gialli e blu']];
+const DIM=[100,125,150,175,200,250,300];
+const IMP=LS.get('dny_imp',{tema:'scuro',dim:0});if(!TEMI.some(t=>t[0]===IMP.tema))IMP.tema='chiaro';
+function applicaImp(){IMP.dim=Math.max(0,Math.min(DIM.length-1,IMP.dim|0));const H=document.documentElement;H.dataset.tema=IMP.tema;H.style.fontSize='min('+DIM[IMP.dim]+'%, 7.2vw)';H.classList.toggle('grande',DIM[IMP.dim]>=175);H.classList.toggle('enorme',DIM[IMP.dim]>=250);
+ $('#mn-dim').textContent='Testo al '+DIM[IMP.dim]+' per cento.';LS.set('dny_imp',IMP)}
+const temaNome=()=>TEMI.find(x=>x[0]===IMP.tema)[1];
+$('#b-colori').onclick=()=>{const i=TEMI.findIndex(x=>x[0]===IMP.tema);IMP.tema=TEMI[(i+1)%TEMI.length][0];applicaImp();annuncia('Colori: '+temaNome())};
+$('#b-piu').onclick=()=>{if(IMP.dim>=DIM.length-1)return annuncia('Il testo è già al massimo: 300 per cento.',true);IMP.dim++;applicaImp();annuncia('Testo al '+DIM[IMP.dim]+' per cento'+(IMP.dim===DIM.length-1?', il massimo.':'.'))};
+$('#b-norm').onclick=()=>{IMP.dim=0;applicaImp();annuncia('Testo normale.')};
+$('#b-meno').onclick=()=>{if(IMP.dim<=0)return annuncia('Il testo è già alla dimensione normale.');IMP.dim--;applicaImp();annuncia('Testo al '+DIM[IMP.dim]+' per cento.')};
+applicaImp();
+
+/* ---------- installa e condividi ---------- */
+let PROMPT_INST=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PROMPT_INST=e});
+window.addEventListener('appinstalled',()=>{PROMPT_INST=null;annuncia('Denyphone è installata.',true)});
+const LINK=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+
+/* ---------- uffici del Comune di Firenze (inventati) ---------- */
+const UFFICI=[
+ {ext:'100',ufficio:'Segreteria del Sindaco',servizi:'appuntamenti con il Sindaco, rapporti con la stampa',orari:'dal lunedì al venerdì, 9-13',finto:'Anna Fontana'},
+ {ext:'201',ufficio:'Anagrafe',servizi:'carta d\'identità, certificati, cambio di residenza',orari:'dal lunedì al venerdì, 8.30-12.30; giovedì anche 14.30-17',finto:'Laura Bianchi'},
+ {ext:'202',ufficio:'Stato civile',servizi:'matrimoni, unioni civili, nascite, cittadinanza',orari:'dal lunedì al venerdì, 9-12.30',finto:'Marco Neri'},
+ {ext:'203',ufficio:'Tributi',servizi:'TARI, IMU, pagamenti e rimborsi',orari:'lunedì, mercoledì e venerdì, 9-13',finto:'Giulia Verdi'},
+ {ext:'204',ufficio:'Servizi sociali',servizi:'assistenza agli anziani, contributi, disabilità',orari:'dal lunedì al venerdì, 9-13; martedì anche 15-17',finto:'Paolo Russo'},
+ {ext:'205',ufficio:'Polizia municipale',servizi:'multe, ricorsi, incidenti, oggetti smarriti',orari:'tutti i giorni, 8-19',finto:'Sara Galli'},
+ {ext:'206',ufficio:'Urbanistica ed edilizia',servizi:'permessi di costruire, pratiche edilizie',orari:'martedì e giovedì, 9-12.30',finto:'Andrea Conti'},
+ {ext:'207',ufficio:'Scuola e mense',servizi:'iscrizioni ai nidi, mensa e trasporto scolastico',orari:'dal lunedì al venerdì, 8.30-12.30',finto:'Elena Marini'},
+ {ext:'208',ufficio:'Ambiente',servizi:'rifiuti ingombranti, raccolta differenziata, verde pubblico',orari:'dal lunedì al venerdì, 9-13',finto:'Luca Ferri'},
+ {ext:'209',ufficio:'Cultura, musei e biblioteche',servizi:'musei civici, biblioteche, eventi',orari:'dal lunedì al sabato, 9-18',finto:'Chiara Romano'},
+ {ext:'210',ufficio:'Ufficio relazioni con il pubblico',servizi:'informazioni generali, reclami e segnalazioni',orari:'dal lunedì al venerdì, 8.30-18',finto:'Davide Greco'},
+ {ext:'211',ufficio:'Mobilità e trasporti',servizi:'permessi ZTL, parcheggi, contrassegno disabili',orari:'dal lunedì al venerdì, 9-13; giovedì anche 14.30-17',finto:'Francesca Lombardi'},
+ {ext:'212',ufficio:'Lavori pubblici',servizi:'buche stradali, illuminazione, marciapiedi',orari:'dal lunedì al venerdì, 8-14',finto:'Simone Costa'}
+];
+let RUB=UFFICI.map(u=>({...u,nome:''}));
+const RICH=[
+ {id:'r1',liv:'facile',tipo:'trasf',ext:'201',testo:'Vorrei rinnovare la carta d\'identità, che è scaduta.'},
+ {id:'r2',liv:'facile',tipo:'trasf',ext:'203',testo:'Ho ricevuto la bolletta della TARI e secondo me l\'importo è sbagliato.'},
+ {id:'r3',liv:'facile',tipo:'trasf',ext:'208',testo:'Devo buttare un vecchio divano: come faccio a farlo ritirare?'},
+ {id:'r4',liv:'facile',tipo:'trasf',ext:'207',testo:'Vorrei iscrivere mio figlio alla mensa della scuola elementare.'},
+ {id:'r5',liv:'facile',tipo:'trasf',ext:'212',testo:'In via dei Serragli c\'è una buca enorme, qualcuno ci cadrà.'},
+ {id:'r6',liv:'media',tipo:'trasf',ext:'205',testo:'Ho preso una multa ma quel giorno ero in ospedale: vorrei fare ricorso.'},
+ {id:'r7',liv:'media',tipo:'trasf',ext:'211',testo:'Sono cieco e mi accompagna mia figlia in auto: come si chiede il contrassegno disabili?'},
+ {id:'r8',liv:'media',tipo:'trasf',ext:'202',testo:'Mi sposo a giugno in Palazzo Vecchio: a chi devo rivolgermi?'},
+ {id:'r9',liv:'media',tipo:'info',ext:'209',voce:'Buongiorno, vorrei sapere a che ora chiude oggi la biblioteca comunale.',testo:'Vorrei sapere a che ora chiude oggi la biblioteca comunale. Mi basta l\'orario, non serve che mi passi nessuno.'},
+ {id:'r10',liv:'media',tipo:'info',ext:'201',voce:'Buongiorno, mi sa dire quali documenti servono per il cambio di residenza?',testo:'Mi dice quali documenti servono per il cambio di residenza? Mi basta saperlo da lei.'},
+ {id:'r11',liv:'difficile',tipo:'trasf',ext:'204',annuncio:true,voce:'Buongiorno... mia madre ha novant\'anni, vive sola e da ieri non riesce più ad alzarsi. Ho bisogno di aiuto, per favore!',testo:'Mia madre ha 90 anni, vive sola e da ieri non riesce più ad alzarsi. Ho bisogno di aiuto. Sei agitato.'},
+ {id:'r12',liv:'difficile',tipo:'trasf',ext:'100',annuncio:true,voce:'Buongiorno, sono un giornalista de La Nazione, devo parlare subito con il Sindaco.',testo:'Sono un giornalista de La Nazione, devo parlare subito con il Sindaco.'},
+ {id:'r13',liv:'difficile',tipo:'trasf',ext:'210',annuncio:true,voce:'Senta, è la quinta volta che chiamo e nessuno mi risponde! Voglio fare un reclamo.',testo:'Sei arrabbiato: è la quinta volta che chiami e nessuno ti risponde. Vuoi fare un reclamo.'},
+ {id:'r14',liv:'difficile',tipo:'trasf',ext:'201',voce:'Hello, I am a foreign student and I need to register my residence in Florence.',testo:'In inglese: Hello, I\'m a foreign student and I need to register my residence in Florence.'}
+];
+const nomeExt=x=>{if(x==='0')return 'Centralino';if(x==='U')return 'Utente esterno';const u=UFFICI.find(u=>u.ext===x);return u?u.ufficio:'interno '+x};
+const ruoloTesto=r=>r==null||r===''?'nessun ruolo':r==='0'?'Operatore, interno 0':r==='U'?'Esterno':'Ufficio '+nomeExt(r)+', interno '+r;
+
+/* ---------- suoni ---------- */
+let AC=null,toneT=null,musT=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function beep(fs,ms,vol){const a=ac();if(!a)return;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(vol||.1,t);g.gain.linearRampToValueAtTime(0,t+ms/1000);g.connect(a.destination);for(const f of fs){const o=a.createOscillator();o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+ms/1000)}}
+function tono(tipo){stopTono();const P={squillo:[[660,880],900,1800],libero:[[425],1000,4000],occupato:[[425],400,400]}[tipo];let n=0;const loop=()=>{beep(P[0],P[1],tipo==='squillo'?.14:.08);n++;if(tipo==='occupato'&&n>=5)return;toneT=setTimeout(loop,P[1]+P[2])};loop()}
+function stopTono(){clearTimeout(toneT);toneT=null}
+function musica(on){clearTimeout(musT);musT=null;if(!on)return;const note=[523,659,784,659,587,698,880,698];let i=0;const loop=()=>{beep([note[i%note.length]],380,.05);i++;musT=setTimeout(loop,420)};loop()}
+
+/* ---------- rete: PeerJS ---------- */
+const PFX='dnyfi1-';
+let DEMO=false,peer=null,isHub=false,CODE=null,hubConn=null,hubTimer=null,DIR={};
+const CONNS=new Map();
+function apriPeer(id){return new Promise((res,rej)=>{if(typeof Peer==='undefined'){rej({type:'nolib'});return}
+ const p=new Peer(id||undefined,{debug:1});let ok=false;
+ p.on('open',()=>{ok=true;res(p)});
+ p.on('error',e=>{if(!ok){try{p.destroy()}catch(x){}rej(e)}else erroreRete(e)});
+ p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(x){}},2000)});
+ p.on('call',chiamataInArrivo)})}
+function erroreRete(e){if(e.type==='peer-unavailable'){const m=/peer\s+(\S+)/i.exec(e.message||'');const id=m?m[1]:'';const L=Object.values(TEL.linee).find(l=>l&&l.peer===id&&l.stato==='out');if(L)fineRemota(L,'irraggiungibile')}
+ else if(e.type==='network'||e.type==='server-error')reteTesto('Connessione a internet instabile, riprovo...')}
+function reteTesto(t){for(const id of ['#t-rete','#h-stato','#ci-rete'])$(id).textContent=t}
+function chiudiRete(){try{hubConn&&hubConn.close()}catch(e){}hubConn=null;clearTimeout(hubTimer);try{peer&&peer.destroy()}catch(e){}peer=null;isHub=false;CONNS.clear();DIR={};SELF.ruolo=null;TEL.ruolo=null;TEL.ufficio=null;TEL.voluto=null}
+const SELF={self:true,kind:'doc',ruolo:null,get peer(){return peer&&peer.id},send:m=>setTimeout(()=>daHub(m),0)};
+function aHub(m){if(isHub)hubGestisci(SELF,m);else if(hubConn&&hubConn.open)hubConn.send(m)}
+let ON_OPEN=null;
+function collegaHub(){clearTimeout(hubTimer);if(!peer||peer.destroyed)return;
+ const c=peer.connect(PFX+CODE+'-hub',{reliable:true});let aperto=false;
+ hubTimer=setTimeout(()=>{if(!aperto){try{c.close()}catch(e){}reteTesto('La classe non risponde: il docente deve tenere aperta l\'app. Riprovo...');collegaHub()}},7000);
+ c.on('open',()=>{aperto=true;clearTimeout(hubTimer);hubConn=c;ULTIMO=Date.now();OCC=null;if(TEL.attivo&&!SOLO.attivo&&TEL.voluto)setTimeout(()=>aHub({t:'scegli',r:TEL.voluto}),300);reteTesto('Collegato alla classe.');ON_OPEN&&ON_OPEN()});
+ c.on('data',daHub);
+ c.on('close',()=>{if(hubConn===c){hubConn=null;reteTesto('Collegamento con la classe perso, riprovo...');hubTimer=setTimeout(collegaHub,3000)}});
+ c.on('error',()=>{})}
+let ULTIMO=0;
+setInterval(()=>{if(isHub||!hubConn||!hubConn.open)return;try{hubConn.send({t:'ping'})}catch(e){}if(ULTIMO&&Date.now()-ULTIMO>30000){const c=hubConn;hubConn=null;try{c.close()}catch(e){}ULTIMO=0;reteTesto('Collegamento con la classe perso, mi ricollego...');collegaHub()}},10000);
+function daHub(m){ULTIMO=Date.now();switch(m.t){
+ case 'pong':return;
+ case 'joinres':return esitoIngresso(m);
+ case 'ruolo':return ruoloRicevuto(m);
+ case 'dir':{if(!DEMO){DIR=m.map||{};if(m.rub)RUB=m.rub}const prima=CODA_N;STATI=m.stati||{};CODA_N=m.coda||0;OP_TOT=m.opTot||0;OP_LIBERI=m.opLiberi||0;PARCHEGGI=m.park||[];
+  if(TEL.attivo&&!SOLO.attivo&&TEL.ruolo==='0'&&CODA_N>prima){suono('promemoria');ann('In coda: '+CODA_N+'.','Ci sono '+CODA_N+(CODA_N===1?' chiamata':' chiamate')+' in coda al centralino.')}
+  if(CUR==='s-rubrica')disegnaRubrica();if(CUR==='s-telefono')disegnaBLF();return}
+ case 'coda-pos':if(TEL.inCoda&&TEL.inCoda.pos!==m.pos){TEL.inCoda.pos=m.pos;ann('Posizione '+m.pos+'.','Sei il numero '+m.pos+' in coda.');aggiornaLinee()}return;
+ case 'turno':if(TEL.inCoda){const c=TEL.inCoda;TEL.inCoda=null;musica(false);chiama('0',{peer:m.peer,callId:c.callId,scen:c.scen,ripeti:true})}return;
+ case 'parcheggiata':suono('attesa');ann('Parcheggiata in '+m.slot+'.','Chiamata parcheggiata nel posto '+m.slot+'. Per riprenderla scrivi '+m.slot+' e premi Riprendi parcheggiata.',true);return;
+ case 'avviso':suono('errore');annuncia(m.testo,true);return;
+ case 'msg-nuovo':MIEI_MSG.push(m.m);aggiornaContatori();suono('promemoria');ann('Nuovo messaggio.','Nuovo messaggio per il tuo ufficio, da '+m.m.nome+'. Lo trovi in Messaggi.',true);if(CUR==='s-messaggi')MOSTRA['s-messaggi']();return;
+ case 'msg-tutti':MIEI_MSG=m.lista||[];aggiornaContatori();if(CUR==='s-messaggi')MOSTRA['s-messaggi']();return;
+ case 'relay':return daRelay(m.from,m.msg);
+ case 'tloginres':return esitoLoginDocente(m);
+ case 'state':D.S=m.S;return disegnaPannello(true);
+ case 'feed':return nuovaVoceFeed(m.v);
+ case 'tolto':annuncia('Il docente ti ha tolto dalla classe.',true);LS.del('dny_stud');chiudiTutto();chiudiRete();return aHome();
+}}
+
+/* ---------- HUB: il dispositivo del docente tiene la classe ---------- */
+let S=null,salvaT=null;
+function salva(){if(DEMO)return;clearTimeout(salvaT);salvaT=setTimeout(()=>LS.set('dny_hub_'+S.code,S),300)}
+function nuovoStato(code,nomeClasse,nome,pw){return {code,nomeClasse,creata:Date.now(),docenti:[{nome,pw}],corsisti:[],uffici:{},chiamate:{},valut:{},feed:[]}}
+async function avviaHub(){
+ try{peer=await apriPeer(PFX+CODE+'-hub');isHub=true}catch(e){
+  if(e.type==='unavailable-id'){annuncia('Questa classe è già aperta su un altro dispositivo. Ti collego come docente.',true);return false}
+  reteTesto(e.type==='nolib'?'Non riesco a caricare l\'app: controlla internet.':'Non riesco a collegarmi a internet. Riprovo tra poco.');setTimeout(()=>{if(!peer)avviaHub()},5000);return true}
+ S.uffici=S.uffici||{};
+ peer.on('connection',c=>{const e={conn:c,peer:c.peer,kind:null,ruolo:null,send:m=>{try{c.send(m)}catch(x){}}};CONNS.set(c.peer,e);
+  c.on('data',m=>hubGestisci(e,m));
+  c.on('close',()=>{CONNS.delete(c.peer);CODA=CODA.filter(x=>x.peer!==c.peer);posizioni();mandaDir();aggiornaPannello()});
+  c.on('error',()=>{})});
+ reteTesto('Classe aperta: i corsisti possono collegarsi.');mandaDir();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}setTimeout(tieniAcceso,100);return true}
+const sanifica=()=>({...S,docenti:S.docenti.map(d=>({nome:d.nome})),corsisti:S.corsisti.map(c=>({id:c.id,nome:c.nome,stato:c.stato,nuovo:c.nuovo,quando:c.quando}))});
+const tutti=()=>[SELF,...CONNS.values()];
+setInterval(()=>{if(!isHub||DEMO)return;let cambiato=false;for(const [k,e] of CONNS){if(e.visto&&Date.now()-e.visto>35000){try{e.conn.close()}catch(x){}CONNS.delete(k);cambiato=true}}if(cambiato){mandaDir();aggiornaPannello()}},10000);
+function online(){const o={};for(const e of CONNS.values())if(e.kind==='stud'&&e.cid)o[e.cid]=e.ruolo||'collegato';return o}
+function mandaA(cid,m){for(const e of CONNS.values())if(e.cid===cid&&e.kind==='stud')e.send(m)}
+function mandaDocenti(m){for(const e of CONNS.values())if(e.kind==='doc')e.send(m)}
+function rubClasse(){return UFFICI.map(u=>{const cid=Object.keys(S.uffici).find(k=>S.uffici[k]===u.ext);const c=cid&&S.corsisti.find(c=>c.id===cid&&c.stato==='ammesso');return {...u,nome:c?c.nome:''}})}
+let CODA=[],PARK={};
+function calcolaDir(){const d={};const ops=[];for(const e of tutti()){if(!e.kind||!e.ruolo||!e.peer)continue;if(e.ruolo==='0'){if((e.pres||'disponibile')==='disponibile')ops.push(e)}else if(e.ruolo!=='U')d[e.ruolo]=e.peer}
+ if(ops.length)d['0']=ops.sort((a,b)=>(b.libero!==false)-(a.libero!==false)).map(e=>e.peer);return d}
+function calcolaStati(){const st={};let opT=0,opL=0;for(const e of tutti()){if(!e.kind||!e.ruolo||e.ruolo==='U')continue;const s=e.pres&&e.pres!=='disponibile'?e.pres:(e.linea||'libero');if(e.ruolo==='0'){opT++;if(s==='libero')opL++}else st[e.ruolo]={s}}return {st,opT,opL}}
+function trovaPeer(p){return tutti().find(x=>x.peer===p)}
+function relayDa(from,to,msg){if(peer&&to===peer.id)daRelay(from,msg);else{const x=CONNS.get(to);x&&x.send({t:'relay',from,msg})}}
+function posizioni(){CODA.forEach((c,i)=>{const x=trovaPeer(c.peer);x&&x.send({t:'coda-pos',pos:i+1})})}
+function serviCoda(){if(!isHub)return;let cambiato=false;CODA=CODA.filter(c=>trovaPeer(c.peer));
+ while(CODA.length){const op=tutti().find(x=>x.kind&&x.ruolo==='0'&&(x.pres||'disponibile')==='disponibile'&&x.libero!==false&&!(x.riservato>Date.now()));if(!op)break;
+  const c=CODA.shift();op.riservato=Date.now()+8000;const x=trovaPeer(c.peer);x&&x.send({t:'turno',peer:op.peer,callId:c.callId});cambiato=true}
+ if(cambiato){posizioni();mandaDir()}}
+setInterval(()=>{if(isHub&&CODA.length)serviCoda()},3000);
+function vivo(){return tutti().filter(e=>e.kind&&e.peer).map(e=>({peer:e.peer,nome:nomeDi(e),ruolo:e.ruolo||null,linea:e.linea||'libero',pres:e.pres||'disponibile',linee:e.linee||[]}))}
+function messaggiPer(ext){return (S.messaggi||[]).filter(m=>m.a===ext)}
+function mandaMessaggi(cid){const ext=S.uffici[cid];mandaA(cid,{t:'msg-tutti',lista:ext?messaggiPer(ext):[]})}
+function mandaDir(){if(!isHub||DEMO)return;const x=calcolaStati();const m={t:'dir',map:calcolaDir(),rub:rubClasse(),stati:x.st,opTot:x.opT,opLiberi:x.opL,coda:CODA.length,park:Object.keys(PARK).sort()};for(const e of CONNS.values())if(e.kind)e.send(m);daHub(m)}
+let aggT=null;
+function aggiornaPannello(){if(DEMO){D.S={...S,online:{}};if(CUR==='s-pannello')disegnaPannello(true);return}clearTimeout(aggT);aggT=setTimeout(()=>{salva();mandaDocenti({t:'state',S:{...sanifica(),online:online(),vivo:vivo()}});D.S={...S,online:online(),vivo:vivo()};disegnaPannello(true)},150)}
+function feed(testo){const v={ora:ora(),testo};S.feed.push(v);if(S.feed.length>300)S.feed.shift();mandaDocenti({t:'feed',v});nuovaVoceFeed(v)}
+function nomeDi(e){if(DEMO)return 'Tu';if(e.kind==='doc')return e.self?D.nome||'Docente':(e.nome||'Docente');const c=S.corsisti.find(c=>c.id===e.cid);return c?c.nome:'Qualcuno'}
+function inviaRuolo(e,msg){e.send({t:'ruolo',ruolo:e.ruolo,ufficio:e.kind==='stud'?(S.uffici[e.cid]||null):null,msg:msg||null})}
+function hubGestisci(e,m){e.visto=Date.now();
+ switch(m.t){
+ case 'join':{
+  const n=String(m.nome||'').trim().slice(0,60);if(!n)return;
+  let c=m.token&&S.corsisti.find(c=>c.token===m.token);
+  if(c&&c.stato==='ammesso'){for(const x of CONNS.values())if(x!==e&&x.cid===c.id){x.send({t:'tolto'});x.cid=null;x.kind=null}
+   e.kind='stud';e.cid=c.id;e.ruolo=null;e.send({t:'joinres',stato:'ammesso',nome:c.nome,token:c.token,codice:S.code});inviaRuolo(e);mandaMessaggi(c.id);mandaDir();aggiornaPannello();return}
+  c=S.corsisti.find(x=>norm(x.nome)===norm(n));
+  if(c&&c.stato==='negato'){e.send({t:'joinres',stato:'negato'});return}
+  if(!c){if(S.corsisti.filter(x=>x.stato!=='negato').length>=20){e.send({t:'joinres',stato:'pieno'});return}
+   c={id:uid(),nome:n,stato:'attesa',quando:Date.now()};S.corsisti.push(c)}
+  else if(c.stato==='ammesso'){c.nuovo=true;c.quando=Date.now()}
+  e.reqCid=c.id;e.send({t:'joinres',stato:'attesa'});
+  annunciaDocente('Richiesta di ingresso: '+c.nome+(c.nuovo?', da un nuovo dispositivo':''));aggiornaPannello();return}
+ case 'tlogin':{
+  const d=S.docenti.find(d=>norm(d.nome)===norm(m.nome));
+  if(d&&d.pw===m.pw){e.kind='doc';e.nome=d.nome;e.send({t:'tloginres',ok:true,S:{...sanifica(),online:online()},nome:d.nome});e.send({t:'dir',map:calcolaDir(),rub:rubClasse()})}
+  else e.send({t:'tloginres',ok:false});return}
+ case 'scegli':{
+  if(!e.kind)return;let r=m.r;const uff=e.kind==='stud'?(S.uffici[e.cid]||null):null;
+  if(r==='uff'){if(!uff)return inviaRuolo(e,'Il docente non ti ha ancora assegnato un ufficio. Scegli Operatore o Esterno.');r=uff}
+  if(r==='0'){const altri=tutti().filter(x=>x!==e&&x.kind&&x.ruolo==='0');if(altri.length>=5)return inviaRuolo(e,'Ci sono già 5 operatori: è il massimo. Scegli Esterno o Ufficio.')}
+  if(r!=='0'&&r!=='U'&&r!==uff)r=null;
+  e.ruolo=r;inviaRuolo(e);mandaDir();
+  feed(nomeDi(e)+(r?' sceglie il ruolo: '+ruoloTesto(r):' non è al telefono dal vivo'));aggiornaPannello();return}
+ case 'ping':e.visto=Date.now();e.send({t:'pong'});return;
+ case 'occ':{e.libero=!!m.libero;e.linea=m.linea||(m.libero?'libero':'occupato');e.pres=m.pres||'disponibile';e.linee=Array.isArray(m.linee)?m.linee.slice(0,2):[];if(m.libero)e.riservato=0;mandaDir();serviCoda();aggiornaPannello();return}
+ case 'coda-entra':{CODA=CODA.filter(x=>x.peer!==e.peer);CODA.push({peer:e.peer,callId:m.callId,scen:m.scen});feed(nomeDi(e)+' è in coda al centralino');posizioni();mandaDir();serviCoda();return}
+ case 'coda-esci':{CODA=CODA.filter(x=>x.peer!==e.peer);posizioni();mandaDir();return}
+ case 'parcheggia':{let slot=null;for(let i=1;i<=9;i++)if(!PARK['70'+i]){slot='70'+i;break}if(!slot)return e.send({t:'avviso',testo:'Tutti i posti di parcheggio sono occupati.'});
+  PARK[slot]={peer:m.peer,op:e.peer,callId:m.callId,scen:m.scen};relayDa(e.peer,m.peer,{t:'parcheggio',slot,callId:m.callId,scen:m.scen});e.send({t:'parcheggiata',slot});feed(nomeDi(e)+' parcheggia una chiamata nel posto '+slot);mandaDir();return}
+ case 'ritira':{const it=PARK[m.slot];if(!it)return e.send({t:'avviso',testo:'Nel posto '+m.slot+' non c\'è nessuna chiamata.'});delete PARK[m.slot];
+  relayDa(it.peer,e.peer,{t:'expect',callId:it.callId});relayDa(e.peer,it.peer,{t:'transfer',ext:e.ruolo||'0',peer:e.peer,callId:it.callId,scen:it.scen,annunciato:true});feed(nomeDi(e)+' riprende la chiamata parcheggiata nel posto '+m.slot);mandaDir();return}
+ case 'parcheggio-fine':{for(const k of Object.keys(PARK))if(PARK[k].peer===e.peer)delete PARK[k];mandaDir();return}
+ case 'msg':{if(!m.m)return;const x=m.m;S.messaggi=S.messaggi||[];const msg={id:uid(),a:String(x.a||'').slice(0,4),nome:String(x.nome||'').slice(0,80),tel:String(x.tel||'').slice(0,30),motivo:String(x.motivo||'').slice(0,500),da:nomeDi(e),ora:ora(),giorno:oggi(),letto:false};
+  S.messaggi.push(msg);if(S.messaggi.length>300)S.messaggi.shift();for(const c of Object.keys(S.uffici))if(S.uffici[c]===msg.a)mandaA(c,{t:'msg-nuovo',m:msg});
+  feed(nomeDi(e)+' prende un messaggio per '+msg.a+', '+nomeExt(msg.a)+': '+msg.nome+', '+msg.motivo);aggiornaPannello();return}
+ case 'msg-letto':case 'msg-via':{const i=(S.messaggi||[]).findIndex(x=>x.id===m.id);if(i<0)return;const mm=S.messaggi[i];if(!(e.kind==='doc'||(e.kind==='stud'&&S.uffici[e.cid]===mm.a)))return;if(m.t==='msg-letto')mm.letto=true;else S.messaggi.splice(i,1);aggiornaPannello();return}
+ case 'relay':{if(!e.kind)return;if(m.msg&&/^sup/.test(String(m.msg.t))&&e.kind!=='doc')return;const to=m.to;if(peer&&to===peer.id)daRelay(e.peer,m.msg);else{const x=CONNS.get(to);x&&x.send({t:'relay',from:e.peer,msg:m.msg})}return}
+ case 'ev':{if(!e.kind)return;registraEvento(e,m);return}
+ case 'tact':{if(e.kind==='doc')azione(m.a,m.p);return}
+ case 'solo':{if(e.kind!=='stud'||!m.r||!m.r.id)return;const x=m.r;const id='s'+String(x.id).slice(0,30);if(S.chiamate[id])return;
+  S.chiamate[id]={id,tipo:'solo',giorno:String(x.giorno||oggi()).slice(0,10),ora:String(x.ora||ora()).slice(0,5),op:e.cid,opNome:nomeDi(e),titolo:String(x.titolo||'').slice(0,120),livello:x.livello==='avanzata'?'avanzata':'base guidata',err:(x.errori||[]).slice(0,20).map(v=>String(v).slice(0,200)),esito:x.esito==='corretta'?'corretta':'errori',ev:[{ts:Date.now()}]};
+  feed(nomeDi(e)+': esercitazione da solo, '+S.chiamate[id].livello+', '+S.chiamate[id].titolo+': '+(x.esito==='corretta'?'corretta':'con errori'));aggiornaPannello();return}
+ }}
+function annunciaDocente(t){if(CUR==='s-pannello')annuncia(t);mandaDocenti({t:'feed',v:{ora:ora(),testo:t,solo:true}})}
+async function azione(a,p){
+ const C=id=>S.corsisti.find(c=>c.id===id);
+ switch(a){
+ case 'ammetti':{const c=C(p);if(!c)return;c.stato='ammesso';c.nuovo=false;c.token=uid()+uid();
+  for(const e of CONNS.values())if(e.reqCid===c.id){for(const x of CONNS.values())if(x.cid===c.id&&x!==e){x.send({t:'tolto'});x.cid=null;x.kind=null}
+   e.kind='stud';e.cid=c.id;e.reqCid=null;e.ruolo=null;e.send({t:'joinres',stato:'ammesso',nome:c.nome,token:c.token,codice:S.code});inviaRuolo(e)}
+  mandaDir();break}
+ case 'ammettiTutti':for(const c of S.corsisti.filter(c=>c.stato==='attesa'||c.nuovo))await azione('ammetti',c.id);break;
+ case 'nega':{const c=C(p);if(!c)return;if(c.nuovo)c.nuovo=false;else c.stato='negato';for(const e of CONNS.values())if(e.reqCid===c.id){e.send({t:'joinres',stato:'negato'});e.reqCid=null}break}
+ case 'togli':{const c=C(p);if(!c)return;c.stato='negato';c.token=null;delete S.uffici[c.id];mandaA(c.id,{t:'tolto'});for(const e of CONNS.values())if(e.cid===c.id){e.cid=null;e.kind=null;e.ruolo=null}mandaDir();break}
+ case 'riammetti':{const c=C(p);if(c){c.stato='attesa';c.quando=Date.now()}break}
+ case 'ufficio':{const {cid,ext}=p;
+  for(const k of Object.keys(S.uffici))if(S.uffici[k]===ext&&k!==cid&&ext){delete S.uffici[k];for(const e of CONNS.values())if(e.cid===k){if(e.ruolo===ext)e.ruolo=null;inviaRuolo(e,'Il docente ha dato il tuo ufficio a un altro corsista.')}}
+  const vecchio=S.uffici[cid];if(ext)S.uffici[cid]=ext;else delete S.uffici[cid];
+  mandaMessaggi(cid);for(const e of CONNS.values())if(e.cid===cid){if(e.ruolo&&e.ruolo===vecchio)e.ruolo=ext||null;inviaRuolo(e,ext?'Il docente ti ha assegnato l\'ufficio '+nomeExt(ext)+', interno '+ext+'.':'Il docente ha tolto il tuo ufficio.')}
+  mandaDir();break}
+ case 'esito':{const r=S.chiamate[p.id];if(r)r.doc=p.v||null;break}
+ case 'valut':S.valut[p.cid]=String(p.testo||'').slice(0,4000);break;
+ case 'docente':{if(S.docenti.length>=3)return;if(S.docenti.some(d=>norm(d.nome)===norm(p.nome)))return;S.docenti.push({nome:p.nome,pw:p.pw});break}
+ case 'pw':{const d=S.docenti.find(d=>norm(d.nome)===norm(p.nome));if(d&&d.pw===p.vecchia)d.pw=p.nuova;break}
+ case 'nomeClasse':S.nomeClasse=String(p).slice(0,80);break;
+ case 'cancellaRisultati':S.chiamate={};S.feed=[];S.valut={};break;
+ }
+ aggiornaPannello()}
+
+/* ---------- manovre registrate e valutazione automatica ---------- */
+const DESCR={presa:m=>m.ritorno?'Presa: riprende la chiamata tornata indietro dall\'interno '+m.rext:'Presa: risponde a '+nomeExt(m.da),
+ attesa:()=>'Mette in attesa',ripresa:()=>'Riprende la chiamata in attesa',
+ chiama:m=>'Chiama l\'interno '+m.ext+(m.inAttesa?'':' senza mettere in attesa'),collegato:m=>'Parla con l\'interno '+m.ext,
+ 'fine-consulta':m=>'Chiude con l\'interno '+m.ext+' e torna da chi chiama',
+ inoltro:m=>'Inoltra all\'interno '+m.ext+(m.annunciato?', con annuncio':', senza annuncio'),
+ chiudi:()=>'Chiude la chiamata',conferenza:m=>'Apre una conferenza a tre con l\'interno '+m.ext,parcheggio:()=>'Parcheggia la chiamata',messaggio:m=>'Prende un messaggio per l\'interno '+m.ext,'chiude-utente':()=>'Chi chiamava ha chiuso','chiama-comune':m=>'Chiama il Comune'+(m.scen?': '+(RICH.find(r=>r.id===m.scen)||{}).testo:'')};
+function registraEvento(e,m){
+ const chi=nomeDi(e);const f=DESCR[m.k];
+ feed(chi+' ('+(m.ruolo==='0'?'operatore':m.ruolo==='U'?'esterno':'ufficio '+m.ruolo)+'): '+(f?f(m):m.k));
+ if(m.ruolo!=='0'||!m.callId)return aggiornaPannello();
+ let r=S.chiamate[m.callId];
+ if(!r)r=S.chiamate[m.callId]={id:m.callId,giorno:oggi(),ora:ora(),op:e.kind==='stud'?e.cid:'docente',opNome:chi,scen:m.scen||null,ev:[]};
+ if(m.scen&&!r.scen)r.scen=m.scen;
+ r.ev.push({k:m.k,ext:m.ext,annunciato:m.annunciato,inAttesa:m.inAttesa,ts:m.ts||Date.now()});
+ valuta(r);aggiornaPannello()}
+function valuta(r){
+ const sc=RICH.find(x=>x.id===r.scen);const err=[];let hold=0,maxHold=0;const consult=[],inoltri=[];let fine=false;
+ for(const e of r.ev){
+  if(e.k==='attesa'||(e.k==='chiama'&&!hold))hold=hold||e.ts;
+  if(['ripresa','fine-consulta','inoltro','chiudi','chiude-utente'].includes(e.k)&&hold){maxHold=Math.max(maxHold,e.ts-hold);hold=0}
+  if(e.k==='chiama'&&!e.inAttesa)err.push('Hai chiamato l\'interno '+e.ext+' senza mettere prima in attesa chi chiamava');
+  if(e.k==='collegato')consult.push(e.ext);
+  if(e.k==='inoltro'){inoltri.push(e);if(!e.inAttesa)err.push('Hai inoltrato senza mettere prima in attesa')}
+  if(e.k==='chiudi'||e.k==='inoltro'||e.k==='chiude-utente')fine=true}
+ if(maxHold>90000)err.push('Attesa troppo lunga: più di 90 secondi senza tornare da chi chiamava');
+ if(sc){const giusto=nomeExt(sc.ext)+', interno '+sc.ext;const last=inoltri[inoltri.length-1];
+  if(sc.tipo==='trasf'){
+   if(!last){if(fine)err.push('La chiamata andava passata a '+giusto)}
+   else if(last.ext!==sc.ext)err.push('Passata all\'interno '+last.ext+' invece che a '+giusto);
+   else if(sc.annuncio&&!last.annunciato)err.push('Qui serviva il trasferimento con annuncio')}
+  else if(sc.tipo==='info'){
+   if(last&&last.ext!==sc.ext)err.push('Passata all\'interno '+last.ext+': per questa informazione serviva '+giusto);
+   else if(!last&&!consult.includes(sc.ext)&&fine)err.push('Per questa informazione dovevi consultare '+giusto)}}
+ r.err=[...new Set(err)];r.esito=!fine?'in corso':(!sc&&!r.err.length)?'da valutare':(r.err.length?'errori':'corretta')}
+const esitoFinale=r=>r.doc||r.esito;
+
+/* ---------- DOCENTI ---------- */
+const D={S:null,tab:'corsisti',nome:'',remoto:false,annunci:LS.get('dny_annunci',true)};
+$('#h-docenti').onclick=apriDocenti;$('#in-docente').onclick=apriDocenti;
+function apriDocenti(){if(D.S&&!DEMO)return vai('s-pannello');const s=LS.get('dny_doc',null);if(s&&s.code){$('#d-codice').value=s.code;$('#d-nome').value=s.nome||''}vai('s-docente')}
+$('#f-dcrea').onsubmit=async ev=>{ev.preventDefault();
+ const nc=$('#n-classe').value.trim(),n=$('#n-nome').value.trim(),p1=$('#n-pw').value,p2=$('#n-pw2').value;
+ if(!nc||!n)return annuncia('Scrivi il nome della classe e il tuo nome e cognome.',true);
+ if(p1.length<8)return annuncia('La password deve avere almeno 8 caratteri.',true);
+ if(p1!==p2)return annuncia('Le due password non sono uguali.',true);
+ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<5;i++)code+=A[Math.floor(Math.random()*A.length)];
+ S=nuovoStato(code,nc,n,await hash(code+'|'+p1));LS.set('dny_hub_'+code,S);
+ LS.set('dny_doc',{code,nome:n,pw:S.docenti[0].pw});await entraDocenteLocale(code,n,true);
+ annuncia('Classe creata. Il codice della classe è '+cifre(code)+'. Dallo ai corsisti.',true)};
+$('#f-dentra').onsubmit=async ev=>{ev.preventDefault();
+ const code=$('#d-codice').value.trim().toUpperCase().replace(/\s/g,''),n=$('#d-nome').value.trim(),p=$('#d-pw').value;
+ if(!code||!n||!p)return annuncia('Scrivi codice, nome e password.',true);
+ const pw=await hash(code+'|'+p);const loc=LS.get('dny_hub_'+code,null);
+ if(loc){const d=loc.docenti.find(d=>norm(d.nome)===norm(n));if(!d||d.pw!==pw)return annuncia('Nome o password non corretti.',true);
+  S=loc;LS.set('dny_doc',{code,nome:d.nome,pw});return entraDocenteLocale(code,d.nome,true)}
+ LS.set('dny_doc',{code,nome:n,pw});entraDocenteRemoto(code,n,pw,true)};
+async function entraDocenteLocale(code,nome,apri){chiudiRete();LS.del('dny_stud');CODE=code;D.nome=nome;D.remoto=false;reteTesto('Apro la classe...');
+ const ok=await avviaHub();if(ok===false){const s=LS.get('dny_doc',{});return entraDocenteRemoto(code,nome,s.pw,apri)}
+ D.S={...S,online:online()};if(apri)vai('s-pannello')}
+async function entraDocenteRemoto(code,nome,pw,apri){chiudiRete();CODE=code;D.nome=nome;D.remoto=true;D.apri=apri;reteTesto('Mi collego alla classe...');
+ try{peer=await apriPeer()}catch(e){return annuncia('Non riesco a collegarmi a internet.',true)}
+ ON_OPEN=()=>aHub({t:'tlogin',nome,pw});collegaHub();if(apri)annuncia('Mi collego alla classe. Il dispositivo che ha creato la classe deve avere l\'app aperta.')}
+function esitoLoginDocente(m){if(!m.ok){annuncia('Nome o password non corretti, oppure la classe non esiste.',true);LS.del('dny_doc');chiudiRete();D.S=null;return}
+ const primo=!D.S;D.S=m.S;D.nome=m.nome;if(D.apri&&primo){D.apri=false;vai('s-pannello')}}
+function agisci(a,p){if(isHub)azione(a,p);else aHub({t:'tact',a,p})}
+for(const b of $$('[data-tab]'))b.onclick=()=>{if(D.tab===b.dataset.tab){const h=$('#p-corpo h2');h&&h.focus();return}STORIA.push(statoOra());D.tab=b.dataset.tab;disegnaPannello();const h=$('#p-corpo h2');h&&h.focus()};
+MOSTRA['s-pannello']=()=>disegnaPannello();
+
+function disegnaPannello(soft){
+ if(CUR!=='s-pannello')return;const X=D.S;if(!X)return;
+ $('#p-titolo').textContent='Classe: '+X.nomeClasse;
+ $('#p-info').textContent=DEMO?'Prova senza classe: qui vedi i risultati come li vede il docente.':'Codice della classe: '+X.code+'. Docente: '+D.nome+(D.remoto?'.':'. Tieni aperta l\'app durante la lezione: collega i telefoni dei corsisti.');
+ for(const b of $$('[data-tab]')){if(b.dataset.tab===D.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ const att=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
+ const nuovo=el('div',{id:'p-corpo'});
+ ({corsisti:tabCorsisti,uffici:tabUffici,vivo:tabVivo,valuta:tabValuta,sup:tabSup,classe:tabClasse}[D.tab])(nuovo,X);
+ $('#p-corpo').replaceWith(nuovo);
+ if(att){const f=nuovo.querySelector('[data-k="'+CSS.escape(att)+'"]');f&&f.focus()}}
+const statoOnline=v=>!v?'non collegato':v==='collegato'?'collegato':'collegato come '+ruoloTesto(v);
+function tabSup(box,X){
+ box.append(el('h2',{tabindex:'-1',text:'Supervisione'}));
+ box.append(el('p',{text:'Ascolta: senti la chiamata e nessuno ti sente. Suggerisci: parli solo al corsista, chi chiama non ti sente. Intervieni: entri nella chiamata e ti sentono tutti.'}));
+ box.append(el('p',{class:'nota',text:'Il corsista viene avvisato quando lo ascolti. Usa le cuffie.'}));
+ if(DEMO)return box.append(el('p',{text:'Nella prova senza classe la supervisione non c\'è.'}));
+ if(SUP)box.append(el('div',{class:'avviso'},el('p',{style:'margin:0 0 .5rem',text:'Stai '+(SUP.modo==='ascolta'?'ascoltando ':SUP.modo==='suggerisci'?'suggerendo a ':'intervenendo nella chiamata di ')+SUP.nome+'.'}),el('button',{type:'button',class:'ko','data-k':'sup-stop',onclick:()=>supStop(false),text:'Smetti'})));
+ const mio=peer&&peer.id;const v=(X.vivo||[]).filter(x=>x.peer!==mio&&x.ruolo);
+ if(!v.length)return box.append(el('p',{class:'nota',text:'In questo momento nessuno è al telefono dal vivo.'}));
+ const LN={libero:'libero',squilla:'squilla',occupato:'in chiamata'};
+ box.append(el('ul',{class:'elenco'},v.map(x=>{const att=SUP&&SUP.target===x.peer?SUP.modo:null;
+  const linee=(x.linee||[]).map(l=>nomeExt(l.ext)+(l.ext&&l.ext!=='U'&&l.ext!=='0'?' '+l.ext:'')+', '+(STATO[l.stato]||l.stato)).join('; ');
+  const tasto=(modo,t)=>el('button',{type:'button',class:'opz','aria-pressed':att===modo?'true':'false','data-k':'sup-'+modo+x.peer,onclick:()=>supRichiedi(x.peer,x.nome,modo)},el('span',{class:'spunta','aria-hidden':'true',text:'✓ '}),t+' '+x.nome);
+  return el('li',{},el('h3',{text:x.nome}),el('div',{text:ruoloTesto(x.ruolo)+'. '+(x.pres!=='disponibile'?PRES_NOMI[x.pres]+'. ':'')+'Telefono: '+(LN[x.linea]||x.linea)+'.'+(linee?' Linee: '+linee+'.':'')}),
+   el('div',{class:'scelte2',style:'margin-top:.5rem'},tasto('ascolta','Ascolta'),tasto('suggerisci','Suggerisci a'),tasto('intervieni','Intervieni con')))})))}
+function tabCorsisti(box,X){
+ const on=X.online||{};const rich=X.corsisti.filter(c=>c.stato==='attesa'||c.nuovo);const amm=X.corsisti.filter(c=>c.stato==='ammesso');
+ box.append(el('h2',{tabindex:'-1',text:'Richieste di ingresso ('+rich.length+')'}));
+ if(!rich.length)box.append(el('p',{class:'nota',text:'Nessuna richiesta. I corsisti entrano da Corsisti con il codice '+X.code+'.'}));
+ else{box.append(el('button',{class:'pri','data-k':'tutti',onclick:()=>agisci('ammettiTutti'),text:'Ammetti tutti'}));
+  box.append(el('ul',{class:'elenco'},rich.map(c=>el('li',{},el('strong',{text:c.nome}),c.nuovo?' chiede di entrare da un nuovo dispositivo':' chiede di entrare',
+   el('div',{class:'riga',style:'margin-top:.4rem'},el('button',{class:'ok','data-k':'a'+c.id,'aria-label':'Ammetti '+c.nome,onclick:()=>agisci('ammetti',c.id),text:'Ammetti'}),
+    el('button',{class:'ko','data-k':'n'+c.id,'aria-label':'Nega '+c.nome,onclick:()=>agisci('nega',c.id),text:'Nega'}))))))}
+ box.append(el('h2',{text:'Corsisti della classe ('+amm.length+' su 20)'}));
+ if(!amm.length)box.append(el('p',{class:'nota',text:'Ancora nessun corsista.'}));
+ box.append(el('ul',{class:'elenco'},amm.map(c=>{const st=statCorsista(X,c.id);const u=(X.uffici||{})[c.id];return el('li',{},el('strong',{text:c.nome}),
+   el('div',{text:statoOnline(on[c.id])+'. '+(u?'Ufficio assegnato: '+nomeExt(u)+', interno '+u+'.':'Nessun ufficio assegnato.')+(st.tot?' '+st.tot+' chiamate da operatore, '+st.ok+' corrette.':'')}),
+   el('div',{class:'riga',style:'margin-top:.4rem'},el('button',{'data-k':'t'+c.id,'aria-label':'Togli '+c.nome+' dalla classe',onclick:async()=>{if(await chiedi('Togliere '+c.nome+' dalla classe? I risultati restano.'))agisci('togli',c.id)},text:'Togli dalla classe'})))})));
+ const neg=X.corsisti.filter(c=>c.stato==='negato');
+ if(neg.length){box.append(el('h3',{text:'Non ammessi'}));box.append(el('ul',{class:'elenco'},neg.map(c=>el('li',{},c.nome,' ',el('button',{'data-k':'r'+c.id,onclick:()=>agisci('riammetti',c.id),'aria-label':'Rimetti tra le richieste '+c.nome,text:'Rimetti tra le richieste'})))))}}
+function tabUffici(box,X){
+ const on=X.online||{};const amm=X.corsisti.filter(c=>c.stato==='ammesso');const uff=X.uffici||{};
+ box.append(el('h2',{tabindex:'-1',text:'Uffici dei corsisti'}));
+ box.append(el('p',{text:'Assegna a ogni corsista un ufficio. Un corsista per ufficio. Il nome del corsista compare nella rubrica accanto all\'ufficio.'}));
+ box.append(el('p',{class:'nota',text:'Il ruolo, cioè Operatore, Esterno o Ufficio, lo sceglie ogni corsista nel suo telefono.'}));
+ const chi=ext=>{const k=Object.keys(uff).find(k=>uff[k]===ext);const c=k&&X.corsisti.find(c=>c.id===k);return c?c.nome:null};
+ for(const c of amm){const id='uf-'+c.id;const s=el('select',{id,'data-k':id});
+  const opt=(v,t)=>{const o=el('option',{value:v,text:t});if((uff[c.id]||'')===v)o.selected=true;return o};
+  s.append(opt('','Nessun ufficio'));for(const u of UFFICI){const o=chi(u.ext);s.append(opt(u.ext,u.ext+', '+u.ufficio+(o&&o!==c.nome?' (ora: '+o+')':'')))}
+  s.onchange=()=>{agisci('ufficio',{cid:c.id,ext:s.value});annuncia(c.nome+': '+(s.value?nomeExt(s.value)+', interno '+s.value:'nessun ufficio'))};
+  box.append(el('div',{class:'card'},el('label',{for:id,style:'margin-top:0',text:c.nome+', '+statoOnline(on[c.id])}),s))}
+ if(!amm.length)box.append(el('p',{class:'nota',text:'Prima ammetti i corsisti nella sezione Corsisti.'}))}
+function statCorsista(X,cid,giorno){let tot=0,ok=0;const err={};for(const r of Object.values(X.chiamate)){if(r.op!==cid)continue;if(giorno&&r.giorno!==giorno)continue;const e=esitoFinale(r);if(e!=='corretta'&&e!=='errori')continue;tot++;if(e==='corretta')ok++;else for(const x of r.err||[])err[x]=(err[x]||0)+1}
+ return {tot,ok,ko:tot-ok,perc:tot?Math.round(ok*100/tot):0,err:Object.entries(err).sort((a,b)=>b[1]-a[1]).slice(0,3)}}
+function tabVivo(box,X){
+ box.append(el('h2',{tabindex:'-1',text:'In tempo reale'}));
+ const cb=el('button',{type:'button',class:'opz',id:'v-ann','data-k':'v-ann','aria-pressed':D.annunci?'true':'false'},el('span',{class:'spunta','aria-hidden':'true',text:'✓ '}),'Annuncia ogni nuova manovra');
+ cb.onclick=()=>{D.annunci=!D.annunci;LS.set('dny_annunci',D.annunci);premi(cb,D.annunci);annuncia(D.annunci?'Annunci attivi.':'Annunci spenti.')};
+ box.append(cb);
+ box.append(el('h3',{style:'margin-top:1rem',text:'Esercitazioni e chiamate da operatore'}));
+ const list=Object.values(X.chiamate).sort((a,b)=>(b.ev[0]?.ts||0)-(a.ev[0]?.ts||0)).slice(0,40);
+ if(!list.length)box.append(el('p',{class:'nota',text:'Ancora nessuna chiamata.'}));
+ box.append(el('ul',{class:'elenco'},list.map(r=>{const sc=RICH.find(x=>x.id===r.scen);const e=esitoFinale(r);
+  return el('li',{},el('strong',{text:r.ora+' — '+r.opNome}),
+   el('div',{text:r.tipo==='solo'?'Esercitazione da solo, '+r.livello+': '+r.titolo+'.':'Richiesta: '+(sc?sc.testo+' Ufficio giusto: '+nomeExt(sc.ext)+', interno '+sc.ext+'.':'libera.')}),
+   el('div',{class:e==='corretta'?'esito-ok':e==='errori'?'esito-ko':'',text:'Esito: '+(e==='corretta'?'corretta':e==='errori'?'con errori':e)+(r.doc?', deciso dal docente':'')}),
+   (r.err||[]).length&&!r.doc?el('ul',{},r.err.map(x=>el('li',{text:x}))):null,
+   DEMO?null:el('div',{class:'riga',style:'margin-top:.4rem'},el('button',{class:'ok','data-k':'ok'+r.id,onclick:()=>agisci('esito',{id:r.id,v:'corretta'}),text:'Segna corretta'}),
+    el('button',{class:'ko','data-k':'ko'+r.id,onclick:()=>agisci('esito',{id:r.id,v:'errori'}),text:'Segna con errori'}),
+    r.doc?el('button',{'data-k':'au'+r.id,onclick:()=>agisci('esito',{id:r.id,v:null}),text:'Torna alla valutazione automatica'}):null))})));
+ box.append(el('h3',{style:'margin-top:1rem',text:'Manovre, dalla più recente'}));
+ box.append(el('ul',{class:'elenco',id:'v-feed'},X.feed.slice(-60).reverse().map(v=>el('li',{text:v.ora+' — '+v.testo}))))}
+function nuovaVoceFeed(v){if(!v.solo&&D.remoto&&D.S){D.S.feed=D.S.feed||[];D.S.feed.push(v)}
+ if(CUR!=='s-pannello')return;if(D.annunci&&!DEMO)annuncia(v.testo);
+ const f=$('#v-feed');if(f&&!v.solo)f.prepend(el('li',{text:v.ora+' — '+v.testo}))}
+function tabValuta(box,X){
+ const amm=X.corsisti.filter(c=>c.stato!=='attesa');
+ const giorni=[...new Set(Object.values(X.chiamate).map(r=>r.giorno))].sort().reverse();
+ box.append(el('h2',{tabindex:'-1',text:'Valutazione della giornata'}));
+ if(!giorni.length)box.append(el('p',{class:'nota',text:'Ancora nessuna esercitazione valutata.'}));
+ else{const s=el('select',{id:'g-sel','data-k':'g-sel'},giorni.map(g=>el('option',{value:g,text:dataIt(g)})));if(D.giorno&&giorni.includes(D.giorno))s.value=D.giorno;
+  s.onchange=()=>{D.giorno=s.value;disegnaPannello()};const g=s.value;
+  box.append(el('label',{for:'g-sel',text:'Giorno'}),s);
+  const rows=amm.map(c=>({c,st:statCorsista(X,c.id,g)})).filter(x=>x.st.tot);
+  if(!rows.length)box.append(el('p',{text:'In questo giorno nessuna chiamata gestita da operatore.'}));
+  else box.append(el('div',{class:'scroll'},el('table',{},el('caption',{class:'sr',text:'Risultati del '+dataIt(g)}),el('thead',{},el('tr',{},['Corsista','Chiamate','Corrette','Con errori','Errori più frequenti'].map(t=>el('th',{scope:'col',text:t})))),
+   el('tbody',{},rows.map(({c,st})=>el('tr',{},el('th',{scope:'row',text:c.nome}),el('td',{text:st.tot}),el('td',{text:st.ok}),el('td',{text:st.ko}),el('td',{text:st.err.map(e=>e[0]).join('; ')||'nessuno'})))))))}
+ box.append(el('h2',{text:'Valutazione di fine corso'}));
+ box.append(el('p',{class:'nota',text:'Proposta: dal 90 per cento Ottimo, dal 75 Buono, dal 60 Sufficiente, sotto Da migliorare. Scrivi sotto la tua valutazione.'}));
+ for(const c of amm){const st=statCorsista(X,c.id);const prop=proposta(st);
+  const id='val-'+c.id;const ta=el('textarea',{id,'data-k':id,rows:'3'});ta.value=(X.valut||{})[c.id]||'';
+  box.append(el('div',{class:'card'},el('h3',{text:c.nome}),
+   el('p',{text:st.tot+' chiamate da operatore, '+st.ok+' corrette ('+st.perc+' per cento). Valutazione proposta: '+(prop||'nessuna esercitazione')+'.'}),
+   st.err.length?el('p',{text:'Errori più frequenti: '+st.err.map(e=>e[0]+' ('+e[1]+')').join('; ')}):null,
+   el('label',{for:id,text:'La tua valutazione per '+c.nome}),ta,
+   el('div',{class:'riga',style:'margin-top:.5rem'},el('button',{class:'pri','data-k':'s'+c.id,onclick:()=>{agisci('valut',{cid:c.id,testo:ta.value});annuncia('Valutazione salvata')},text:'Salva'}))))}
+ box.append(el('div',{class:'riga'},el('button',{'data-k':'csv',onclick:()=>scaricaCSV(X),text:'Scarica i risultati per Excel'}),el('button',{'data-k':'cp',onclick:()=>copiaRiepilogo(X),text:'Copia il riepilogo'})))}
+const proposta=st=>!st.tot?'':st.perc>=90?'Ottimo':st.perc>=75?'Buono':st.perc>=60?'Sufficiente':'Da migliorare';
+function righeRiepilogo(X){return X.corsisti.filter(c=>c.stato!=='attesa').map(c=>{const st=statCorsista(X,c.id);return [c.nome,st.tot,st.ok,st.ko,st.perc+'%',proposta(st),st.err.map(e=>e[0]).join('; '),(X.valut||{})[c.id]||'']})}
+function scarica(nome,blob){const a=el('a',{href:URL.createObjectURL(blob),download:nome});document.body.append(a);a.click();a.remove()}
+function scaricaCSV(X){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const r=[['Corsista','Chiamate','Corrette','Con errori','Percentuale','Proposta','Errori frequenti','Valutazione del docente'],...righeRiepilogo(X),[],['Giorno','Ora','Operatore','Richiesta','Esito','Errori']];
+ for(const c of Object.values(X.chiamate)){const sc=RICH.find(x=>x.id===c.scen);r.push([dataIt(c.giorno),c.ora,c.opNome,sc?sc.testo:'libera',esitoFinale(c),(c.err||[]).join('; ')])}
+ scarica('denyphone-'+X.code+'-'+oggi()+'.csv',new Blob(['﻿'+r.map(x=>x.map(q).join(';')).join('\r\n')],{type:'text/csv'}));annuncia('File scaricato')}
+async function copiaRiepilogo(X){const t=righeRiepilogo(X).map(r=>r[0]+': '+r[1]+' chiamate, '+r[2]+' corrette, '+r[4]+(r[5]?', '+r[5]:'')+(r[7]?'. Valutazione: '+r[7]:'')).join('\n');
+ try{await navigator.clipboard.writeText(t);annuncia('Riepilogo copiato')}catch(e){annuncia('Non riesco a copiare.',true)}}
+function tabClasse(box,X){
+ box.append(el('h2',{tabindex:'-1',text:'Classe e docenti'}));
+ box.append(el('p',{},'Codice della classe: ',el('strong',{text:X.code})));
+ const link=LINK()+'?classe='+X.code;
+ box.append(el('p',{text:'Link per i corsisti, con il codice già scritto: '+link}));
+ box.append(el('button',{'data-k':'cl',onclick:async()=>{try{if(navigator.share){await navigator.share({title:'Denyphone',text:'Entra nella classe '+X.nomeClasse,url:link});return}throw 0}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(link);annuncia('Link copiato')}catch(e){annuncia('Non riesco a copiare.',true)}},text:'Condividi il link per i corsisti'}));
+ const nc=el('input',{id:'c-nc','data-k':'c-nc',value:X.nomeClasse});
+ box.append(el('label',{for:'c-nc',text:'Nome della classe'}),nc,el('button',{'data-k':'c-ncs',style:'margin-top:.5rem',onclick:()=>{agisci('nomeClasse',nc.value.trim()||X.nomeClasse);annuncia('Nome salvato')},text:'Salva il nome'}));
+ box.append(el('h3',{style:'margin-top:1rem',text:'Docenti ('+X.docenti.length+' su 3)'}),el('ul',{},X.docenti.map(d=>el('li',{text:d.nome}))));
+ if(X.docenti.length<3){const n=el('input',{id:'dc-n'}),p=el('input',{id:'dc-p',type:'password'}),p2=el('input',{id:'dc-p2',type:'password'});
+  box.append(el('div',{class:'card'},el('h3',{text:'Aggiungi un collega'}),el('label',{for:'dc-n',text:'Nome e cognome del collega'}),n,el('label',{for:'dc-p',text:'Password per il collega, almeno 8 caratteri'}),p,el('label',{for:'dc-p2',text:'Ripeti la password'}),p2,
+   el('button',{class:'pri','data-k':'dc-ok',style:'margin-top:.6rem',onclick:async()=>{if(!n.value.trim())return annuncia('Scrivi il nome del collega.',true);if(p.value.length<8)return annuncia('La password deve avere almeno 8 caratteri.',true);if(p.value!==p2.value)return annuncia('Le password non sono uguali.',true);
+    agisci('docente',{nome:n.value.trim(),pw:await hash(X.code+'|'+p.value)});annuncia('Collega aggiunto. Comunicagli codice, nome e password.')},text:'Aggiungi il collega'})))}
+ const pv=el('input',{id:'pw-v',type:'password'}),pn=el('input',{id:'pw-n',type:'password'});
+ box.append(el('div',{class:'card'},el('h3',{text:'Cambia la tua password'}),el('label',{for:'pw-v',text:'Password attuale'}),pv,el('label',{for:'pw-n',text:'Nuova password, almeno 8 caratteri'}),pn,
+  el('button',{'data-k':'pw-ok',style:'margin-top:.6rem',onclick:async()=>{if(pn.value.length<8)return annuncia('La password deve avere almeno 8 caratteri.',true);agisci('pw',{nome:D.nome,vecchia:await hash(X.code+'|'+pv.value),nuova:await hash(X.code+'|'+pn.value)});annuncia('Se la password attuale era giusta, ora vale quella nuova.')},text:'Cambia la password'})));
+ if(isHub&&!DEMO){
+  box.append(el('h3',{style:'margin-top:1rem',text:'Salvataggio e trasferimento'}));
+  box.append(el('p',{class:'nota',text:'La classe è salvata su questo dispositivo. Per spostarla su un altro dispositivo, scarica il file e caricalo dall\'altro dispositivo.'}));
+  const f=el('input',{type:'file',id:'imp-f',accept:'.json,application/json'});
+  f.onchange=async()=>{try{const t=JSON.parse(await f.files[0].text());if(!t.code||!t.docenti)throw 0;if(!await chiedi('Sostituire la classe '+t.code+' su questo dispositivo con il file?'))return;LS.set('dny_hub_'+t.code,t);annuncia('Classe caricata. Ora entra con il tuo nome e la password.',true);chiudiRete();D.S=null;$('#d-codice').value=t.code;vai('s-docente')}catch(e){annuncia('Il file non è valido.',true)}};
+  box.append(el('div',{class:'riga'},el('button',{'data-k':'exp',onclick:()=>scarica('classe-'+S.code+'.json',new Blob([JSON.stringify(S)],{type:'application/json'})),text:'Scarica il file della classe'})),
+   el('label',{for:'imp-f',text:'Carica il file di una classe'}),f);
+  box.append(el('div',{class:'riga',style:'margin-top:1rem'},el('button',{class:'ko','data-k':'del',onclick:async()=>{if(await chiedi('Cancellare tutte le chiamate, le manovre e le valutazioni? I corsisti restano.'))agisci('cancellaRisultati')},text:'Cancella tutti i risultati'})))}
+ box.append(el('div',{class:'riga',style:'margin-top:1rem'},el('button',{'data-k':'esci',onclick:async()=>{if(isHub&&!DEMO&&!await chiedi('Se esci, i corsisti non possono più collegarsi finché non rientri. Uscire?'))return;LS.del('dny_doc');chiudiTutto();chiudiRete();D.S=null;aHome()},text:'Esci dall\'area docenti'})))}
+
+/* ---------- CORSISTI ---------- */
+const STU={stato:null};
+function apriCorsisti(){const s=LS.get('dny_stud',null);const q=new URLSearchParams(location.search).get('classe');
+ if(s&&s.token&&(!q||q.toUpperCase()===s.code)){if(!peer||isHub||D.S)entraCorsista(s.code,s.nome,s.token);return vai('s-corsista-info')}
+ if(STU.stato==='attesa')return vai('s-attesa');
+ if(q)$('#c-codice').value=q.toUpperCase();else if(s)$('#c-codice').value=s.code;if(s)$('#c-nome').value=s.nome;vai('s-corsista')}
+$('#h-corsisti').onclick=apriCorsisti;$('#in-corsista').onclick=apriCorsisti;
+MOSTRA['s-corsista-info']=()=>{const s=LS.get('dny_stud',{});$('#ci-testo').textContent='Sei nella classe '+(s.code||'')+' come '+(s.nome||'')+'.'};
+$('#f-corsista').onsubmit=ev=>{ev.preventDefault();const code=$('#c-codice').value.trim().toUpperCase().replace(/\s/g,''),n=$('#c-nome').value.trim();
+ if(!code||!n)return annuncia('Scrivi il codice della classe e il tuo nome e cognome.',true);
+ const s=LS.get('dny_stud',null);entraCorsista(code,n,s&&s.code===code?s.token:null,true)};
+async function entraCorsista(code,nome,token,mostraAttesa){chiudiRete();D.S=null;CODE=code;LS.set('dny_stud',{code,nome,token});STU.stato='collego';
+ if(mostraAttesa){$('#at-testo').textContent='Mi collego alla classe '+code+'...';vai('s-attesa')}
+ try{peer=await apriPeer()}catch(e){reteTesto('Non riesco a collegarmi a internet. Controlla la connessione e riprova.');$('#at-testo').textContent='Non riesco a collegarmi a internet. Controlla la connessione e riprova.';return}
+ ON_OPEN=()=>aHub({t:'join',nome,token});collegaHub()}
+function esitoIngresso(m){const s=LS.get('dny_stud',{});STU.stato=m.stato;
+ if(m.stato==='ammesso'){LS.set('dny_stud',{code:m.codice||s.code,nome:m.nome,token:m.token});
+  if(CUR==='s-attesa'||CUR==='s-corsista'){annuncia('Il docente ti ha ammesso. Sei nella classe, '+m.nome+'.',true);STORIA.length=0;STORIA.push('s-home');mostra('s-corsista-info')}}
+ else if(m.stato==='attesa'){$('#at-testo').textContent='Richiesta inviata. Aspetta che il docente ti ammetta nella classe: il telefono te lo dirà.';annuncia($('#at-testo').textContent)}
+ else{const t=m.stato==='pieno'?'La classe è piena: massimo 20 corsisti.':'Il docente non ti ha ammesso in questa classe.';$('#at-testo').textContent=t;annuncia(t,true);LS.set('dny_stud',{code:s.code,nome:s.nome});chiudiRete()}}
+$('#at-esci').onclick=()=>{chiudiRete();STU.stato=null;aHome()};
+$('#ci-esci').onclick=async()=>{if(!await chiedi('Uscire dalla classe? Per rientrare il docente dovrà ammetterti di nuovo.'))return;chiudiTutto();LS.del('dny_stud');chiudiRete();STU.stato=null;aHome()};
+$('#ci-comincia').onclick=()=>comincia();
+
+/* ---------- COMINCIA ESERCITAZIONE ---------- */
+function comincia(){vai('s-scegli')}
+function cominciaVivo(){const s=LS.get('dny_stud',null);
+ if(s&&s.token&&!isHub){if(!peer)entraCorsista(s.code,s.nome,s.token);return apriTelefono()}
+ if(D.S)return apriTelefono();
+ vai('s-vivo-info')}
+$('#h-comincia').onclick=comincia;
+
+/* ---------- TELEFONO ---------- */
+const TEL={voluto:null,ruolo:null,ufficio:null,linee:{1:null,2:null},stream:null,atteso:null,attivo:false};
+const occupato=()=>!!(TEL.linee[1]||TEL.linee[2]||TEL.inCoda||TEL.inParcheggio)||(SOLO.attivo&&!SOLO.finito);
+function chiudiTutto(){for(const n of [1,2])if(TEL.linee[n])chiudiLinea(n,true);stopTono();musica(false)}
+function micStato(t,forte){$('#mic-stato').textContent=t;if(forte!==null)annuncia(t,forte)}
+function micPermesso(){const ua=navigator.userAgent;
+ if(/iPhone|iPad|iPod/.test(ua))return 'Il permesso del microfono è negato. In Safari tocca aA a sinistra dell\'indirizzo, poi Impostazioni sito web, Microfono, Consenti. Poi tocca Attiva il microfono.';
+ if(/Android/.test(ua))return 'Il permesso del microfono è negato. In Chrome tocca il simbolo a sinistra dell\'indirizzo, poi Autorizzazioni, Microfono, Consenti. Se Denyphone è installata: Impostazioni del telefono, App, Chrome, Autorizzazioni, Microfono, Consenti. Poi tocca Attiva il microfono.';
+ return 'Il permesso del microfono è negato. Fai clic sul lucchetto a sinistra dell\'indirizzo, metti Microfono su Consenti e poi fai clic su Attiva il microfono.'}
+function streamMuto(){try{const a=ac();const d=a.createMediaStreamDestination();return d.stream}catch(e){return new MediaStream()}}
+let MIC_PROMESSA=null;
+async function microfono(forte){if(TEL.stream&&TEL.stream.getAudioTracks().some(t=>t.readyState==='live'))return TEL.stream;
+ if(MIC_PROMESSA)return MIC_PROMESSA;
+ MIC_PROMESSA=(async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){micStato(inCornice()?'Sei nell\'anteprima: qui il microfono è bloccato. Le chiamate dal vivo funzionano dal link pubblico di Denyphone.':'Questo browser non permette di usare il microfono. Usa Chrome, Edge o Safari aggiornati.',forte);throw new Error('nomic')}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});TEL.stream=st;
+   for(const t of st.getAudioTracks())t.onended=()=>{if(TEL.stream===st){TEL.stream=null;micStato('Il microfono si è scollegato. Tocca Attiva il microfono.',true)}};
+   micStato('Microfono attivo. Gli altri ti sentono quando sei in conversazione.',forte?false:null);return st}
+  catch(e){const n=e&&e.name;const t=n==='NotAllowedError'||n==='SecurityError'?micPermesso():n==='NotFoundError'||n==='OverconstrainedError'?'Non trovo nessun microfono. Collega cuffie o auricolari con il microfono, oppure controlla il dispositivo, poi tocca Attiva il microfono.':n==='NotReadableError'||n==='AbortError'?'Il microfono è occupato da un\'altra app, per esempio una chiamata o un registratore. Chiudila e tocca Attiva il microfono.':'Non riesco ad attivare il microfono. Tocca Attiva il microfono per riprovare.';
+   micStato(t,forte===undefined?true:forte);throw e}})();
+ try{return await MIC_PROMESSA}finally{MIC_PROMESSA=null}}
+async function micOppureMuto(){try{return await microfono(true)}catch(e){annuncia('Senza microfono senti gli altri, ma loro non sentono te.',true);return streamMuto()}}
+function rilasciaMic(){if(TEL.stream){for(const t of TEL.stream.getTracks())t.stop();TEL.stream=null}const m=$('#mic-stato');if(m)m.textContent='Il microfono non è attivo.'}
+$('#mic-attiva').onclick=async()=>{ac();try{await microfono(true);annuncia('Microfono attivo.',true)}catch(e){}};
+$('#mic-prova').onclick=async()=>{ac();let st;try{st=await microfono(true)}catch(e){return}
+ const a=ac();if(!a)return annuncia('Non riesco a provare il microfono su questo dispositivo.',true);
+ const src=a.createMediaStreamSource(st);const an=a.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);let max=0;
+ micStato('Parla adesso, per tre secondi.',true);const t0=Date.now();
+ await new Promise(r=>{const giro=()=>{an.getFloatTimeDomainData(buf);let s2=0;for(const v of buf)s2+=v*v;max=Math.max(max,Math.sqrt(s2/buf.length));if(Date.now()-t0<3500)requestAnimationFrame(giro);else r()};setTimeout(giro,400)});
+ try{src.disconnect()}catch(e){}
+ micStato(max>0.02?'Ti sento bene: il microfono funziona.':max>0.004?'Ti sento, ma piano: avvicinati al microfono o parla più forte.':'Non sento niente. Controlla che il microfono non sia spento o coperto, poi riprova.',true)};
+try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(p=>{p.onchange=()=>{if(p.state==='denied'){rilasciaMic();micStato(micPermesso(),true)}else if(p.state==='granted'&&TEL.attivo&&!SOLO.attivo)microfono(false).catch(()=>{})}}).catch(()=>{})}catch(e){}
+function apriTelefono(){SOLO.stop();TEL.attivo=true;$('#solo').hidden=true;$('#t-ruoli').hidden=false;$('#mic').hidden=false;for(const id of ['#t-stato','#altre','#t-blf','#t-registro','#t-msg'])$(id).hidden=false;disegnaPresenza();vai('s-telefono');ac();OCC=null;segnalaOcc();tieniAcceso();microfono(false).catch(()=>{});
+ if(!DEMO&&TEL.ruolo==null){if(!TEL.voluto){const s=LS.get('dny_stud',null);TEL.voluto=D.S&&!s?'U':TEL.ufficio?'uff':null}if(TEL.voluto)aHub({t:'scegli',r:TEL.voluto})}}
+MOSTRA['s-telefono']=()=>{if(!SOLO.attivo){disegnaRuolo();disegnaBLF();disegnaPresenza()}aggiornaLinee()};
+function ruoloRicevuto(m){const prima=TEL.ruolo;TEL.ruolo=m.ruolo;if('ufficio' in m)TEL.ufficio=m.ufficio;
+ if(m.msg)TEL.voluto=m.ruolo==null?null:m.ruolo==='0'||m.ruolo==='U'?m.ruolo:'uff';
+ else if(m.ruolo==null&&TEL.attivo&&!SOLO.attivo&&TEL.voluto&&(TEL.voluto!=='uff'||TEL.ufficio)){aHub({t:'scegli',r:TEL.voluto});return}
+ disegnaRuolo();
+ if(m.msg)annuncia(m.msg,true);else if(prima!==m.ruolo&&CUR==='s-telefono')annuncia('Il tuo ruolo ora è: '+ruoloTesto(m.ruolo))}
+function disegnaRuolo(){const r=TEL.ruolo,u=TEL.ufficio;
+ premi($('#ru-op'),r==='0');premi($('#ru-est'),r==='U');premi($('#ru-uff'),!!r&&r!=='0'&&r!=='U');
+ $('#ru-uff-t').textContent=DEMO?'Ufficio: non disponibile nella prova':u?'Ufficio: '+nomeExt(u)+', interno '+u:'Ufficio: il docente non te l\'ha ancora assegnato';
+ const docente=!!D.S&&!LS.get('dny_stud',null);
+ $('#ru-uff').disabled=DEMO||!u;$('#ru-est').disabled=DEMO;
+ $('#t-titolo').textContent=r==='0'?'Operatore':r==='U'?'Esterno':r?'Ufficio '+nomeExt(r):'Esercitazione';
+ let t=r==null?'Scegli il tuo ruolo.':'Sei '+ruoloTesto(r)+'.';
+ if(u&&(r==='0'||r==='U'))t+=' Il tuo numero '+u+' è bloccato: si sblocca quando torni su Ufficio.';
+ if(docente&&!DEMO)t+=' Come docente puoi fare l\'operatore o l\'esterno.';
+ $('#t-ruolo').textContent=t;
+ $('#t-richiesta').hidden=r!=='U'||SOLO.attivo;
+ if(r==='U'&&!$('#t-scelta').options.length){const s=$('#t-scelta');s.append(el('option',{value:'',text:'Richiesta libera, senza valutazione'}));
+  for(const [i,q] of RICH.entries())s.append(el('option',{value:q.id,text:(i+1)+'. '+q.liv+': '+q.testo.slice(0,70)}));
+  s.value=RICH[0].id;s.onchange=mostraRichiesta;mostraRichiesta()}}
+function mostraRichiesta(){const q=RICH.find(x=>x.id===$('#t-scelta').value);$('#t-cosa').textContent=q?'Cosa dire: '+q.testo:'Inventa tu la richiesta.'}
+for(const b of $$('#t-ruoli [data-r]'))b.onclick=()=>{if(b.disabled)return;if(b.getAttribute('aria-pressed')==='true')return annuncia('È già il tuo ruolo: '+ruoloTesto(TEL.ruolo)+'.');if(occupato()){annuncia('Chiudi prima la chiamata, poi cambia ruolo.',true);return}if(DEMO)return;TEL.voluto=b.dataset.r;aHub({t:'scegli',r:b.dataset.r})};
+$('#t-chiama-comune').onclick=()=>{if(occupato())return annuncia('Hai già una chiamata in corso. Chiudila con Chiudi.');chiama('0',{scen:$('#t-scelta').value||null,nuova:true})};
+$('#t-rubrica').onclick=()=>vai('s-rubrica');$('#t-agenda').onclick=()=>vai('s-agenda');
+
+const numero=()=>$('#t-numero').value.replace(/[^\d*#]/g,'');
+for(const b of $$('.tastiera [data-n]'))b.onclick=()=>{$('#t-numero').value+=b.dataset.n;beep([697+'123456789*0#'.indexOf(b.dataset.n)*35],120,.05);aggiornaLinee();annuncia(b.getAttribute('aria-label')||b.dataset.n)};
+$('#t-canc').onclick=()=>{$('#t-numero').value=$('#t-numero').value.slice(0,-1);aggiornaLinee();annuncia(numero()?'Sul display: '+cifre(numero()):'Display vuoto')};
+$('#t-numero').addEventListener('input',aggiornaLinee);
+$('#t-numero').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();presa()}});
+
+function lineaLibera(){return !TEL.linee[1]?1:!TEL.linee[2]?2:0}
+function nuovaAudio(){const a=el('audio',{autoplay:true});a.playsInline=true;$('#t-audio').append(a);return a}
+function descr(L){if(L.meta&&L.meta.ritorno)return 'R '+L.meta.rext+': chiamata passata all\'interno '+L.meta.rext+' senza risposta, torna al centralino';
+ if(L.ext==='U')return 'U, utente esterno';if(L.ext==='0')return 'Centralino, interno 0';const r=RUB.find(r=>r.ext===L.ext);return iniziali(L.ext)+L.ext+', '+nomeExt(L.ext)+(r&&r.nome?', '+r.nome:'')}
+const STATO={in:'squilla',out:'sta chiamando',parla:'in conversazione',attesa:'in attesa'};
+const testoLinea=n=>{if(SOLO.attivo)return SOLO.linea(n);const L=TEL.linee[n];if(!L&&n===1&&TEL.inCoda)return 'Linea 1: in coda al centralino'+(TEL.inCoda.pos?', posizione '+TEL.inCoda.pos:'');if(!L&&n===1&&TEL.inParcheggio)return 'Linea 1: in attesa, chiamata parcheggiata';if(L&&TEL.conf)return 'Linea '+n+': '+descr(L)+', in conferenza';return 'Linea '+n+': '+(L?descr(L)+', '+(L.holdRemoto?'ti ha messo in attesa':STATO[L.stato]):'libera')};
+function aggiornaLinee(){if(TEL.attivo&&!SOLO.attivo){segnalaOcc();supAggiorna()}const d=$('#t-linee');d.textContent='';for(const n of [1,2])d.append(el('p',{text:testoLinea(n)}));
+ const t=occupato()?testoLinea(1)+'. '+testoLinea(2)+'.':'Nessuna chiamata in corso.';$('#r-linee').textContent=t;$('#a-linee').textContent=t}
+function letturaLinee(){return testoLinea(1)+'. '+testoLinea(2)+'. Display: '+(numero()?cifre(numero()):'vuoto')}
+function relay(to,msg){if(DEMO&&String(to).startsWith('bot-'))return setTimeout(()=>botRelay(to,msg),50);aHub({t:'relay',to,msg})}
+function ev(k,dati){const L1=TEL.linee[1];aHub({t:'ev',k,ruolo:TEL.ruolo,ts:Date.now(),callId:(dati&&dati.callId)||(L1&&L1.callId)||null,scen:(dati&&dati.scen)||(L1&&L1.scen)||null,...dati})}
+
+/* se il dispositivo blocca l'audio, un tasto per sbloccarlo */
+function sbloccaAudio(){const b=$('#audio-sblocca');if(!b.hidden)return;b.hidden=false;annuncia('Non senti la voce? Tocca il tasto Senti la voce.',true);if(CUR==='s-telefono')b.focus()}
+$('#audio-sblocca').onclick=()=>{ac();for(const a of $$('#t-audio audio'))a.play().catch(()=>{});$('#audio-sblocca').hidden=true;annuncia('Audio attivo.')};
+/* annunci brevi o dettagliati, suoni delle manovre */
+const breve=()=>IMP.annunci!=='dettagliati';
+function ann(b,d,forte){annuncia(breve()?b:d,forte)}
+const SUONI={risposta:[[523,90],[784,130]],attesa:[[659,110],[440,160]],ripresa:[[440,110],[659,160]],inoltro:[[523,80],[659,80],[784,140]],chiusura:[[494,140],[330,220]],errore:[[200,300]],promemoria:[[880,60],[880,60]]};
+function suono(k){if(IMP.suoni===false)return;let t=0;for(const [f,d] of SUONI[k]||[]){setTimeout(()=>beep([f],d,k==='promemoria'?.05:.09),t);t+=d+40}}
+const iniziali=ext=>{const r=RUB.find(r=>r.ext===ext);return r&&r.nome?r.nome.split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()).join('')+' ':''};
+const etich=L=>L.meta&&L.meta.ritorno?'R '+L.meta.rext:L.ext==='U'?'esterno':L.ext==='0'?'centralino':iniziali(L.ext)+L.ext+' '+nomeExt(L.ext);
+let OCC=null;function segnalaOcc(){const ls=[TEL.linee[1],TEL.linee[2]].filter(Boolean);const libero=!ls.length;const linea=ls.some(l=>l.stato==='in')?'squilla':libero?'libero':'occupato';
+ const linee=ls.map(l=>({ext:l.ext,stato:l.stato}));const k=linea+'|'+TEL.presenza+'|'+JSON.stringify(linee);if(k!==OCC){OCC=k;aHub({t:'occ',libero,linea,pres:TEL.presenza,linee})}}
+setInterval(()=>{if(SOLO.attivo||!TEL.attivo||IMP.promemoria===false)return;if([TEL.linee[1],TEL.linee[2]].some(l=>l&&l.stato==='attesa'))suono('promemoria')},20000);
+const listaPeer=num=>{const v=DIR[num];return Array.isArray(v)?v.slice():v?[v]:[]};
+
+async function chiama(num,o){o=o||{};if(num==='055055'||num==='55055')num='0';
+ if(TEL.ruolo==null&&!DEMO)return ann('Scegli il ruolo.','Prima scegli il tuo ruolo: Operatore, Esterno o Ufficio.',true);
+ if(num===TEL.ruolo)return ann('È il tuo numero.','Questo è il tuo numero.');
+ if(/[*#]/.test(num)){suono('errore');return ann('Numero non valido.','Il numero non è valido: usa solo le cifre.',true)}
+ if(num==='0'&&TEL.ruolo==='U'&&!o.peer&&!o.ritorno&&!o.ripeti&&OP_TOT>0&&OP_LIBERI===0){o.callId=o.callId||uid();if(o.nuova)ev('chiama-comune',{callId:o.callId,scen:o.scen});return entraCoda(o)}
+ const s=await micOppureMuto();
+ const n=lineaLibera();if(!n){suono('errore');return ann('Linee occupate.','Nessuna linea libera. Chiudi una chiamata prima.',true)}
+ const L1=TEL.linee[1];
+ if(L1&&L1.stato==='parla'&&n===2)metti(L1,true);
+ let target=o.peer;if(!target){const l=listaPeer(num);target=l.shift();if(!o.coda)o.coda=l}
+ const ctx=TEL.ruolo==='0'&&L1&&n===2?L1:null;
+ if(ctx&&!o.ripeti)ev('chiama',{ext:num,inAttesa:!ctx._autoHold,callId:ctx.callId,scen:ctx.scen});
+ if(!target){ann((num==='0'?'Centralino':num)+' non disponibile.',(num==='0'?'Il centralino':'L\'interno '+num)+' non è disponibile: non c\'è nessuno collegato.',true);tono('occupato');o.noRisposta&&o.noRisposta();return}
+ const meta={from:TEL.ruolo,callId:o.callId||(ctx&&ctx.callId)||uid(),scen:o.scen||(ctx&&ctx.scen)||null,transfer:!!o.transfer,annunciato:!!o.annunciato,ritorno:!!o.ritorno,rext:o.rext||null,ultimo:!(o.coda&&o.coda.length)};
+ if(o.nuova&&TEL.ruolo==='U'&&!o.ripeti)ev('chiama-comune',{callId:meta.callId,scen:meta.scen});
+ const tr=s.clone();const call=peer.call(target,tr,{metadata:meta});if(!call){suono('errore');annuncia('Chiamata non riuscita.',true);return}
+ const L={n,call,peer:target,ext:num,stato:'out',dir:'out',callId:meta.callId,scen:meta.scen,stream:tr,audio:nuovaAudio(),opts:o,ctx:!!ctx};
+ TEL.linee[n]=L;aggancia(L);tono('libero');
+ L.timer=setTimeout(()=>{if(TEL.linee[L.n]===L&&L.stato==='out'){ann('Nessuna risposta.','Nessuna risposta.',true);chiudiLinea(L.n,true);o.noRisposta&&o.noRisposta()}},o.timeout||40000);
+ if(!o.ripeti)ann('Chiamo '+(num==='0'?'il Comune':num)+'.','Chiamo '+(num==='0'?'il Comune':'l\'interno '+num+', '+nomeExt(num))+'. Sulla linea '+n+'.');aggiornaLinee();return L}
+function aggancia(L){
+ L.call.on('stream',rs=>{L.audio.srcObject=rs;L.audio.play().catch(()=>sbloccaAudio());
+  if(L.stato==='out'&&TEL.linee[L.n]===L){L.stato='parla';L.t1=Date.now();clearTimeout(L.timer);applicaAudio();stopTono();suono('risposta');ann('Risponde '+etich(L)+'.','Ha risposto '+descr(L)+'. Sei in linea.',true);
+   if(L.ctx)ev('collegato',{ext:L.ext});aggiornaLinee()}});
+ L.call.on('close',()=>fineRemota(L,'chiusa'));L.call.on('error',()=>fineRemota(L,'errore'))}
+function chiamataInArrivo(call){const m=call.metadata||{};if(m.sup)return supChiamata(call);
+ const rifiuta=why=>{relay(call.peer,{t:'hangup',cid:call.connectionId,why});setTimeout(()=>{try{call.close()}catch(e){}},300)};
+ if(!TEL.attivo||TEL.ruolo==null||SOLO.attivo)return rifiuta('spento');
+ if(TEL.presenza!=='disponibile'&&TEL.atteso!==m.callId&&!m.ritorno)return rifiuta(TEL.presenza);
+ const n=lineaLibera();if(!n)return rifiuta('occupato');
+ if(m.from==='U'&&TEL.ruolo==='0'&&(TEL.linee[1]||TEL.linee[2])&&!m.ultimo&&!m.ritorno)return rifiuta('occupato');
+ const L={n,call,peer:call.peer,ext:m.from,stato:'in',dir:'in',callId:m.callId,scen:m.scen,meta:m,audio:nuovaAudio()};
+ TEL.linee[n]=L;aggancia(L);aggiornaLinee();
+ if(TEL.atteso&&TEL.atteso===m.callId&&m.annunciato){TEL.atteso=null;rispondi(L,true);suono('risposta');ann('Chiamata passata: in linea.','Il centralino ti ha passato la chiamata che ti aveva annunciato. Sei in linea.',true);return}
+ tono('squillo');const dove=CUR==='s-telefono'?'':' Premi F2, oppure torna al telefono.';
+ ann('Squilla linea '+n+': '+etich(L)+'.'+dove,'Chiamata in arrivo sulla linea '+n+': '+descr(L)+'. Premi Presa, o F2, per rispondere.'+dove,true);
+ if(CUR==='s-telefono')setTimeout(()=>{if(TEL.linee[n]===L&&L.stato==='in')$('#m-presa').focus()},700)}
+async function rispondi(L,zitto){const s=await micOppureMuto();if(TEL.linee[L.n]!==L)return;
+ const altra=TEL.linee[L.n===1?2:1];if(altra&&altra.stato==='parla')metti(altra,true);
+ L.stream=s.clone();L.call.answer(L.stream);L.stato='parla';L.t1=Date.now();stopTono();aggiornaLinee();
+ if(TEL.ruolo==='0'&&L.ext!=='0')ev('presa',{da:L.ext,callId:L.callId,scen:L.scen,ritorno:L.meta&&L.meta.ritorno,rext:L.meta&&L.meta.rext});
+ else ev('presa',{da:L.ext,callId:L.callId});
+ if(!zitto){suono('risposta');ann('In linea.','In linea con '+descr(L)+'.')}}
+function metti(L,auto){if(!L||L.stato!=='parla')return;L.stato='attesa';L._autoHold=!!auto;
+ if(L.stream)for(const t of L.stream.getAudioTracks())t.enabled=false;L.audio.muted=true;relay(L.peer,{t:'hold',cid:L.call.connectionId});
+ if(!auto)ev('attesa');applicaAudio();aggiornaLinee()}
+function riprendi(L){if(!L||L.stato!=='attesa')return;L.stato='parla';L._autoHold=false;
+ if(L.stream)for(const t of L.stream.getAudioTracks())t.enabled=true;L.audio.muted=false;relay(L.peer,{t:'unhold',cid:L.call.connectionId});
+ const altra=TEL.linee[L.n===1?2:1];if(altra&&altra.stato==='parla')metti(altra,true);applicaAudio();aggiornaLinee()}
+function chiudiLinea(n,avvisa){const L=TEL.linee[n];if(!L)return;TEL.linee[n]=null;clearTimeout(L.timer);registra(L);if(TEL.conf)fineConferenza();
+ if(avvisa)relay(L.peer,{t:'hangup',cid:L.call.connectionId,why:'chiusa'});
+ try{L.call.close()}catch(e){}if(L.stream)for(const t of L.stream.getTracks())t.stop();L.audio.srcObject=null;L.audio.remove();
+ if(!Object.values(TEL.linee).some(l=>l&&l.stato==='in'))stopTono();
+ if(!Object.values(TEL.linee).some(l=>l&&l.holdRemoto))musica(false);aggiornaLinee()}
+function fineRemota(L,why){if(TEL.linee[L.n]!==L)return;if(L.passata)return chiudiLinea(L.n,false);const eraOut=L.stato==='out';const o=L.opts||{};chiudiLinea(L.n,false);
+ if(eraOut){
+  if((why==='occupato'||why==='spento'||why==='irraggiungibile')&&o.coda&&o.coda.length){const p=o.coda.shift();return chiama(L.ext,{...o,peer:p,ripeti:true})}
+  if(why==='occupato'&&L.ext==='0'&&TEL.ruolo==='U'&&!o.ritorno){return entraCoda(o)}
+  if(why==='dnd'||why==='assente'){ann(L.ext+(why==='dnd'?': non disturbare.':': assente.'),(L.ext==='0'?'Il centralino':'L\'interno '+L.ext)+(why==='dnd'?' è in non disturbare.':' risulta assente.'),true);tono('occupato')}
+  else if(why==='occupato'){ann('Occupato.','Occupato: la linea è impegnata.',true);tono('occupato')}else if(why==='irraggiungibile'||why==='spento'){ann((L.ext==='0'?'Centralino':L.ext)+' non disponibile.',(L.ext==='0'?'Il centralino':'L\'interno '+L.ext)+' non è disponibile.',true);tono('occupato')}else{suono('errore');annuncia('La chiamata non è andata a buon fine.',true)}
+  o.noRisposta&&o.noRisposta();return}
+ if(L.stato==='in'){suono('chiusura');ann('Ha riattaccato.','Chi chiamava ha riattaccato.');return}
+ if(TEL.atteso&&L.ext==='0'){ann('Ti passano una chiamata.','Il centralino ti sta passando una chiamata.');return}
+ suono('chiusura');ann(etich(L)+' ha chiuso.',descr(L)+' ha chiuso la chiamata.',true);
+ if(TEL.ruolo==='0'&&L.n===1&&L.ext!=='0')ev('chiude-utente',{callId:L.callId});
+ if(TEL.ruolo==='0'&&L.ctx)ev('fine-consulta',{ext:L.ext});
+ const L1=TEL.linee[1];if(L1&&L1.stato==='attesa'&&!TEL.linee[2])ann('Linea 1 in attesa: '+etich(L1)+'.','Hai ancora '+descr(L1)+' in attesa: premi Attesa per riprenderlo.',true)}
+function daRelay(from,m){
+ const L=Object.values(TEL.linee).find(l=>l&&l.call&&l.call.connectionId===m.cid);
+ switch(m.t){
+ case 'hangup':if(L)fineRemota(L,m.why);return;
+ case 'hold':if(L){L.holdRemoto=true;L.audio.muted=true;musica(true);ann('In attesa.','Ti hanno messo in attesa.');aggiornaLinee()}return;
+ case 'unhold':if(L){L.holdRemoto=false;if(L.stato==='parla')L.audio.muted=false;if(!Object.values(TEL.linee).some(l=>l&&l.holdRemoto))musica(false);suono('ripresa');ann('Di nuovo in linea.','Sei di nuovo in linea.');aggiornaLinee()}return;
+ case 'expect':TEL.atteso=m.callId;return;
+ case 'parcheggio':{const op=Object.values(TEL.linee).find(l=>l&&l.peer===from);if(op){op.passata=true;chiudiLinea(op.n,false)}musica(true);
+  const p={slot:m.slot,op:from,callId:m.callId,scen:m.scen};p.timer=setTimeout(()=>{if(TEL.inParcheggio!==p)return;TEL.inParcheggio=null;aHub({t:'parcheggio-fine'});musica(false);ann('Torni al centralino.','Nessuno ha ripreso la chiamata: torni al centralino.',true);chiama('0',{peer:listaPeer('0').includes(p.op)?p.op:undefined,callId:p.callId,scen:p.scen,ritorno:true,rext:p.slot})},90000);
+  TEL.inParcheggio=p;ann('In attesa.','Il centralino ti ha messo in attesa. Resta in linea.');aggiornaLinee();return}
+ case 'sup':supInizia(from,m.modo);return;
+ case 'sup-modo':supModo(m.modo);return;
+ case 'sup-fine':supFine(false);return;
+ case 'transfer':{if(TEL.inParcheggio){clearTimeout(TEL.inParcheggio.timer);TEL.inParcheggio=null}const op=Object.values(TEL.linee).find(l=>l&&l.peer===from);if(op)chiudiLinea(op.n,false);musica(false);suono('inoltro');
+  ann('Ti passano a '+m.ext+'.','Il centralino ti sta passando all\'interno '+m.ext+'. Attendi in linea.');
+  const torna=()=>{ann('Nessuna risposta: torni al centralino.','Nessuno ha risposto: torni al centralino.',true);const ops=listaPeer('0');setTimeout(()=>chiama('0',{peer:ops.includes(from)?from:undefined,callId:m.callId,scen:m.scen,ritorno:true,rext:m.ext}),1500)};
+  if(!m.peer)return setTimeout(torna,4000);
+  chiama(m.ext,{peer:m.peer,callId:m.callId,scen:m.scen,transfer:true,annunciato:m.annunciato,timeout:m.annunciato?40000:25000,noRisposta:torna,ripeti:true});return}
+ }}
+
+/* manovre */
+function presa(){if(SOLO.attivo)return SOLO.manovra('presa');const inArrivo=TEL.linee[1]&&TEL.linee[1].stato==='in'?TEL.linee[1]:TEL.linee[2]&&TEL.linee[2].stato==='in'?TEL.linee[2]:null;
+ if(inArrivo)return rispondi(inArrivo);
+ const num=numero();if(num){$('#t-numero').value='';aggiornaLinee();return chiama(num,{nuova:true,scen:TEL.ruolo==='U'?($('#t-scelta').value||null):null})}
+ suono('errore');ann(TEL.ruolo==='U'?'Nessuna chiamata. Componi 055055.':'Nessuna chiamata. Componi un numero.',TEL.ruolo==='U'?'Nessuna chiamata. Scrivi 055055 sul display e premi Presa, oppure usa Chiama il Comune.':'Nessuna chiamata in arrivo. Per chiamare scrivi un numero e premi Presa.')}
+function attesa(){if(SOLO.attivo)return SOLO.manovra('attesa');if(TEL.conf){fineConferenza();const L1c=TEL.linee[1];if(L1c&&L1c.stato==='parla'){metti(L1c,false);suono('attesa');return ann('Conferenza chiusa. In attesa: '+etich(L1c)+'.','Conferenza chiusa: '+descr(L1c)+' è in attesa, sei in linea con il collega.')}}const L1=TEL.linee[1],L2=TEL.linee[2];
+ if(L2&&(L2.stato==='parla'||L2.stato==='out')&&L1&&L1.stato==='attesa'){const ctx=L2.ctx,eraParla=L2.stato==='parla',ext=L2.ext;chiudiLinea(2,true);if(TEL.ruolo==='0'&&ctx&&eraParla)ev('fine-consulta',{ext});riprendi(L1);if(TEL.ruolo==='0'&&!(ctx&&eraParla))ev('ripresa');suono('ripresa');ann('Di nuovo con '+etich(L1)+'.','Hai chiuso con '+ext+'. Sei di nuovo con '+descr(L1)+'. Di\': grazie per l\'attesa.');return}
+ const attiva=[L1,L2].find(l=>l&&l.stato==='parla');if(attiva){metti(attiva,false);suono('attesa');return ann('In attesa: '+etich(attiva)+'.',descr(attiva)+' in attesa. Premi di nuovo Attesa per riprenderlo.')}
+ const ferma=[L1,L2].find(l=>l&&l.stato==='attesa');if(ferma){riprendi(ferma);ev('ripresa');suono('ripresa');return ann('Ripreso: '+etich(ferma)+'.','Hai ripreso '+descr(ferma)+'.')}
+ suono('errore');ann('Niente da mettere in attesa.','Nessuna chiamata da mettere in attesa.')}
+function inoltro(){if(SOLO.attivo)return SOLO.manovra('inoltro');const L1=TEL.linee[1],L2=TEL.linee[2];
+ const A=L1&&L1.stato==='attesa'?L1:(L2&&L2.stato==='attesa'?L2:null);
+ if(A&&L2&&L2!==A&&L2.stato==='parla'){
+  relay(L2.peer,{t:'expect',callId:A.callId});
+  relay(A.peer,{t:'transfer',ext:L2.ext,peer:L2.peer,callId:A.callId,scen:A.scen,annunciato:true});
+  if(TEL.ruolo==='0')ev('inoltro',{ext:L2.ext,annunciato:true,inAttesa:!A._autoHold,callId:A.callId,scen:A.scen});
+  A.passata=true;L2.passata=true;const ext=L2.ext;setTimeout(()=>{chiudiLinea(L2.n,false);chiudiLinea(A.n,false)},400);suono('inoltro');return ann('Passata a '+ext+'.','Chiamata passata all\'interno '+ext+', con annuncio.')}
+ let num=numero();if(L2&&L2.stato==='out'&&L2!==A){num=L2.ext;chiudiLinea(L2.n,true)}
+ const B=A||[L1,L2].find(l=>l&&l.stato==='parla');
+ if(!B){suono('errore');return ann('Niente da inoltrare.','Non c\'è nessuna chiamata da inoltrare.')}
+ if(!num){suono('errore');return ann('Display vuoto: componi il numero.','Per inoltrare: metti in attesa, scrivi il numero dell\'ufficio e premi Inoltro.',true)}
+ if(num===TEL.ruolo)return ann('È il tuo numero.','Non puoi inoltrare a te stesso.');
+ const dest=listaPeer(num)[0]||null;
+ relay(B.peer,{t:'transfer',ext:num,peer:dest,callId:B.callId,scen:B.scen,annunciato:false});
+ if(TEL.ruolo==='0')ev('inoltro',{ext:num,annunciato:false,inAttesa:B.stato==='attesa'&&!B._autoHold,callId:B.callId,scen:B.scen});
+ B.passata=true;$('#t-numero').value='';setTimeout(()=>chiudiLinea(B.n,false),400);suono('inoltro');ann('Inoltrata a '+num+'.','Chiamata inoltrata all\'interno '+num+', senza annuncio.')}
+function chiudi(){if(SOLO.attivo)return SOLO.manovra('chiudi');if(!TEL.linee[1]&&!TEL.linee[2]){if(esciCoda()){suono('chiusura');return ann('Uscito dalla coda.','Hai riattaccato: sei uscito dalla coda.')}if(TEL.inParcheggio){clearTimeout(TEL.inParcheggio.timer);TEL.inParcheggio=null;aHub({t:'parcheggio-fine'});musica(false);suono('chiusura');return ann('Chiusa.','Hai riattaccato.')}}const L1=TEL.linee[1],L2=TEL.linee[2];
+ const L=(TEL.conf&&L2)||[L1,L2].find(l=>l&&l.stato==='parla')||[L1,L2].find(l=>l&&l.stato==='out')||[L1,L2].find(l=>l&&l.stato==='in')||[L1,L2].find(l=>l&&l.stato==='attesa');
+ if(!L){suono('errore');return ann('Niente da chiudere.','Nessuna chiamata da chiudere.')}
+ const eraIn=L.stato==='in';chiudiLinea(L.n,true);suono('chiusura');
+ if(TEL.ruolo==='0'){if(L.ctx)ev('fine-consulta',{ext:L.ext});else if(!eraIn&&L.n===1)ev('chiudi',{callId:L.callId,scen:L.scen})}
+ else if(!eraIn)ev('chiudi',{callId:L.callId});
+ const r=TEL.linee[1]||TEL.linee[2];
+ if(r&&r.stato==='attesa')ann('Chiusa. In attesa: '+etich(r)+'.','Chiamata chiusa. Hai ancora '+descr(r)+' in attesa: premi Attesa per riprenderlo.',true);else ann(eraIn?'Rifiutata.':'Chiusa.',eraIn?'Chiamata rifiutata.':'Chiamata chiusa.')}
+$('#m-presa').onclick=presa;$('#m-chiudi').onclick=chiudi;$('#m-attesa').onclick=attesa;$('#m-inoltro').onclick=inoltro;
+
+/* ---------- RUBRICA ---------- */
+MOSTRA['s-rubrica']=()=>{if(SOLO.attivo)RUB_SOLO();disegnaRubrica();aggiornaLinee()};
+function disegnaRubrica(){const q=norm($('#r-cerca').value);const u=$('#r-elenco');u.textContent='';
+ const list=RUB.filter(r=>!q||q.split(' ').every(w=>norm(r.ext+' '+(r.nome||'')+' '+r.ufficio+' '+r.servizi).includes(w)));
+ if(!list.length)u.append(el('li',{text:'Nessun risultato.'}));
+ for(const r of list){const on=!!DIR[r.ext];
+  u.append(el('li',{},el('h2',{style:'margin:0;font-size:1.25rem',text:r.ufficio}),
+   el('div',{class:'riga',style:'margin:.3rem 0'},el('button',{type:'button',class:'pri num-btn','aria-label':'Numero '+cifre(r.ext)+'. Tocca per metterlo sul display',onclick:()=>{$('#t-numero').value=r.ext;aggiornaLinee();annuncia('Sul display: '+cifre(r.ext)+', '+r.ufficio+'. Premi Presa o Inoltro.');if(TEL.attivo){indietro();setTimeout(()=>$('#t-numero').focus(),200)}},text:r.ext})),
+   el('div',{text:SOLO.attivo?'Referente: '+r.finto:r.nome?'Corsista: '+r.nome:'Nessun corsista assegnato'}),
+   el('div',{class:'nota',text:(SOLO.attivo?'':'Stato: '+statoDi(r.ext)+'. ')+'Si occupa di: '+r.servizi+'. Orari: '+r.orari+'.'})))}}
+$('#r-cerca').addEventListener('input',()=>{disegnaRubrica();annuncia($('#r-elenco').querySelectorAll('li h2').length+' risultati')});
+
+/* ---------- AGENDA ---------- */
+MOSTRA['s-agenda']=()=>{disegnaAgenda();aggiornaLinee()};
+function disegnaAgenda(){const note=LS.get('dny_agenda',[]);const u=$('#a-elenco');u.textContent='';
+ if(!note.length)u.append(el('li',{class:'nota',text:'Nessun appunto.'}));
+ note.slice().reverse().forEach(nt=>u.append(el('li',{},el('h3',{text:nt.ora}),el('p',{style:'margin:.2rem 0 .5rem',text:nt.testo}),
+  el('div',{class:'riga'},el('button',{type:'button','aria-label':'Ascolta l\'appunto delle '+nt.ora,onclick:()=>{sbloccaVoce();parlaVoce(nt.testo)},text:'Ascolta'}),
+   el('button',{type:'button',class:'ko','aria-label':'Cancella l\'appunto delle '+nt.ora,onclick:()=>{LS.set('dny_agenda',LS.get('dny_agenda',[]).filter(x=>x.id!==nt.id));disegnaAgenda();annuncia('Appunto cancellato');$('#a-testo').focus()},text:'Cancella'})))))}
+$('#a-salva').onclick=()=>{const t=$('#a-testo').value.trim();if(!t)return annuncia('Scrivi prima l\'appunto.');const note=LS.get('dny_agenda',[]);note.push({id:uid(),ora:new Date().toLocaleDateString('it-IT')+' alle '+ora(),testo:t});LS.set('dny_agenda',note);$('#a-testo').value='';disegnaAgenda();if(SOLO.attivo&&SOLO.nota(t))return;annuncia('Appunto salvato')};
+$('#a-svuota').onclick=async()=>{if(await chiedi('Cancellare tutti gli appunti?')){LS.set('dny_agenda',[]);disegnaAgenda();annuncia('Appunti cancellati')}};
+
+/* ---------- tasti rapidi ---------- */
+document.addEventListener('keydown',e=>{if(!TEL.attivo||!['s-telefono','s-rubrica','s-agenda','s-registro','s-messaggi','s-prendi'].includes(CUR))return;
+ const k=e.key,c=e.code;let fatto=true;
+ if(k==='F2')presa();else if(k==='F3')inoltro();else if(k==='F4'&&!e.altKey)chiudi();
+ else if(e.altKey&&!e.ctrlKey&&!e.metaKey){
+  if(c==='KeyA')attesa();else if(c==='KeyN'){if(CUR!=='s-telefono')vai('s-telefono');$('#t-numero').focus()}else if(c==='KeyD')annuncia(letturaLinee(),true);
+  else if(c==='KeyR'||c==='KeyB')vai('s-rubrica');else if(c==='KeyG'||c==='KeyU')vai('s-agenda');else if(c==='KeyT'||c==='KeyP')vai('s-telefono');
+  else if(c==='KeyI')leggiBLF();
+  else if(c==='KeyH')annuncia([...$$('#tasti-lista dt')].map(d=>d.textContent+': '+d.nextElementSibling.textContent).join('. '),true);else fatto=false}
+ else fatto=false;
+ if(fatto)e.preventDefault()});
+
+/* ---------- ESERCITAZIONI DA SOLO: base guidata e avanzata ---------- */
+const SC=[
+ {id:'s1',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'201',titolo:'Carta d\'identità scaduta',voce:'Buongiorno, vorrei rinnovare la carta d\'identità, che è scaduta.'},
+ {id:'s2',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'203',titolo:'Bolletta TARI sbagliata',voce:'Buongiorno, ho ricevuto la bolletta della TARI e secondo me l\'importo è sbagliato.'},
+ {id:'s3',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'208',titolo:'Ritiro del divano',voce:'Salve, devo buttare un vecchio divano: come faccio a farlo ritirare?'},
+ {id:'s4',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'207',titolo:'Mensa scolastica',voce:'Buongiorno, vorrei iscrivere mio figlio alla mensa della scuola elementare.'},
+ {id:'s5',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'212',titolo:'Buca in strada',voce:'Buongiorno, in via dei Serragli c\'è una buca enorme, qualcuno ci cadrà!'},
+ {id:'s6',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'205',titolo:'Ricorso per una multa',voce:'Buongiorno, ho preso una multa ma quel giorno ero in ospedale: vorrei fare ricorso.'},
+ {id:'s7',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'211',titolo:'Contrassegno disabili',voce:'Buongiorno, sono cieco e mi accompagna mia figlia in auto: come si chiede il contrassegno per il parcheggio?'},
+ {id:'s8',g:'Trasferimento senza annuncio',tipo:'trasf',ext:'202',titolo:'Matrimonio a giugno',voce:'Buongiorno, mi sposo a giugno in Palazzo Vecchio: a chi devo rivolgermi?'},
+ {id:'s9',g:'Trasferimento con annuncio',tipo:'annuncio',ext:'204',titolo:'Madre anziana sola',chi:'la signora Bianchi',motivo:'chiede assistenza per la madre anziana che non riesce ad alzarsi',chiave:/bianchi|madre|mamma|anzian|assisten/,voce:'Buongiorno... sono la signora Bianchi. Mia madre ha novant\'anni, vive sola e da ieri non riesce più ad alzarsi. Ho bisogno di aiuto, per favore!'},
+ {id:'s10',g:'Trasferimento con annuncio',tipo:'annuncio',ext:'100',titolo:'Giornalista per il Sindaco',chi:'il giornalista Marchi de La Nazione',motivo:'chiede di parlare con il Sindaco',chiave:/marchi|giornalist|nazione|sindaco/,voce:'Buongiorno, sono Marchi, giornalista de La Nazione. Devo parlare subito con il Sindaco.'},
+ {id:'s11',g:'Trasferimento con annuncio',tipo:'annuncio',ext:'210',titolo:'Utente arrabbiato',chi:'il signor Neri',motivo:'vuole fare un reclamo perché nessuno gli risponde da giorni',chiave:/neri|reclam|arrabbiat|lament/,voce:'Senta, sono il signor Neri: è la quinta volta che chiamo e nessuno mi risponde! Voglio fare un reclamo.'},
+ {id:'s12',g:'Consultazione',tipo:'info',ext:'209',titolo:'Orario della biblioteca',domanda:'a che ora chiude oggi la biblioteca comunale',risposta:'La biblioteca oggi chiude alle 19.',info:'La biblioteca oggi chiude alle 19.',infoKey:/19|diciannove|sette/,voce:'Buongiorno, vorrei solo sapere a che ora chiude oggi la biblioteca comunale.'},
+ {id:'s13',g:'Consultazione',tipo:'info',ext:'201',titolo:'Documenti per la residenza',domanda:'quali documenti servono per il cambio di residenza',risposta:'Servono il documento d\'identità e il codice fiscale.',info:'Servono il documento d\'identità e il codice fiscale.',infoKey:/identit|codice fiscale|document/,voce:'Buongiorno, mi sa dire quali documenti servono per il cambio di residenza?'},
+ {id:'s14',g:'Consultazione',tipo:'info',ext:'203',titolo:'Scadenza IMU',domanda:'entro quando si paga la prima rata dell\'IMU',risposta:'La prima rata dell\'IMU si paga entro il 16 giugno.',info:'La prima rata dell\'IMU si paga entro il 16 giugno.',infoKey:/16|sedici|giugno/,voce:'Buongiorno, entro quando devo pagare la prima rata dell\'IMU?'},
+ {id:'s15',g:'Collega non disponibile: prendere un messaggio',tipo:'messaggio',ext:'206',titolo:'Pratica edilizia',cognome:'rossi',tel:'3331234567',voce:'Buongiorno, chiamo per la mia pratica edilizia di via Pisana.',messaggio:'Sì, grazie. Sono Mario Rossi, il mio numero è 333 123 45 67. Mi faccia richiamare per la pratica di via Pisana.'},
+ {id:'s16',g:'Collega non disponibile: prendere un messaggio',tipo:'messaggio',ext:'204',titolo:'Contributo per l\'affitto',cognome:'gentile',tel:'0556789012',voce:'Buongiorno, vorrei informazioni sul contributo per l\'affitto.',messaggio:'Va bene. Sono Laura Gentile, il mio numero è 055 678 90 12. Vorrei essere richiamata per il contributo affitto.'},
+ {id:'s17',g:'Chiamata in inglese',tipo:'inglese',ext:'201',titolo:'Studente straniero',voce:'Hello, I am a foreign student and I need to register my residence in Florence.'}
+];
+const FR={
+ saluto:{ok:p=>'Buongiorno, Comune di Firenze, sono '+p.nome+', come posso esserle utile?',ko:[['Pronto, chi parla?','Manca il nome dell\'ente: chi chiama deve capire subito di aver chiamato il Comune.'],['Comune, dica.','Troppo brusco: saluta, presentati e offri il tuo aiuto.']],
+  key:[[/buongiorno|buonasera|buon pomeriggio|salve/,'il saluto, per esempio buongiorno'],[/comune/,'il nome dell\'ente: Comune di Firenze'],[/firenze/,'la città: Firenze'],[/utile|aiut|posso|desidera/,'l\'offerta di aiuto: come posso esserle utile?']]},
+ attesa:{ok:()=>'Attenda in linea, le passo l\'ufficio competente.',ko:[['Un momento.','Non si dice mai solo un momento: spiega che cosa stai facendo.'],['Aspetti che vedo se c\'è qualcuno.','Poco professionale: fa pensare che l\'ufficio possa non esserci.']],
+  key:[[/attend|rimanga in linea|resti in linea|in linea/,'l\'invito ad attendere in linea'],[/pass|trasfer|metto in contatto|ufficio|collego/,'che cosa stai facendo: le passo l\'ufficio competente']]},
+ attesaInfo:{ok:()=>'Attenda in linea, verifico subito per lei.',ko:[['Un attimo eh.','Troppo informale, e non spiega che cosa stai facendo.'],['Non lo so, richiami più tardi.','Il centralino cerca la risposta, non rimanda chi chiama.']],
+  key:[[/attend|rimanga in linea|resti in linea|in linea/,'l\'invito ad attendere in linea'],[/verific|controll|chied|inform|sent|cerco/,'che cosa stai facendo: verifico subito']]},
+ annuncio:{ok:p=>'Sono il centralino, ho in linea '+p.chi+' che '+p.motivo+'. Posso passarle la chiamata?',ko:[['Ti passo una chiamata.','Il collega deve sapere chi chiama e perché, prima di prendere la chiamata.'],['C\'è uno al telefono, prendilo tu.','Poco professionale: presentati e spiega il motivo della chiamata.']],
+  key:[[/centralino/,'chi sei: sono il centralino'],['chiave','chi chiama o il motivo della chiamata'],[/pass|trasfer/,'la domanda: posso passarle la chiamata?']]},
+ consulta:{ok:p=>'Sono il centralino, un utente chiede '+p.domanda+'. Mi può aiutare?',ko:[['Ehi, una domanda veloce.','Troppo informale: presentati come centralino e fai la domanda per intero.'],['Ti passo uno che chiede delle cose.','In consultazione non passi la chiamata: chiedi tu l\'informazione al collega.']],
+  key:[[/centralino/,'chi sei: sono il centralino'],[/chied|domand|sapere|inform|aiut/,'la domanda da fare al collega']]},
+ ritorno:{ok:p=>'Grazie per l\'attesa. '+p.info,ko:[[p=>'Allora, '+p.info.charAt(0).toLowerCase()+p.info.slice(1),'Manca il ringraziamento per l\'attesa.'],['Eccomi, il collega non sa niente.','Hai ricevuto l\'informazione dal collega: devi darla a chi chiama.']],
+  key:[[/grazie/,'il ringraziamento: grazie per l\'attesa'],['info','l\'informazione avuta dal collega']]},
+ occupato:{ok:()=>'In questo momento il collega non è disponibile. Vuole lasciare un messaggio?',ko:[['Non c\'è nessuno, richiami.','Offri sempre un\'alternativa: un messaggio o un nuovo tentativo.'],['Saranno in pausa caffè.','Non si commenta il lavoro dei colleghi.']],
+  key:[[/non e disponibile|non risponde|occupat|assente|non c e|impegnat/,'che il collega non è disponibile'],[/messaggio|richiam/,'la proposta di lasciare un messaggio']]},
+ congedo:{ok:()=>'Prego, buona giornata.',ko:[['Ok, ciao.','Troppo informale con un utente.'],['Chiudo eh.','Poco cortese: saluta prima di chiudere.']],
+  key:[[/buona giornata|buona serata|arrivederci|buon pomeriggio|grazie a lei|buon proseguimento/,'un saluto di congedo, per esempio prego, buona giornata']]},
+ greet:{ok:p=>'Good morning, City of Florence, '+p.nome+' speaking. How can I help you?',ko:[['Pronto, Comune di Firenze?','Chi chiama parla inglese: rispondi in inglese.'],['Yes?','Too short: say the name of the office and offer help.']],
+  key:[[/good morning|good afternoon|good evening|hello/,'a greeting, for example good morning'],[/florence|city/,'the name: City of Florence'],[/help|assist/,'the offer: how can I help you?']]},
+ hold:{ok:()=>'Please hold the line, I\'ll put you through to the right office.',ko:[['Attenda in linea.','Chi chiama parla inglese: rispondi in inglese.'],['Wait.','Too short and not polite.']],
+  key:[[/hold|wait|moment/,'please hold the line'],[/put you through|transfer|connect/,'I\'ll put you through']]}
+};
+const pulisci=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const mescola=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SOLO={attivo:false,finito:true,livello:'base',modo:'voce',coda:[],idx:0,sc:null,passi:[],k:0,errori:[],L1:null,L2:null,ultima:'',tentativi:0,timer:null,risTurno:[],
+ stop(){clearTimeout(this.timer);this.attivo=false;this.finito=true;stopTono();try{speechSynthesis.cancel()}catch(e){}},
+ linea(n){const L=n===1?this.L1:this.L2;return 'Linea '+n+': '+(L||'libera')},
+ voce(chi,t,poi){this.ultima=t;const etichetta=chi==='u'?'Chi chiama dice: ':chi==='c'?'Il collega dice: ':'';$('#solo-voce').textContent=etichetta+t;
+  if(this.modo==='voce'&&TTS_OK!==false){const id=this.k;parlaVoce(t,/^Hello/.test(t)?'en-GB':'it-IT',fallita=>{if(!this.attivo||this.k!==id)return;if(fallita)this.daDire=etichetta+t;clearTimeout(this.timer);this.timer=setTimeout(poi,fallita?0:300)});return}
+  this.daDire=etichetta+t;poi()},
+ avvia(livello,coda){this.stop();chiudiTutto();if((hubConn&&hubConn.open)||isHub)aHub({t:'scegli',r:'off'});this.livello=livello;this.coda=coda;this.idx=0;this.risTurno=[];this.attivo=true;TEL.attivo=true;
+  rilasciaMic();$('#mic').hidden=true;for(const id of ['#t-stato','#altre','#t-blf','#t-registro','#t-msg'])$(id).hidden=true;$('#solo').hidden=false;$('#t-ruoli').hidden=true;$('#t-richiesta').hidden=true;$('#solo-aiuto').hidden=livello==='base';
+  $('#t-titolo').textContent=livello==='base'?'Esercitazione base guidata':'Esercitazione avanzata';$('#t-rete').textContent='';vai('s-telefono');ac();this.chiamata()},
+ chiamata(){const sc=this.coda[this.idx];this.sc=sc;this.k=0;this.errori=[];this.finito=false;this.L1=null;this.L2=null;this.tentativi=0;$('#t-numero').value='';
+  $('#solo-info').textContent=(this.coda.length>1?'Chiamata '+(this.idx+1)+' di '+this.coda.length+'. ':'')+'Manovra: '+sc.g+'.';
+  $('#solo-voce').textContent='Il telefono è pronto.';$('#solo-azione').textContent='';
+  const en=sc.tipo==='inglese';const num='Cerca in Rubrica l\'ufficio che si occupa di questa richiesta e mettilo sul display. ';
+  const P=[{t:'man',k:'presa',h:'Il telefono squilla: premi Presa per rispondere.'},{t:'fr',f:en?'greet':'saluto'},{t:'dice',chi:'u',x:sc.voce}];
+  if(sc.tipo==='info')P.push({t:'fr',f:'attesaInfo'});else P.push({t:'fr',f:en?'hold':'attesa'});
+  P.push({t:'man',k:'attesa',h:'Metti chi chiama in attesa: premi Attesa.'});
+  if(sc.tipo==='trasf'||en)P.push({t:'man',k:'inoltro',num:1,h:num+'Poi premi Inoltro: la richiesta è semplice, basta il trasferimento senza annuncio.'});
+  else if(sc.tipo==='annuncio')P.push({t:'man',k:'presa',num:1,h:num+'Poi premi Presa per chiamare il collega: questa chiamata va annunciata.'},{t:'dice',chi:'c',x:this.collega(sc.ext)},{t:'fr',f:'annuncio'},{t:'dice',chi:'c',x:'Va bene, me la passi pure.'},{t:'man',k:'inoltro',h:'Il collega accetta: premi Inoltro per passargli la chiamata.'});
+  else if(sc.tipo==='info')P.push({t:'man',k:'presa',num:1,h:num+'Poi premi Presa per chiamare il collega e chiedere l\'informazione.'},{t:'dice',chi:'c',x:this.collega(sc.ext)},{t:'fr',f:'consulta'},{t:'dice',chi:'c',x:sc.risposta},{t:'man',k:'attesa',h:'Hai l\'informazione: premi Attesa per chiudere con il collega e tornare da chi chiama.'},{t:'fr',f:'ritorno'},{t:'dice',chi:'u',x:'Perfetto, grazie mille.'},{t:'fr',f:'congedo'},{t:'man',k:'chiudi',h:'Premi Chiudi per terminare la chiamata.'});
+  else if(sc.tipo==='messaggio')P.push({t:'man',k:'presa',num:1,h:num+'Poi premi Presa per chiamare il collega.'},{t:'vuoto'},{t:'man',k:'attesa',h:'L\'ufficio non risponde: premi Attesa per chiudere e tornare da chi chiama.'},{t:'fr',f:'occupato'},{t:'dice',chi:'u',x:sc.messaggio},{t:'nota',h:'Apri l\'Agenda e scrivi il messaggio: nome, numero di telefono e motivo. Poi tocca Salva l\'appunto.'},{t:'fr',f:'congedo'},{t:'man',k:'chiudi',h:'Premi Chiudi per terminare la chiamata.'});
+  P.push({t:'fine'});this.passi=P;aggiornaLinee();
+  this.timer=setTimeout(()=>{this.L1='U, utente esterno, squilla';aggiornaLinee();tono('squillo');this.passo()},1200)},
+ collega(ext){const u=UFFICI.find(u=>u.ext===ext);return (u?u.ufficio:'Ufficio')+', sono '+(u?u.finto:'il collega')+', mi dica.'},
+ p(){return this.passi[this.k]},
+ par(){const sc=this.sc;return {nome:LS.get('dny_nome','')||'il tuo nome',chi:sc.chi,motivo:sc.motivo,domanda:sc.domanda,info:sc.info}},
+ cosa(h,zitto){const base=this.livello==='base';$('#solo-cosa').textContent=base?'Cosa fare ora: '+h:'Ascolta e gestisci la chiamata. Se hai bisogno, tocca Suggerimento.';this.hint=h;
+  if(zitto)return;const pre=this.daDire?this.daDire+' ':'';this.daDire='';const t=pre+(base?h:'');if(t)annuncia(t,true)},
+ passo(){if(!this.attivo)return;const P=this.p();$('#solo-azione').textContent='';
+  if(P.t==='man')this.cosa(P.h);
+  else if(P.t==='fr')this.frase(P.f);
+  else if(P.t==='dice')this.voce(P.chi,P.x,()=>this.avanti());
+  else if(P.t==='vuoto'){this.L2='Interno '+this.sc.ext+', squilla';aggiornaLinee();tono('libero');this.timer=setTimeout(()=>{stopTono();this.L2='Interno '+this.sc.ext+', non risponde';aggiornaLinee();$('#solo-voce').textContent='Il telefono dell\'ufficio squilla, ma nessuno risponde.';this.daDire='Il telefono dell\'ufficio squilla, ma nessuno risponde.';this.avanti()},5500)}
+  else if(P.t==='nota')this.cosa(P.h);
+  else if(P.t==='fine')this.fine()},
+ avanti(){this.k++;this.tentativi=0;this.passo()},
+ errore(t){if(!this.errori.includes(t))this.errori.push(t);beep([220,180],350,.1)},
+ frase(f){const F=FR[f],p=this.par(),box=$('#solo-azione');const giusta=F.ok(p);
+  const tit=el('h3',{tabindex:'-1',text:this.livello==='base'?'Che cosa dici? Scegli la frase giusta.':'Che cosa dici? Scrivi la frase.'});box.append(tit);
+  this.cosa(this.livello==='base'?'Scegli la frase giusta da dire.':'Scrivi che cosa dici e tocca Conferma.',true);const leggi=!!this.daDire;this.daDire='';
+  if(this.livello==='base'){const opz=mescola([{t:giusta,ok:true},...F.ko.map(k=>({t:typeof k[0]==='function'?k[0](p):k[0],why:k[1]}))]);
+   const g=el('div',{class:'scelte'});for(const o of opz){const b=el('button',{type:'button',text:o.t});b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;
+     if(o.ok){annuncia('Giusto.');this.detto(giusta)}else{b.setAttribute('aria-disabled','true');this.errore('Frase non adatta: '+o.t+' '+o.why);annuncia('Non va bene. '+o.why+' Scegli un\'altra frase.',true)}};g.append(b)}
+   box.append(g)}
+  else{const ta=el('textarea',{id:'solo-testo',rows:'3'});const fb=el('p',{id:'solo-fb',class:'nota'});
+   box.append(el('label',{for:'solo-testo',text:'La tua frase. Puoi anche dettarla con il microfono della tastiera.'}),ta,
+    el('div',{class:'riga',style:'margin-top:.5rem'},el('button',{type:'button',class:'ok',text:'Conferma',onclick:()=>this.verifica(f,ta.value,fb)}),el('button',{type:'button',text:'Cancella',onclick:()=>{ta.value='';ta.focus()}})),fb);
+   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();this.verifica(f,ta.value,fb)}})}
+  if(CUR==='s-telefono')setTimeout(()=>{if(leggi){const v=$('#solo-voce');v.setAttribute('tabindex','-1');v.focus()}else tit.focus()},150);else if(leggi)annuncia($('#solo-voce').textContent,true)},
+ verifica(f,testo,fb){const F=FR[f],x=pulisci(testo),sc=this.sc;if(!x){annuncia('Scrivi prima la frase.',true);return}
+  const manca=F.key.filter(([r,d])=>{if(r==='chiave')return !sc.chiave.test(x);if(r==='info')return !sc.infoKey.test(x);return !r.test(x)}).map(k=>k[1]);
+  if(f!=='congedo'&&/^(un momento|un attimo|aspetti)$/.test(x))manca.push('una frase completa: non si dice mai solo un momento');
+  if(!manca.length){fb.textContent='Giusto.';annuncia('Giusto.');return this.detto(testo)}
+  this.tentativi++;const t=('Nella frase manca: '+manca.join('; ')+'.').replace('?.','?');this.errore('Frase incompleta. '+t);
+  if(this.tentativi>=2){const g=F.ok(this.par());fb.textContent=t+' Una risposta giusta è: '+g;fb.append(' ',el('button',{type:'button',class:'pri',text:'Vai avanti',onclick:()=>this.detto(g)}));annuncia(t+' Una risposta giusta è: '+g,true)}
+  else{fb.textContent=t+' Riprova.';annuncia(t+' Riprova.',true)}},
+ detto(t){$('#solo-azione').textContent='';$('#solo-voce').textContent='Hai detto: '+t;this.avanti()},
+ manovra(k){if(!this.attivo)return;const P=this.p();
+  if(!P||this.finito)return annuncia('L\'esercitazione è finita. Scegli che cosa fare nel riquadro La chiamata.');
+  if(P.t!=='man'){const msg=P.t==='fr'?'Prima rispondi: scegli o scrivi che cosa dici.':P.t==='nota'?'Prima scrivi il messaggio nell\'Agenda.':'Aspetta, sta parlando qualcuno.';return annuncia(msg,true)}
+  if(k!==P.k){const S2={'attesa>inoltro':'Prima metti in attesa chi chiama: premi Attesa.','attesa>presa':'Prima metti in attesa chi chiama: premi Attesa.','attesa>chiudi':'Non chiudere: chi chiama aspetta ancora una risposta. Mettilo in attesa.',
+    'inoltro>presa':this.sc.tipo==='trasf'||this.sc.tipo==='inglese'?'Questa richiesta è semplice: non serve chiamare il collega, basta il trasferimento senza annuncio con Inoltro.':'Il collega ha già risposto: ora premi Inoltro.',
+    'presa>inoltro':this.sc.tipo==='annuncio'?'Questa chiamata va annunciata: prima chiama il collega con Presa.':this.sc.tipo==='info'?'Qui serve una consultazione: chiedi tu l\'informazione al collega con Presa, non passare la chiamata.':'Prima chiama il collega con Presa.',
+    'chiudi>attesa':'Hai già dato la risposta: ora chiudi la chiamata con Chiudi.','attesa>attesa':''};
+   const m=S2[P.k+'>'+k]||(k==='chiudi'?'Non chiudere adesso: la chiamata non è finita.':'Non è la manovra giusta adesso.');
+   this.errore('Manovra sbagliata: hai premuto '+k+'. '+m);return annuncia(m+(this.livello==='base'?' '+P.h:''),true)}
+  if(P.num){const n=numero();if(!n)return annuncia('Il display è vuoto: scrivi il numero dell\'ufficio o sceglilo dalla Rubrica.',true);
+   if(n!==this.sc.ext){const u=UFFICI.find(u=>u.ext===n);const m=u?'Hai composto '+cifre(n)+', '+u.ufficio+': non si occupa di questa richiesta. Cerca meglio in Rubrica.':'Il numero '+cifre(n)+' non esiste. Cerca l\'ufficio in Rubrica.';
+    this.errore(u?'Ufficio sbagliato: '+u.ufficio+' invece di '+nomeExt(this.sc.ext)+'.':'Numero inesistente: '+n+'.');$('#t-numero').value='';aggiornaLinee();return annuncia(m,true)}}
+  stopTono();
+  if(k==='presa'&&!this.L1)this.L1='U, utente esterno, in conversazione';
+  else if(k==='presa'&&P.num){$('#t-numero').value='';this.L2='Interno '+this.sc.ext+', '+nomeExt(this.sc.ext)+(this.sc.tipo==='messaggio'?', squilla':', in conversazione')}
+  else if(k==='attesa'&&!this.L2){this.L1='U, utente esterno, in attesa';musica(false)}
+  else if(k==='attesa'&&this.L2){this.L2=null;this.L1='U, utente esterno, in conversazione'}
+  else if(k==='inoltro'){$('#t-numero').value='';this.L1=null;this.L2=null}
+  else if(k==='chiudi'){this.L1=null;this.L2=null}
+  aggiornaLinee();annuncia({presa:'Presa.',attesa:this.L1&&/in attesa/.test(this.L1)?'Attesa.':'Sei di nuovo con chi chiama.',inoltro:'Chiamata inoltrata.',chiudi:'Chiamata chiusa.'}[k]);
+  this.avanti()},
+ nota(t){const P=this.p();if(!P||P.t!=='nota')return false;const x=pulisci(t),cifre2=String(t).replace(/\D/g,'');const manca=[];
+  if(!x.includes(this.sc.cognome))manca.push('il nome di chi chiama');if(!cifre2.includes(this.sc.tel))manca.push('il numero di telefono giusto');
+  if(manca.length){this.errore('Messaggio incompleto: mancava '+manca.join(' e ')+'.');annuncia('Appunto salvato, ma manca '+manca.join(' e ')+'. Scrivi un altro appunto completo.',true);return true}
+  annuncia('Messaggio giusto. Torna al telefono: tocca Torna indietro.',true);this.avanti();return true},
+ fine(){this.finito=true;stopTono();musica(false);this.L1=null;this.L2=null;aggiornaLinee();const ok=!this.errori.length;const sc=this.sc;
+  const rec={id:uid(),ts:Date.now(),giorno:oggi(),ora:ora(),titolo:sc.titolo,manovra:sc.g,livello:this.livello==='base'?'base guidata':'avanzata',esito:ok?'corretta':'errori',errori:this.errori.slice()};
+  const R=LS.get('dny_ris',[]);R.push(rec);LS.set('dny_ris',R.slice(-500));this.risTurno.push(rec);
+  if(hubConn&&hubConn.open&&!isHub)aHub({t:'solo',r:rec});
+  const box=$('#solo-azione');box.textContent='';const t=ok?'Chiamata corretta. Ottimo lavoro!':'Chiamata con '+this.errori.length+(this.errori.length===1?' errore.':' errori.');
+  box.append(el('h3',{tabindex:'-1',id:'solo-esito',text:t}));
+  if(!ok)box.append(el('h4',{text:'Cosa migliorare'}),el('ul',{},this.errori.map(e=>el('li',{text:e}))));
+  const ultimo=this.idx>=this.coda.length-1;
+  if(this.coda.length>1&&ultimo){const c=this.risTurno.filter(r=>r.esito==='corretta').length;box.append(el('p',{class:'avviso',text:'Turno finito: '+c+' chiamate corrette su '+this.risTurno.length+'.'}))}
+  const g=el('div',{class:'riga'});
+  g.append(el('button',{type:'button',class:'pri',text:'Ripeti esercitazione',onclick:()=>{this.chiamata()}}));
+  if(this.coda.length>1&&!ultimo)g.append(el('button',{type:'button',class:'ok',text:'Prossima chiamata',onclick:()=>{this.idx++;this.chiamata()}}));
+  else g.append(el('button',{type:'button',class:'ok',text:'Prossima chiamata',onclick:()=>{const altre=SC.filter(x=>x.id!==sc.id);this.coda=[altre[Math.floor(Math.random()*altre.length)]];this.idx=0;this.risTurno=[];this.chiamata()}}));
+  g.append(el('button',{type:'button',text:'Scegli nuova esercitazione',onclick:()=>{this.stop();TEL.attivo=false;STORIA.length=0;STORIA.push('s-home');mostra('s-scegli')}}));
+  box.append(g);$('#solo-cosa').textContent='Esercitazione finita. Il risultato è salvato in I miei risultati.';
+  annuncia(t+(ok?'':' Cosa migliorare: '+this.errori.join(' ')),true);
+  if(CUR==='s-telefono')setTimeout(()=>$('#solo-esito')&&$('#solo-esito').focus(),300)}
+};
+function RUB_SOLO(){RUB=UFFICI.map(u=>({...u,nome:u.finto}))}
+$('#solo-ripeti').onclick=()=>{if(!SOLO.ultima)return annuncia('Nessuna frase da ripetere.');if(SOLO.modo!=='voce'||TTS_OK===false)return annuncia(SOLO.ultima,true);parlaVoce(SOLO.ultima,/^Hello/.test(SOLO.ultima)?'en-GB':'it-IT')};
+$('#solo-aiuto').onclick=()=>{if(SOLO.hint){$('#solo-cosa').textContent='Suggerimento: '+SOLO.hint;annuncia(SOLO.hint,true)}};
+let LIV='base';
+function disegnaModo(){const m=LS.get('dny_modo','voce');premi($('#mo-voce'),m==='voce');premi($('#mo-testo'),m==='testo')}
+$('#mo-voce').onclick=()=>{LS.set('dny_modo','voce');disegnaModo();annuncia('Scelto: con la voce.');sbloccaVoce()};
+$('#mo-testo').onclick=()=>{LS.set('dny_modo','testo');disegnaModo();annuncia('Scelto: con il testo scritto.')};
+$('#mo-prova').onclick=()=>{sbloccaVoce();$('#mo-esito').textContent='Ascolta...';TTS_OK=null;TTS_AVVISATO=false;
+ parlaVoce('Buongiorno, sono la voce di chi chiama il centralino.','it-IT',f=>{const t=f?'La voce non funziona su questo dispositivo: scegli Con il testo scritto, oppure apri Denyphone in Chrome.':'La voce funziona. Se non l\'hai sentita, alza il volume.';$('#mo-esito').textContent=t;if(f){LS.set('dny_modo','testo');disegnaModo()}annuncia(t,true)})};
+function apriImposta(l){LIV=l;$('#im-titolo').textContent=l==='base'?'Esercitazione base guidata':'Esercitazione avanzata';
+ disegnaModo();$('#mo-esito').textContent='';$('#im-nome').value=LS.get('dny_nome','');
+ const box=$('#im-elenco');box.textContent='';const gruppi=[...new Set(SC.map(s=>s.g))];
+ for(const g of gruppi){box.append(el('h3',{style:'margin-top:1rem',text:g}));const d=el('div',{class:'gruppo'});
+  for(const s of SC.filter(x=>x.g===g))d.append(el('button',{type:'button',class:'pri',text:s.titolo,onclick:()=>parti([s])}));box.append(d)}
+ vai('s-imposta')}
+function parti(coda){const n=$('#im-nome').value.trim();LS.set('dny_nome',n);const m=LS.get('dny_modo','voce');SOLO.modo=m;if(m==='voce')sbloccaVoce();
+ if(!n)annuncia('Consiglio: scrivi il tuo nome, lo usi nella risposta.');RUB_SOLO();SOLO.avvia(LIV,coda)}
+$('#im-turno').onclick=()=>parti(mescola(SC).slice(0,5));
+$('#sc-base').onclick=()=>apriImposta('base');$('#sc-avanzata').onclick=()=>apriImposta('avanzata');$('#sc-vivo').onclick=()=>cominciaVivo();
+
+/* ---------- I MIEI RISULTATI ---------- */
+$('#ci-risultati').onclick=()=>vai('s-risultati');$('#c-risultati').onclick=()=>vai('s-risultati');
+MOSTRA['s-risultati']=()=>{const R=LS.get('dny_ris',[]);const box=$('#ri-elenco');box.textContent='';
+ const ok=R.filter(r=>r.esito==='corretta').length;$('#ri-sintesi').textContent=R.length?'Hai fatto '+R.length+' esercitazioni: '+ok+' senza errori e '+(R.length-ok)+' con errori.':'Non hai ancora fatto esercitazioni da solo su questo dispositivo.';
+ const giorni=[...new Set(R.map(r=>r.giorno))].sort().reverse();
+ for(const g of giorni){const del=R.filter(r=>r.giorno===g).reverse();box.append(el('h2',{text:dataIt(g)+': '+del.length+' esercitazioni'}));
+  box.append(el('ul',{class:'elenco'},del.map(r=>el('li',{},el('h3',{text:r.ora+', '+r.titolo}),el('div',{text:r.manovra+', '+r.livello+'. '+(r.esito==='corretta'?'Corretta.':'Con '+r.errori.length+(r.errori.length===1?' errore.':' errori.'))}),
+   r.errori.length?el('div',{},el('strong',{text:'Cosa migliorare'}),el('ul',{},r.errori.map(e=>el('li',{text:e})))):null))))}
+ $('#ri-cancella').hidden=!R.length};
+$('#ri-cancella').onclick=async()=>{if(await chiedi('Cancellare tutti i tuoi risultati da questo dispositivo?')){LS.set('dny_ris',[]);MOSTRA['s-risultati']();annuncia('Risultati cancellati')}};
+
+/* ---------- INSTALLA ---------- */
+const URL_PUBBLICO='';
+const inCornice=()=>{try{return window.self!==window.top}catch(e){return true}};
+const installata=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+MOSTRA['s-installa']=()=>{const st=$('#ins-stato'),pp=$('#ins-passi');pp.textContent='';$('#ins-ora').hidden=true;$('#ins-chrome').hidden=true;
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),andr=/Android/.test(ua),inapp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram/.test(ua);
+ const passi=(t,a)=>{pp.append(el('h2',{text:t}),el('ol',{},a.map(x=>el('li',{text:x}))))};
+ if(installata()){st.textContent='Denyphone è già installata su questo dispositivo.';return}
+ if(inCornice()){st.textContent='Stai guardando un\'anteprima dentro un\'altra pagina: da qui il telefono non permette di installare. Apri il link di Denyphone nel browser, poi torna in Menu, Installa sul dispositivo.';if(URL_PUBBLICO)pp.append(el('a',{href:URL_PUBBLICO,target:'_blank',rel:'noopener',class:'btnlink',text:'Apri Denyphone nel browser'}));return}
+ if(PROMPT_INST){st.textContent='Il dispositivo è pronto: tocca Installa adesso e poi conferma.';$('#ins-ora').hidden=false;return}
+ if(ios){const safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua);st.textContent=safari?'Su iPhone e iPad si installa da Safari, in tre passi.':'Su iPhone si installa solo da Safari: copia il link e aprilo in Safari.';
+  if(!safari)pp.append(el('button',{type:'button',class:'pri',text:'Copia il link',onclick:copiaLink}));
+  passi('Su iPhone, con Safari',['Tocca il tasto Condividi, in basso al centro.','Scorri e scegli Aggiungi alla schermata Home.','Tocca Aggiungi, in alto a destra.']);return}
+ if(andr&&inapp){st.textContent='Hai aperto Denyphone dentro un\'altra app, per esempio WhatsApp. Per installarla aprila in Chrome.';const a=$('#ins-chrome');a.hidden=false;a.className='btnlink';a.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';return}
+ if(andr){st.textContent='Se non compare la finestra di installazione, fallo dal menu di Chrome.';passi('Su Android, con Chrome',['Tocca il menu di Chrome: i tre puntini in alto a destra.','Scegli Installa app, oppure Aggiungi a schermata Home.','Conferma con Installa.']);return}
+ st.textContent='Sul computer si installa da Chrome o da Edge.';passi('Sul computer',['Apri il menu del browser: i tre puntini in alto a destra.','Scegli Installa Denyphone, oppure Trasmetti, salva e condividi, poi Installa pagina come app.','Conferma con Installa.'])};
+window.addEventListener('beforeinstallprompt',()=>{if(CUR==='s-installa')setTimeout(MOSTRA['s-installa'],50)});
+$('#ins-ora').onclick=async()=>{if(!PROMPT_INST)return MOSTRA['s-installa']();PROMPT_INST.prompt();let r={outcome:'dismissed'};try{r=await PROMPT_INST.userChoice}catch(e){}PROMPT_INST=null;
+ $('#ins-ora').hidden=true;$('#ins-stato').textContent=r.outcome==='accepted'?'Installazione avviata: tra poco trovi l\'icona di Denyphone tra le app.':'Installazione annullata. Puoi riprovare dal menu del browser.';annuncia($('#ins-stato').textContent,true)};
+
+/* ---------- CONDIVIDI ---------- */
+const linkApp=()=>URL_PUBBLICO||(location.origin+location.pathname.replace(/index\.html$/,''));
+async function copiaLink(){const u=linkApp();try{await navigator.clipboard.writeText(u);annuncia('Link copiato.',true);$('#co-esito').textContent='Link copiato.'}catch(e){annuncia('Non riesco a copiare. Il link è: '+u,true)}}
+MOSTRA['s-condividi']=()=>{const url=linkApp(),txt='Ti mando Denyphone, il simulatore di centralino accessibile: ',b=$('#co-tasti');b.textContent='';$('#co-esito').textContent='';
+ const prova=inCornice()&&!URL_PUBBLICO;$('#co-link').textContent=prova?'Questa è un\'anteprima: il link da condividere sarà quello pubblico di Denyphone.':'Link: '+url;
+ if(navigator.share&&!inCornice())b.append(el('button',{type:'button',class:'ok',text:'Condividi con le app del telefono',onclick:async()=>{try{await navigator.share({title:'Denyphone',text:txt,url});$('#co-esito').textContent='Condiviso.'}catch(e){}}}));
+ const a=(href,t)=>el('a',{href,target:'_blank',rel:'noopener',class:'btnlink',text:t});const tu=encodeURIComponent(txt+url);
+ b.append(a('https://wa.me/?text='+tu,'Manda con WhatsApp'),a('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(txt),'Manda con Telegram'),a('mailto:?subject='+encodeURIComponent('Denyphone, simulatore di centralino')+'&body='+tu,'Manda per email'),a('sms:?&body='+tu,'Manda con un SMS'),el('button',{type:'button',class:'pri',text:'Copia il link',onclick:copiaLink}));
+ const q=$('#co-qr');q.textContent='';q.hidden=false;try{if(!window.QRCode)throw 0;new QRCode(q,{text:url,width:220,height:220,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});for(const i of q.querySelectorAll('img,canvas'))i.setAttribute('alt','')}catch(e){q.hidden=true}};
+
+/* ---------- CHIUDI L'APP ---------- */
+$('#b-chiudi-app').onclick=async()=>{const t=isHub?'Se chiudi l\'app, i corsisti non possono più collegarsi alla classe finché non la riapri. Chiudere Denyphone?':occupato()?'Hai una chiamata o un\'esercitazione in corso. Chiudere Denyphone?':'Chiudere Denyphone?';
+ if(!await chiedi(t))return;SOLO.stop();chiudiTutto();rilasciaMic();TEL.attivo=false;try{speechSynthesis.cancel()}catch(e){}chiudiRete();D.S=null;
+ try{window.close()}catch(e){}
+ setTimeout(()=>{$('#ch-testo').textContent=installata()?'Per toglierla dallo schermo, chiudila dall\'elenco delle app aperte del telefono.':'Ora puoi chiudere la scheda del browser.';STORIA.length=0;mostra('s-chiusa')},300)};
+$('#ch-riapri').onclick=()=>location.reload();
+
+/* =================== FUNZIONI DA CENTRALINO VERO =================== */
+/* stato di presenza, pannello interni, coda, parcheggio, conferenza, registro, messaggi, supervisione */
+const PRES_NOMI={disponibile:'Disponibile',dnd:'Non disturbare',assente:'Assente'};
+TEL.presenza=LS.get('dny_pres','disponibile');if(!PRES_NOMI[TEL.presenza])TEL.presenza='disponibile';
+let STATI={},CODA_N=0,OP_LIBERI=0,OP_TOT=0,PARCHEGGI=[],MSG_N=0;
+const STATO_NOMI={libero:'libero',squilla:'squilla',occupato:'occupato',dnd:'non disturbare',assente:'assente'};
+function disegnaPresenza(){for(const [k,id] of [['disponibile','#pr-disp'],['dnd','#pr-dnd'],['assente','#pr-ass']])premi($(id),TEL.presenza===k)}
+for(const [k,id] of [['disponibile','#pr-disp'],['dnd','#pr-dnd'],['assente','#pr-ass']])$(id).onclick=()=>{TEL.presenza=k;LS.set('dny_pres',k);disegnaPresenza();OCC=null;segnalaOcc();
+ ann('Stato: '+PRES_NOMI[k]+'.',k==='disponibile'?'Sei disponibile: ricevi le chiamate.':k==='dnd'?'Non disturbare: le chiamate non ti arrivano, chi chiama sente che non vuoi essere disturbato.':'Assente: le chiamate non ti arrivano, chi chiama sente che sei assente.')};
+
+/* pannello interni (come i tasti luminosi dei posti operatore) */
+function statoDi(ext){const s=STATI[ext];return s?STATO_NOMI[s.s]||s.s:'non collegato'}
+function sintesiCentralino(){if(!OP_TOT)return 'Centralino: nessun operatore collegato.';return 'Centralino: '+OP_TOT+(OP_TOT===1?' operatore':' operatori')+', '+OP_LIBERI+(OP_LIBERI===1?' libero':' liberi')+'. In coda: '+CODA_N+'.'+(PARCHEGGI.length?' Parcheggiate: '+PARCHEGGI.join(', ')+'.':'')}
+function disegnaBLF(){const box=$('#blf-elenco');if(!box)return;$('#blf-sintesi').textContent=sintesiCentralino();box.textContent='';
+ for(const r of RUB){const st=statoDi(r.ext);const b=el('button',{type:'button',class:'blf blf-'+(STATI[r.ext]?STATI[r.ext].s:'off'),'aria-label':r.ext+', '+r.ufficio+(r.nome?', '+r.nome:'')+': '+st+'. Tocca per metterlo sul display'},
+   el('span',{class:'blf-luce','aria-hidden':'true'}),el('span',{class:'blf-num',text:r.ext}),el('span',{class:'blf-nome',text:r.ufficio}),el('span',{class:'blf-st',text:st}));
+  b.onclick=()=>{$('#t-numero').value=r.ext;aggiornaLinee();annuncia('Sul display: '+cifre(r.ext)+', '+r.ufficio+', '+st+'.')};box.append(b)}}
+function leggiBLF(){const occ=RUB.filter(r=>STATI[r.ext]&&STATI[r.ext].s!=='libero').map(r=>r.ext+' '+statoDi(r.ext));const lib=RUB.filter(r=>STATI[r.ext]&&STATI[r.ext].s==='libero').map(r=>r.ext);
+ annuncia(sintesiCentralino()+' Interni liberi: '+(lib.length?lib.join(', '):'nessuno')+'. '+(occ.length?'Non liberi: '+occ.join(', ')+'.':''),true)}
+
+/* coda del centralino */
+function entraCoda(o){if(TEL.inCoda)return;TEL.inCoda={callId:o.callId||uid(),scen:o.scen||null,pos:0};aHub({t:'coda-entra',callId:TEL.inCoda.callId,scen:TEL.inCoda.scen});musica(true);
+ ann('In coda al centralino.','Tutti gli operatori sono occupati: sei in coda. Resta in linea, ti risponderà il primo operatore libero.',true);aggiornaLinee()}
+function esciCoda(){if(!TEL.inCoda)return false;aHub({t:'coda-esci'});TEL.inCoda=null;musica(false);aggiornaLinee();return true}
+
+/* mixer audio: unisce più voci in una sola (per conferenza e supervisione) */
+function mixer(){const a=ac();if(!a)return null;const dest=a.createMediaStreamDestination();const fonti=new Map();
+ return {dest,track:()=>dest.stream.getAudioTracks()[0],
+  imposta(lista){const ids=new Set();for(const st of lista){if(!st||!st.getAudioTracks||!st.getAudioTracks().length)continue;ids.add(st.id);if(!fonti.has(st.id)){try{const s=a.createMediaStreamSource(st);s.connect(dest);fonti.set(st.id,s)}catch(e){}}}
+   for(const [id,s] of fonti)if(!ids.has(id)){try{s.disconnect()}catch(e){}fonti.delete(id)}},
+  chiudi(){for(const s of fonti.values()){try{s.disconnect()}catch(e){}}fonti.clear()}}}
+function mandaTraccia(L,track){try{const pc=L.call&&L.call.peerConnection;if(!pc)return;for(const s of pc.getSenders())if(s.track&&s.track.kind==='audio'||!s.track)s.replaceTrack(track)}catch(e){}}
+const vociRemote=escludi=>[TEL.linee[1],TEL.linee[2]].filter(l=>l&&l!==escludi&&l.audio&&l.audio.srcObject).map(l=>l.audio.srcObject);
+
+/* conferenza a tre */
+function conferenza(){const L1=TEL.linee[1],L2=TEL.linee[2];
+ if(TEL.conf)return ann('Sei già in conferenza.','Sei già in conferenza. Premi Chiudi per far uscire il collega.');
+ if(!L1||!L2||L2.stato!=='parla'&&L1.stato!=='parla'){suono('errore');return ann('Servono due linee.','Per la conferenza servono due chiamate: chi chiama in attesa e il collega in linea.',true)}
+ for(const L of [L1,L2]){if(L.stato==='attesa'){L.stato='parla';L._autoHold=false;L.audio.muted=false;if(L.stream)for(const t of L.stream.getAudioTracks())t.enabled=true;relay(L.peer,{t:'unhold',cid:L.call.connectionId})}}
+ TEL.conf={m1:mixer(),m2:mixer()};applicaAudio();suono('inoltro');ev('conferenza',{ext:L2.ext,callId:L1.callId,scen:L1.scen});
+ ann('Conferenza a tre.','Conferenza: tu, '+etich(L1)+' e '+etich(L2)+' siete in linea insieme.');aggiornaLinee()}
+function fineConferenza(){if(!TEL.conf)return;TEL.conf.m1&&TEL.conf.m1.chiudi();TEL.conf.m2&&TEL.conf.m2.chiudi();TEL.conf=null;applicaAudio()}
+/* decide cosa manda ogni linea: voce normale, conferenza o intervento del docente */
+function applicaAudio(){const L1=TEL.linee[1],L2=TEL.linee[2];const mic=TEL.stream;
+ for(const [L,altra,mk] of [[L1,L2,'m1'],[L2,L1,'m2']]){if(!L||!L.stream)continue;
+  const base=L.stream.getAudioTracks()[0];
+  if(TEL.conf&&altra&&TEL.conf[mk]&&mic){TEL.conf[mk].imposta([mic,altra.audio&&altra.audio.srcObject,SUPC&&SUPC.modo==='intervieni'?SUPC.voceDoc:null]);mandaTraccia(L,TEL.conf[mk].track());continue}
+  if(SUPC&&SUPC.modo==='intervieni'&&L.stato==='parla'&&SUPC.mixInt){mandaTraccia(L,SUPC.mixInt.track());continue}
+  if(base)mandaTraccia(L,base)}
+ supAggiorna()}
+
+/* parcheggio e ripresa */
+function parcheggia(){const L=[TEL.linee[1],TEL.linee[2]].find(l=>l&&l.stato==='attesa')||[TEL.linee[1],TEL.linee[2]].find(l=>l&&l.stato==='parla');
+ if(!L){suono('errore');return ann('Niente da parcheggiare.','Non c\'è nessuna chiamata da parcheggiare.')}
+ aHub({t:'parcheggia',peer:L.peer,callId:L.callId,scen:L.scen,ext:L.ext});L.passata=true;
+ if(TEL.ruolo==='0')ev('parcheggio',{callId:L.callId,scen:L.scen});setTimeout(()=>chiudiLinea(L.n,false),400)}
+function riprendiParcheggio(){const n=numero();const slot=n&&/^70\d$/.test(n)?n:PARCHEGGI[0];
+ if(!slot){suono('errore');return ann('Nessuna parcheggiata.','Non ci sono chiamate parcheggiate.')}
+ if(!lineaLibera()){suono('errore');return ann('Linee occupate.','Nessuna linea libera per riprendere la chiamata.',true)}
+ $('#t-numero').value='';aHub({t:'ritira',slot});ann('Riprendo la '+slot+'.','Riprendo la chiamata parcheggiata nel posto '+slot+'.')}
+
+/* registro chiamate */
+function registra(L){try{const R=LS.get('dny_reg',[]);R.push({ora:new Date().toLocaleDateString('it-IT')+' '+ora(),dir:L.dir,chi:etich(L),risposta:!!L.t1,durata:L.t1?Math.round((Date.now()-L.t1)/1000):0});LS.set('dny_reg',R.slice(-100))}catch(e){}}
+MOSTRA['s-registro']=()=>{const R=LS.get('dny_reg',[]).slice().reverse();const u=$('#reg-elenco');u.textContent='';
+ if(!R.length)u.append(el('li',{class:'nota',text:'Nessuna chiamata.'}));
+ for(const r of R)u.append(el('li',{},el('h2',{style:'margin:0;font-size:1.15rem',text:(r.dir==='in'?(r.risposta?'Ricevuta':'Persa'):'Fatta')+': '+r.chi}),el('div',{text:r.ora+(r.risposta?', durata '+(r.durata>=60?Math.floor(r.durata/60)+(Math.floor(r.durata/60)===1?' minuto e ':' minuti e '):'')+(r.durata%60)+(r.durata%60===1?' secondo':' secondi'):', nessuna risposta')})))};
+$('#reg-svuota').onclick=async()=>{if(await chiedi('Cancellare il registro delle chiamate?')){LS.set('dny_reg',[]);MOSTRA['s-registro']();annuncia('Registro cancellato.')}};
+
+/* prendi messaggio e messaggi ricevuti */
+let MIEI_MSG=[];
+MOSTRA['s-prendi']=()=>{const s=$('#pm-per');s.textContent='';for(const r of RUB)s.append(el('option',{value:r.ext,text:r.ext+', '+r.ufficio+(r.nome?', '+r.nome:'')}));const n=numero();if(n&&RUB.some(r=>r.ext===n))s.value=n};
+$('#pm-invia').onclick=()=>{const m={a:$('#pm-per').value,nome:$('#pm-nome').value.trim(),tel:$('#pm-tel').value.trim(),motivo:$('#pm-motivo').value.trim()};
+ if(!m.nome||!m.motivo)return annuncia('Scrivi almeno il nome di chi chiama e il motivo.',true);
+ if(!(hubConn&&hubConn.open)&&!isHub)return annuncia('Non sei collegato alla classe: il messaggio non può partire.',true);
+ aHub({t:'msg',m});if(TEL.ruolo==='0'){const L1=TEL.linee[1];ev('messaggio',{ext:m.a,callId:L1&&L1.callId,scen:L1&&L1.scen})}
+ for(const id of ['#pm-nome','#pm-tel','#pm-motivo'])$(id).value='';annuncia('Messaggio mandato a '+m.a+', '+nomeExt(m.a)+'.',true);indietro()};
+MOSTRA['s-messaggi']=()=>{const u=$('#ms-elenco');u.textContent='';$('#ms-info').textContent=TEL.ufficio?'Messaggi per il tuo ufficio: '+nomeExt(TEL.ufficio)+', interno '+TEL.ufficio+'.':'Non hai un ufficio assegnato: i messaggi arrivano a chi ha un ufficio.';
+ if(!MIEI_MSG.length)u.append(el('li',{class:'nota',text:'Nessun messaggio.'}));
+ for(const m of MIEI_MSG.slice().reverse()){const t='Da '+m.nome+(m.tel?', telefono '+m.tel:'')+'. Motivo: '+m.motivo+'. Preso da '+m.da+' alle '+m.ora+'.';
+  u.append(el('li',{},el('h2',{style:'margin:0;font-size:1.15rem',text:(m.letto?'':'Nuovo. ')+'Messaggio da '+m.nome}),el('p',{style:'margin:.3rem 0',text:t}),
+   el('div',{class:'riga'},el('button',{type:'button','aria-label':'Ascolta il messaggio da '+m.nome,onclick:()=>{sbloccaVoce();parlaVoce(t)},text:'Ascolta'}),
+    el('button',{type:'button','aria-label':'Segna come letto il messaggio da '+m.nome,onclick:()=>{aHub({t:'msg-letto',id:m.id});m.letto=true;MOSTRA['s-messaggi']();aggiornaContatori()},text:'Segna come letto'}),
+    el('button',{type:'button',class:'ko','aria-label':'Cancella il messaggio da '+m.nome,onclick:()=>{aHub({t:'msg-via',id:m.id});MIEI_MSG=MIEI_MSG.filter(x=>x.id!==m.id);MOSTRA['s-messaggi']();aggiornaContatori();annuncia('Messaggio cancellato.')},text:'Cancella'}))))}};
+function aggiornaContatori(){const n=MIEI_MSG.filter(m=>!m.letto).length;$('#t-messaggi-n').textContent=n?' ('+n+(n===1?' nuovo)':' nuovi)'):''}
+
+/* supervisione del docente: lato corsista */
+let SUPC=null;
+function supAggiorna(){if(!SUPC||!SUPC.mix)return;SUPC.mix.imposta([TEL.stream,...vociRemote()]);if(SUPC.mixInt)SUPC.mixInt.imposta([TEL.stream,SUPC.voceDoc])}
+function supInizia(doc,modo){supFine(true);const mx=mixer();if(!mx||!peer)return;SUPC={doc,modo,mix:mx,mixInt:null,voceDoc:null,audio:nuovaAudio()};supAggiorna();
+ const call=peer.call(doc,mx.dest.stream,{metadata:{sup:true}});if(!call){supFine(true);return}SUPC.call=call;
+ call.on('stream',rs=>{if(!SUPC)return;SUPC.voceDoc=rs;SUPC.audio.srcObject=rs;SUPC.audio.muted=SUPC.modo==='ascolta';SUPC.audio.play().catch(()=>sbloccaAudio());supModo(SUPC.modo,true)});
+ call.on('close',()=>supFine(false));call.on('error',()=>supFine(false));
+ ann('Il docente ascolta.','Il docente sta ascoltando le tue chiamate.',true)}
+function supModo(modo,zitto){if(!SUPC)return;SUPC.modo=modo;SUPC.audio.muted=modo==='ascolta';
+ if(modo==='intervieni'&&!SUPC.mixInt){SUPC.mixInt=mixer()}if(modo!=='intervieni'&&SUPC.mixInt){SUPC.mixInt.chiudi();SUPC.mixInt=null}
+ applicaAudio();if(!zitto)ann(modo==='ascolta'?'Il docente ascolta.':modo==='suggerisci'?'Il docente ti parla: solo tu lo senti.':'Il docente è entrato nella chiamata: lo sentono tutti.',modo==='ascolta'?'Il docente ascolta, senza parlare.':modo==='suggerisci'?'Il docente ti suggerisce: lo senti solo tu, chi chiama non lo sente.':'Il docente è entrato nella chiamata: lo sentite tutti.',true)}
+function supFine(zitto){if(!SUPC)return;const s=SUPC;SUPC=null;try{s.call&&s.call.close()}catch(e){}s.mix&&s.mix.chiudi();s.mixInt&&s.mixInt.chiudi();try{s.audio.remove()}catch(e){}applicaAudio();if(!zitto)ann('Il docente non ascolta più.','Il docente ha smesso di ascoltare.')}
+
+/* supervisione: lato docente */
+let SUP=null;
+function supRichiedi(target,nome,modo){if(!peer)return;if(SUP&&SUP.target!==target)supStop(true);
+ const nuovo=!SUP;if(nuovo)SUP={target,nome,modo,call:null,audio:nuovaAudio()};SUP.modo=modo;
+ relay(target,nuovo?{t:'sup',modo}:{t:'sup-modo',modo});supMioAudio();
+ annuncia((modo==='ascolta'?'Ascolti ':modo==='suggerisci'?'Suggerisci a ':'Intervieni nella chiamata di ')+nome+'.',true);disegnaPannello()}
+async function supMioAudio(){if(!SUP||!SUP.call)return;let tr=null;if(SUP.modo!=='ascolta'){try{const st=await microfono(true);tr=st.getAudioTracks()[0].clone()}catch(e){}}
+ const pc=SUP.call.peerConnection;try{if(pc)for(const s of pc.getSenders())if(!s.track||s.track.kind==='audio'){if(tr)s.replaceTrack(tr);else if(s.track)s.track.enabled=false}}catch(e){}
+ if(tr)tr.enabled=true}
+function supStop(zitto){if(!SUP)return;const s=SUP;SUP=null;relay(s.target,{t:'sup-fine'});try{s.call&&s.call.close()}catch(e){}try{s.audio.remove()}catch(e){}if(!zitto)annuncia('Hai smesso di ascoltare '+s.nome+'.',true);disegnaPannello()}
+function supChiamata(call){if(!SUP||call.peer!==SUP.target){try{call.close()}catch(e){}return}SUP.call=call;call.answer(streamMuto());
+ call.on('stream',rs=>{if(!SUP)return;SUP.audio.srcObject=rs;SUP.audio.play().catch(()=>sbloccaAudio())});call.on('close',()=>{if(SUP&&SUP.call===call){SUP.call=null;annuncia('La supervisione si è chiusa.')}});setTimeout(supMioAudio,300)}
+
+/* collegamento dei tasti */
+$('#m-parcheggia').onclick=parcheggia;$('#m-riprendi').onclick=riprendiParcheggio;$('#m-conferenza').onclick=conferenza;$('#m-messaggio').onclick=()=>vai('s-prendi');
+$('#t-registro').onclick=()=>vai('s-registro');$('#t-msg').onclick=()=>vai('s-messaggi');$('#blf-leggi').onclick=leggiBLF;
+
+/* ---------- schermo sempre acceso durante la lezione, ricollegamento automatico ---------- */
+let WL=null;
+async function tieniAcceso(){try{if(!('wakeLock' in navigator))return;const serve=(isHub&&!DEMO)||(TEL.attivo&&!SOLO.attivo);
+ if(serve&&!WL&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}
+ else if(!serve&&WL){const w=WL;WL=null;await w.release()}}catch(e){}}
+setInterval(tieniAcceso,10000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;tieniAcceso();
+ try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}
+ if(!isHub&&peer&&!peer.destroyed&&CODE&&(!hubConn||!hubConn.open))collegaHub()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+
+/* ---------- impostazioni delle chiamate ---------- */
+function disegnaImpChiamate(){premi($('#ia-brevi'),breve());premi($('#ia-dett'),!breve());premi($('#ia-suoni'),IMP.suoni!==false);premi($('#ia-prom'),IMP.promemoria!==false)}
+for(const id of ['#ia-brevi','#ia-dett'])$(id).onclick=()=>{IMP.annunci=id==='#ia-dett'?'dettagliati':'brevi';applicaImp();disegnaImpChiamate();annuncia(breve()?'Scelti annunci brevi.':'Scelti annunci dettagliati.')};
+$('#ia-suoni').onclick=()=>{IMP.suoni=IMP.suoni===false;applicaImp();disegnaImpChiamate();annuncia(IMP.suoni?'Suoni attivi.':'Suoni spenti.');if(IMP.suoni)suono('risposta')};
+$('#ia-prom').onclick=()=>{IMP.promemoria=IMP.promemoria===false;applicaImp();disegnaImpChiamate();annuncia(IMP.promemoria?'Promemoria attivo.':'Promemoria spento.')};
+$('#ia-ascolta').onclick=async()=>{ac();const nomi={risposta:'Risposta',attesa:'Attesa',ripresa:'Ripresa',inoltro:'Inoltro',chiusura:'Chiusura',errore:'Manovra non possibile',promemoria:'Promemoria: c\'è qualcuno in attesa'};
+ const vecchio=IMP.suoni;IMP.suoni=true;for(const k of Object.keys(nomi)){annuncia(nomi[k]);await new Promise(r=>setTimeout(r,1700));suono(k);await new Promise(r=>setTimeout(r,1100))}IMP.suoni=vecchio};
+MOSTRA['s-menu']=disegnaImpChiamate;
+
+/* stato in sola lettura, per i collaudi automatici */
+window.denyphoneStato=()=>({ruolo:TEL.ruolo,inCoda:!!TEL.inCoda,linee:[1,2].map(n=>TEL.linee[n]&&{ext:TEL.linee[n].ext,stato:TEL.linee[n].stato,scen:TEL.linee[n].scen})});
+/* ---------- avvio ---------- */
+window.addEventListener('beforeunload',e=>{if((isHub&&!DEMO)||occupato()){e.preventDefault();e.returnValue=''}});
+MOSTRA['s-home']=()=>{const s=LS.get('dny_stud',null);
+ $('#h-stato').textContent=D.S&&!DEMO?'Sei entrato come docente, classe '+D.S.code+'.':s&&s.token?'Sei nella classe '+s.code+' come '+s.nome+'.':''};
+(function avvio(){
+ const q=new URLSearchParams(location.search).get('classe');
+ const d=LS.get('dny_doc',null);
+ if(d&&d.code&&!q){const loc=LS.get('dny_hub_'+d.code,null);if(loc&&loc.docenti.some(x=>x.pw===d.pw)){S=loc;entraDocenteLocale(d.code,d.nome,false).then(()=>MOSTRA['s-home']())}else if(!loc&&d.pw)entraDocenteRemoto(d.code,d.nome,d.pw,false)}
+ else{const s=LS.get('dny_stud',null);
+  if(s&&s.token&&(!q||q.toUpperCase()===s.code))entraCorsista(s.code,s.nome,s.token);
+  else if(q){$('#c-codice').value=q.toUpperCase();STORIA.push('s-home');return mostra('s-corsista')}}
+ mostra('s-home')})();
+}
+</script>
+</body>
+</html>
