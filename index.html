@@ -119,7 +119,7 @@ dialog{background:var(--surf);color:var(--ink);border:4px solid var(--line);bord
 .scelte{display:grid;gap:.6rem}.scelte button{text-align:left;font-weight:400;line-height:1.35;padding:.7rem 1rem}
 .scelte button[aria-disabled=true]{text-decoration:line-through;opacity:.6}
 .gruppo{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr))}.gruppo button{text-align:left}
-.qr{background:#fff;padding:12px;display:inline-block;border-radius:.6rem}
+.qr{background:#fff;padding:8px;display:inline-block;border-radius:.6rem;line-height:0}.qr svg{max-width:100%;height:auto}
 a.btnlink{display:flex;align-items:center;min-height:3.8rem;padding:.45rem 1.1rem;border:3px solid var(--line);border-radius:.9rem;background:var(--rosso);color:var(--rosso-ink);font-weight:700;text-decoration:none;font-size:1.2rem}
 html.grande .home-due,html.grande .due,html.grande .tre,html.grande .piede{grid-template-columns:1fr}
 html.grande .tel-testa{flex-direction:column;align-items:stretch}html.grande .tel-testa .lato{grid-template-columns:1fr 1fr;width:100%}
@@ -756,7 +756,6 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 <p class="nota" style="text-align:center;margin:0 1rem 2rem">Denyphone, ideata da Denisa Muresan. Gratuita per uso didattico.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
 'use strict';
@@ -1214,8 +1213,9 @@ async function copiaRiepilogo(X){const t=righeRiepilogo(X).map(r=>r[0]+': '+r[1]
 function tabClasse(box,X){
  box.append(el('h2',{tabindex:'-1',text:'Classe e docenti'}));
  box.append(el('p',{},'Codice della classe: ',el('strong',{text:X.code})));
- const link=LINK()+'?classe='+X.code;
+ const link=linkApp()+'?classe='+X.code;
  box.append(el('p',{text:'Link per i corsisti, con il codice già scritto: '+link}));
+ {const d=el('div',{class:'qr',role:'img','aria-label':'Codice QR per entrare nella classe '+X.code});try{d.innerHTML=qrSvg(link,220)}catch(e){}box.append(el('p',{text:'I corsisti possono anche inquadrare questo codice con la fotocamera: si apre Denyphone con il codice della classe già scritto.'}),d)}
  box.append(el('button',{'data-k':'cl',onclick:async()=>{try{if(navigator.share){await navigator.share({title:'Denyphone',text:'Entra nella classe '+X.nomeClasse,url:link});return}throw 0}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(link);annuncia('Link copiato')}catch(e){annuncia('Non riesco a copiare.',true)}},text:'Condividi il link per i corsisti'}));
  const nc=el('input',{id:'c-nc','data-k':'c-nc',value:X.nomeClasse});
  box.append(el('label',{for:'c-nc',text:'Nome della classe'}),nc,el('button',{'data-k':'c-ncs',style:'margin-top:.5rem',onclick:()=>{agisci('nomeClasse',nc.value.trim()||X.nomeClasse);annuncia('Nome salvato')},text:'Salva il nome'}));
@@ -1722,6 +1722,49 @@ $('#ins-ora').onclick=async()=>{if(!PROMPT_INST)return MOSTRA['s-installa']();PR
  $('#ins-ora').hidden=true;$('#ins-stato').textContent=r.outcome==='accepted'?'Installazione avviata: tra poco trovi l\'icona di Denyphone tra le app.':'Installazione annullata. Puoi riprovare dal menu del browser.';annuncia($('#ins-stato').textContent,true)};
 
 /* ---------- CONDIVIDI ---------- */
+/* QR code minimo (modo byte, correzione M, versioni 1-10), senza librerie esterne */
+function qrMatrice(testo){
+ const dati=[...new TextEncoder().encode(testo)];
+ const ECC=[0,10,16,26,18,24,16,18,22,22,26],BLK=[0,1,1,1,2,2,4,4,4,5,5];
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+ let ver=0;for(let v=1;v<=10;v++){const cap=Math.floor(raw(v)/8)-ECC[v]*BLK[v];if(4+(v<10?8:16)+dati.length*8<=cap*8){ver=v;break}}
+ if(!ver)throw new Error('testo troppo lungo');
+ const size=ver*4+17,totCw=Math.floor(raw(ver)/8),ecc=ECC[ver],nb=BLK[ver],capData=totCw-ecc*nb;
+ const bits=[];const push=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+ push(4,4);push(dati.length,ver<10?8:16);for(const b of dati)push(b,8);
+ push(0,Math.min(4,capData*8-bits.length));while(bits.length%8)bits.push(0);
+ const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];cw.push(b)}
+ for(let p=0xEC;cw.length<capData;p^=0xEC^0x11)cw.push(p);
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
+ const div=new Array(ecc).fill(0);div[ecc-1]=1;let root=1;
+ for(let i=0;i<ecc;i++){for(let j=0;j<ecc;j++){div[j]=mul(div[j],root);if(j+1<ecc)div[j]^=div[j+1]}root=mul(root,2)}
+ const rem=d=>{const r=new Array(ecc).fill(0);for(const b of d){const f=b^r.shift();r.push(0);for(let i=0;i<ecc;i++)r[i]^=mul(div[i],f)}return r};
+ const nShort=nb-totCw%nb,shortLen=Math.floor(totCw/nb);const blocchi=[];let k=0;
+ for(let i=0;i<nb;i++){const len=shortLen-ecc+(i<nShort?0:1);const d=cw.slice(k,k+len);k+=len;const e=rem(d);if(i<nShort)d.push(0);blocchi.push(d.concat(e))}
+ const fin=[];for(let i=0;i<blocchi[0].length;i++)for(let j=0;j<nb;j++)if(i!==shortLen-ecc||j>=nShort)fin.push(blocchi[j][i]);
+ const M=[...Array(size)].map(()=>Array(size).fill(false)),F=[...Array(size)].map(()=>Array(size).fill(false));
+ const set=(x,y,v)=>{M[y][x]=v;F[y][x]=true};
+ for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size){const d=Math.max(Math.abs(dx),Math.abs(dy));set(x,y,d!==2&&d!==4)}}
+ if(ver>1){const n=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(n*2-2))*2;const pos=[6];for(let p=size-7;pos.length<n;p-=step)pos.splice(1,0,p);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){if((i===0&&j===0)||(i===0&&j===n-1)||(i===n-1&&j===0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(pos[i]+dx,pos[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}}
+ const formato=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412;const g=i=>((b>>>i)&1)===1;
+  for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+  for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true)};
+ formato(0);
+ if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=ver<<12|r;for(let i=0;i<18;i++){const v=((b>>>i)&1)===1,a=size-11+i%3,c=Math.floor(i/3);set(a,c,v);set(c,a,v)}}
+ let i=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;if(!F[y][x]&&i<fin.length*8){M[y][x]=((fin[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+ const cond=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+ const applica=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&cond[m](x,y))M[y][x]=!M[y][x]};
+ const penalita=()=>{let p=0;for(let y=0;y<size;y++){let run=1;for(let x=1;x<size;x++){if(M[y][x]===M[y][x-1]){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+  for(let x=0;x<size;x++){let run=1;for(let y=1;y<size;y++){if(M[y][x]===M[y-1][x]){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+  let scuri=0;for(const r of M)for(const c of r)if(c)scuri++;const tot=size*size;p+=Math.floor(Math.abs(scuri*20-tot*10)/tot)*10;return p};
+ let migliore=0,minP=Infinity;for(let m=0;m<8;m++){applica(m);formato(m);const p=penalita();if(p<minP){minP=p;migliore=m}applica(m)}
+ applica(migliore);formato(migliore);return M}
+function qrSvg(testo,px){const M=qrMatrice(testo),n=M.length,q=4;let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])d+='M'+(x+q)+' '+(y+q)+'h1v1h-1z';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+2*q)+' '+(n+2*q)+'" width="'+px+'" height="'+px+'" shape-rendering="crispEdges" aria-hidden="true"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
+
 const linkApp=()=>URL_PUBBLICO||(location.origin+location.pathname.replace(/index\.html$/,''));
 async function copiaLink(){const u=linkApp();try{await navigator.clipboard.writeText(u);annuncia('Link copiato.',true);$('#co-esito').textContent='Link copiato.'}catch(e){annuncia('Non riesco a copiare. Il link è: '+u,true)}}
 MOSTRA['s-condividi']=()=>{const url=linkApp(),txt='Ti mando Denyphone, il simulatore di centralino accessibile: ',b=$('#co-tasti');b.textContent='';$('#co-esito').textContent='';
@@ -1729,7 +1772,7 @@ MOSTRA['s-condividi']=()=>{const url=linkApp(),txt='Ti mando Denyphone, il simul
  if(navigator.share&&!inCornice())b.append(el('button',{type:'button',class:'ok',text:'Condividi con le app del telefono',onclick:async()=>{try{await navigator.share({title:'Denyphone',text:txt,url});$('#co-esito').textContent='Condiviso.'}catch(e){}}}));
  const a=(href,t)=>el('a',{href,target:'_blank',rel:'noopener',class:'btnlink',text:t});const tu=encodeURIComponent(txt+url);
  b.append(a('https://wa.me/?text='+tu,'Manda con WhatsApp'),a('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(txt),'Manda con Telegram'),a('mailto:?subject='+encodeURIComponent('Denyphone, simulatore di centralino')+'&body='+tu,'Manda per email'),a('sms:?&body='+tu,'Manda con un SMS'),el('button',{type:'button',class:'pri',text:'Copia il link',onclick:copiaLink}));
- const q=$('#co-qr');q.textContent='';q.hidden=false;try{if(!window.QRCode)throw 0;new QRCode(q,{text:url,width:220,height:220,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});for(const i of q.querySelectorAll('img,canvas'))i.setAttribute('alt','')}catch(e){q.hidden=true}};
+ const q=$('#co-qr');q.hidden=false;try{q.innerHTML=qrSvg(url,240)}catch(e){q.hidden=true}};
 
 /* ---------- CHIUDI L'APP ---------- */
 $('#b-chiudi-app').onclick=async()=>{const t=isHub?'Se chiudi l\'app, i corsisti non possono più collegarsi alla classe finché non la riapri. Chiudere Denyphone?':occupato()?'Hai una chiamata o un\'esercitazione in corso. Chiudere Denyphone?':'Chiudere Denyphone?';
