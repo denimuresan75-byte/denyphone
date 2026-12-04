@@ -331,6 +331,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
     <button type="button" class="voce-menu" data-vai="s-manovre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Manovre</span><span class="chev" aria-hidden="true">›</span></button>
     <button type="button" class="voce-menu" data-vai="s-installa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Installa sul dispositivo</span><span class="chev" aria-hidden="true">›</span></button>
     <button type="button" class="voce-menu" data-vai="s-condividi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a3 3 0 1 0 0-.01M6 15a3 3 0 1 0 0-.01M18 22a3 3 0 1 0 0-.01M8.6 13.5l6.8-4M8.6 16.5l6.8 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Condividi</span><span class="chev" aria-hidden="true">›</span></button>
+    <button type="button" class="voce-menu" data-vai="s-diagnosi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Controlla il collegamento</button>
   </div>
   <button type="button" class="ko" id="mn-esci" hidden style="width:100%;margin-top:.8rem">Esci dalla classe</button>
   <p class="nota" id="mn-classe"></p>
@@ -416,6 +417,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <p>Manovre: come si fa ogni manovra del posto operatore, con le frasi da dire.</p>
   <p>Installa sul dispositivo: mette l'icona di Denyphone 2 tra le app.</p>
   <p>Condividi: manda Denyphone 2 ad altre persone, anche con un codice QR.</p>
+  <p>Controlla il collegamento: dice passo per passo se internet, il server e il dispositivo della classe rispondono.</p>
   <p>Se sei in una classe, nel Menu trovi anche Esci dalla classe.</p>
   <p>Più sotto puoi scegliere annunci brevi o dettagliati, i suoni delle manovre, il promemoria per chi è in attesa, e la dimensione del testo.</p>
   <h3>Colori e testo</h3>
@@ -605,6 +607,8 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <p>L'elenco completo è nel Menu, in Comandi da tastiera per PC.</p>
 
   <h2>Se qualcosa non va</h2>
+  <p>Prima di tutto apri il Menu e scegli Controlla il collegamento, poi Avvia il controllo. L'app ti dice dove si blocca e cosa fare.</p>
+  <p>Con Copia il risultato puoi mandarlo a chi ti aiuta.</p>
   <p>La classe non risponde: il dispositivo della classe deve essere acceso, con Denyphone 2 aperta e internet.</p>
   <p>Non sento o non mi sentono: controlla il permesso del microfono e usa Prova il microfono.</p>
   <p>Non sento la voce nelle esercitazioni da solo: usa Prova la voce. Se non funziona, scegli il testo scritto.</p>
@@ -617,6 +621,16 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 </section>
 
 <!-- MANOVRE -->
+<section class="schermo" id="s-diagnosi" hidden>
+  <h1 tabindex="-1">Controlla il collegamento</h1>
+  <p>Questo controllo dice dove si blocca il collegamento, passo per passo.</p>
+  <p>Fallo sul dispositivo che ha il problema. Se la classe non risponde, fallo anche sul dispositivo che ha creato la classe.</p>
+  <div class="riga"><button type="button" class="pri" id="dg-via">Avvia il controllo</button><button type="button" id="dg-copia">Copia il risultato</button></div>
+  <h2 id="dg-t">Risultato</h2>
+  <ul class="elenco" id="dg-lista" aria-labelledby="dg-t"></ul>
+  <p class="nota" id="dg-ver"></p>
+</section>
+
 <section class="schermo" id="s-manovre" hidden>
   <h1 tabindex="-1">Manovre del posto operatore</h1>
   <div class="card"><h2>Presa</h2><p>Rispondi alla chiamata che squilla. Tasto Presa, oppure F2.</p><p>Se sul display c'è un numero e nessuno chiama, Presa chiama quel numero.</p><p>Frase: Buongiorno, Comune di Firenze, sono il tuo nome, come posso esserle utile?</p></div>
@@ -1996,6 +2010,30 @@ function qrSvg(testo,px){const M=qrMatrice(testo),n=M.length,q=4;let d='';for(le
 
 const linkApp=()=>URL_PUBBLICO||(location.origin+location.pathname.replace(/index\.html$/,''));
 async function copiaLink(){const u=linkApp();try{await navigator.clipboard.writeText(u);annuncia('Link copiato.',true);$('#co-esito').textContent='Link copiato.'}catch(e){annuncia('Non riesco a copiare. Il link è: '+u,true)}}
+const VERSIONE='14';
+MOSTRA['s-diagnosi']=()=>{$('#dg-ver').textContent='Versione di Denyphone 2: '+VERSIONE+'.'};
+async function diagnosi(){const L=$('#dg-lista');L.textContent='';const righe=[];
+ const add=(ok,t)=>{righe.push((ok?'Bene: ':'Problema: ')+t);L.append(el('li',{text:(ok?'Bene: ':'Problema: ')+t}))};
+ annuncia('Controllo in corso, aspetta circa 20 secondi.',true);
+ add(true,'versione di Denyphone 2: '+VERSIONE+'.');
+ add(navigator.onLine,navigator.onLine?'il dispositivo è collegato a internet.':'il dispositivo non è collegato a internet. Controlla il Wi-Fi.');
+ const lib=typeof Peer!=='undefined';add(lib,lib?'il programma delle telefonate è caricato.':'il programma delle telefonate non si è caricato. Ricarica la pagina; se non basta, la rete blocca il sito che lo fornisce.');
+ const dc=LS.get('dny_doc',null),st=LS.get('dny_stud',null),cod=CODE||(dc&&dc.code)||(st&&st.code)||null;
+ if(dc)add(true,'qui sei docente della classe '+vis(dc.code)+(LS.get('dny_hub_'+dc.code,null)?', e la classe è salvata su questo dispositivo: è il dispositivo della classe.':'. La classe è salvata su un altro dispositivo, che deve essere acceso con l\'app aperta.'));
+ else if(st)add(true,'qui sei corsista della classe '+vis(st.code)+(st.token?', già ammesso.':', in attesa di essere ammesso.'));
+ else add(true,'su questo dispositivo non sei in nessuna classe.');
+ if(isHub&&peer){add(!peer.disconnected,peer.disconnected?'questo dispositivo tiene la classe, ma ha perso il server: i nuovi ingressi aspettano. Si ricollega da solo.':'questo dispositivo tiene aperta la classe e il server risponde.');const n=[...CONNS.values()].filter(e=>e.kind).length;add(true,'collegati alla classe in questo momento: '+n+'.')}
+ if(lib&&peer&&!peer.destroyed&&!isHub){add(!peer.disconnected,peer.disconnected?'il collegamento al server che collega i telefoni è caduto: si ricollega da solo.':'il server che collega i telefoni risponde.');
+  let ok=false;if(hubConn&&hubConn.open){const prima=ULTIMO;try{hubConn.send({t:'ping'})}catch(x){}for(let i=0;i<25&&ULTIMO===prima;i++)await new Promise(r=>setTimeout(r,200));ok=ULTIMO!==prima}add(ok,ok?'sei collegato al dispositivo della classe '+vis(cod)+', che risponde.':'il dispositivo della classe '+vis(cod)+' non risponde. Deve essere acceso, con internet e con Denyphone 2 aperta nella pagina del docente.')}
+ else if(lib&&!isHub){let p=null;const t0=Date.now();try{p=await apriPeer();add(true,'il server che collega i telefoni risponde, in '+(((Date.now()-t0)/1000).toFixed(1))+' secondi.')}catch(e){add(false,'il server che collega i telefoni non risponde'+(e&&e.type?' ('+e.type+')':'')+'. Prova un\'altra rete, per esempio i dati del telefono.')}
+  if(p&&cod){const ok=await new Promise(res=>{let fatto=false;const c=p.connect(PFX+cod+'-hub',{reliable:true});const fine=v=>{if(fatto)return;fatto=true;try{c.close()}catch(x){}res(v)};c.on('open',()=>fine(true));p.on('error',e=>{if(e.type==='peer-unavailable')fine(false)});setTimeout(()=>fine(false),10000)});
+   add(ok,ok?'il dispositivo della classe '+vis(cod)+' risponde.':'il dispositivo della classe '+vis(cod)+' non risponde. Deve essere acceso, con internet e con Denyphone 2 aperta nella pagina del docente.')}
+  try{p&&p.destroy()}catch(x){}}
+ try{if(navigator.permissions){const m=await navigator.permissions.query({name:'microphone'});add(m.state!=='denied',m.state==='granted'?'il microfono è permesso.':m.state==='denied'?'il microfono è bloccato: va permesso nelle impostazioni del browser.':'il microfono verrà chiesto alla prima chiamata.')}}catch(x){}
+ const prob=righe.filter(t=>t.startsWith('Problema')).length;annuncia(prob?'Controllo finito: '+prob+(prob===1?' problema trovato. ':' problemi trovati. ')+righe.filter(t=>t.startsWith('Problema')).join(' '):'Controllo finito: tutto a posto.',true);DIAG=righe.join('\n')}
+let DIAG='';
+$('#dg-via').onclick=()=>{$('#dg-via').disabled=true;diagnosi().finally(()=>{$('#dg-via').disabled=false})};
+$('#dg-copia').onclick=async()=>{if(!DIAG)return annuncia('Prima avvia il controllo.',true);try{await navigator.clipboard.writeText(DIAG);annuncia('Risultato copiato: puoi incollarlo in un messaggio.',true)}catch(e){annuncia('Non riesco a copiare. Leggi il risultato sulla pagina.',true)}};
 MOSTRA['s-condividi']=()=>{const url=linkApp(),txt='Ti mando Denyphone 2, il simulatore di centralino accessibile: ',b=$('#co-tasti');b.textContent='';$('#co-esito').textContent='';
  const prova=inCornice()&&!URL_PUBBLICO;$('#co-link').textContent=prova?'Questa è un\'anteprima: il link da condividere sarà quello pubblico di Denyphone 2.':'Link: '+url;
  if(navigator.share&&!inCornice())b.append(el('button',{type:'button',class:'ok',text:'Condividi con le app del telefono',onclick:async()=>{try{await navigator.share({title:'Denyphone 2',text:txt,url});$('#co-esito').textContent='Condiviso.'}catch(e){}}}));
