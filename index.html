@@ -1082,14 +1082,15 @@ function apriPeer(id){return new Promise((res,rej)=>{if(typeof Peer==='undefined
 function erroreRete(e){if(e.type==='peer-unavailable'){const m=/peer\s+(\S+)/i.exec(e.message||'');const id=m?m[1]:'';const L=Object.values(TEL.linee).find(l=>l&&l.peer===id&&l.stato==='out');if(L)fineRemota(L,'irraggiungibile')}
  else if(e.type==='network'||e.type==='server-error')reteTesto('Connessione a internet instabile, riprovo...')}
 function reteTesto(t){for(const id of ['#t-rete','#h-stato','#ci-rete'])$(id).textContent=t}
-function chiudiRete(){try{hubConn&&hubConn.close()}catch(e){}hubConn=null;clearTimeout(hubTimer);try{peer&&peer.destroy()}catch(e){}peer=null;isHub=false;CONNS.clear();DIR={};SELF.ruolo=null;TEL.ruolo=null;TEL.ufficio=null;TEL.voluto=null}
+function chiudiRete(){RIAPRI.giro++;RIAPRI.prove=0;try{hubConn&&hubConn.close()}catch(e){}hubConn=null;clearTimeout(hubTimer);try{peer&&peer.destroy()}catch(e){}peer=null;isHub=false;CONNS.clear();DIR={};SELF.ruolo=null;TEL.ruolo=null;TEL.ufficio=null;TEL.voluto=null}
 const SELF={self:true,kind:'doc',ruolo:null,get peer(){return peer&&peer.id},send:m=>setTimeout(()=>daHub(m),0)};
 function aHub(m){if(isHub)hubGestisci(SELF,m);else if(hubConn&&hubConn.open)hubConn.send(m)}
-let ON_OPEN=null;
+let ON_OPEN=null,NONRISP=0;
+function recuperaClasse(){const loc=LS.get('dny_hub_'+CODE,null),d=LS.get('dny_doc',null);if(!loc||!d||d.code!==CODE||!loc.docenti.some(x=>x.pw===d.pw))return false;NONRISP=0;S=loc;const apri=CUR==='s-pannello';entraDocenteLocale(CODE,d.nome,false).then(()=>{if(apri&&isHub)disegnaPannello(true)});return true}
 function collegaHub(){clearTimeout(hubTimer);if(!peer||peer.destroyed)return;
  const c=peer.connect(PFX+CODE+'-hub',{reliable:true});let aperto=false;
- hubTimer=setTimeout(()=>{if(!aperto){try{c.close()}catch(e){}reteTesto('La classe non risponde: il docente deve tenere aperta l\'app. Riprovo...');collegaHub()}},7000);
- c.on('open',()=>{aperto=true;clearTimeout(hubTimer);hubConn=c;ULTIMO=Date.now();OCC=null;if(TEL.attivo&&!SOLO.attivo&&TEL.voluto)setTimeout(()=>aHub({t:'scegli',r:TEL.voluto}),300);reteTesto('Collegato alla classe.');ON_OPEN&&ON_OPEN()});
+ hubTimer=setTimeout(()=>{if(!aperto){try{c.close()}catch(e){}NONRISP++;if(D.remoto&&NONRISP>=3&&CODE&&recuperaClasse())return;reteTesto(D.remoto&&LS.get('dny_hub_'+CODE,null)?'Riapro la classe su questo dispositivo...':'La classe non risponde: il dispositivo che ha creato la classe deve avere l\'app aperta. Riprovo...');collegaHub()}},7000);
+ c.on('open',()=>{aperto=true;NONRISP=0;clearTimeout(hubTimer);hubConn=c;ULTIMO=Date.now();OCC=null;if(TEL.attivo&&!SOLO.attivo&&TEL.voluto)setTimeout(()=>aHub({t:'scegli',r:TEL.voluto}),300);reteTesto('Collegato alla classe.');ON_OPEN&&ON_OPEN()});
  c.on('data',daHub);
  c.on('close',()=>{if(hubConn===c){hubConn=null;reteTesto('Collegamento con la classe perso, riprovo...');hubTimer=setTimeout(collegaHub,3000)}});
  c.on('error',()=>{})}
@@ -1122,9 +1123,14 @@ let S=null,salvaT=null;
 function salva(){if(DEMO)return;clearTimeout(salvaT);salvaT=setTimeout(()=>LS.set('dny_hub_'+S.code,S),300)}
 function nuovoStato(code,nomeClasse,nome,pw){return {code,nomeClasse,creata:Date.now(),docenti:[{nome,pw}],corsisti:[],uffici:{},chiamate:{},valut:{},feed:[]}}
 let HUB_PRONTO=null;
+const RIAPRI={giro:0,prove:0};
 async function avviaHub(){
- try{const h=HUB_PRONTO;HUB_PRONTO=null;peer=(h&&h.id===PFX+CODE+'-hub'&&!h.destroyed)?h:await apriPeer(PFX+CODE+'-hub');isHub=true}catch(e){
-  if(e.type==='unavailable-id'){annuncia('Questa classe è già aperta su un altro dispositivo. Ti collego come docente.',true);return false}
+ try{const h=HUB_PRONTO;HUB_PRONTO=null;peer=(h&&h.id===PFX+CODE+'-hub'&&!h.destroyed)?h:await apriPeer(PFX+CODE+'-hub');isHub=true;RIAPRI.prove=0}catch(e){
+  if(e.type==='unavailable-id'){
+   const mio=++RIAPRI.giro,cod=CODE;RIAPRI.prove++;
+   if(RIAPRI.prove<=24){if(RIAPRI.prove===1)annuncia('Riapro la classe. Può volerci fino a due minuti: tieni aperta l\'app.',true);reteTesto('Riapro la classe, aspetto che si liberi il collegamento di prima...');
+    await new Promise(r=>setTimeout(r,5000));if(mio!==RIAPRI.giro||CODE!==cod||peer)return true;return avviaHub()}
+   RIAPRI.prove=0;annuncia('Questa classe è già aperta su un altro dispositivo. Ti collego come docente.',true);return false}
   reteTesto(e.type==='nolib'?'Non riesco a caricare l\'app: controlla internet.':'Non riesco a collegarmi a internet. Riprovo tra poco.');setTimeout(()=>{if(!peer)avviaHub()},5000);return true}
  S.uffici=S.uffici||{};
  peer.on('connection',c=>{const e={conn:c,peer:c.peer,kind:null,ruolo:null,visto:Date.now(),send:m=>{try{c.send(m)}catch(x){}}};const vecchia=CONNS.get(c.peer);CONNS.set(c.peer,e);if(vecchia)try{vecchia.conn.close()}catch(x){}
@@ -2123,7 +2129,7 @@ window.denyphoneStato=()=>({ruolo:TEL.ruolo,inCoda:!!TEL.inCoda,linee:[1,2].map(
 /* ---------- avvio ---------- */
 window.addEventListener('beforeunload',e=>{if((isHub&&!DEMO)||occupato()){e.preventDefault();e.returnValue=''}});
 MOSTRA['s-home']=()=>{const s=LS.get('dny_stud',null);
- $('#h-stato').textContent=D.S&&!DEMO?'Sei nella classe '+D.S.code+' come docente.':s&&s.token?'Sei nella classe '+s.code+' come '+s.nome+'.':''};
+ $('#h-stato').textContent=D.S&&!DEMO?'Sei nella classe '+vis(D.S.code)+' come docente.':s&&s.token?'Sei nella classe '+vis(s.code)+' come '+s.nome+'.':''};
 (function avvio(){
  const q=new URLSearchParams(location.search).get('classe');
  const d=LS.get('dny_doc',null);
