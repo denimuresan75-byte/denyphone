@@ -1077,7 +1077,7 @@ function apriPeer(id){return new Promise((res,rej)=>{if(typeof Peer==='undefined
  const p=new Peer(id||undefined,{debug:1});let ok=false;
  p.on('open',()=>{ok=true;res(p)});
  p.on('error',e=>{if(!ok){try{p.destroy()}catch(x){}rej(e)}else erroreRete(e)});
- p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(x){}},2000)});
+ p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(x){}},2000)});
  p.on('call',chiamataInArrivo)})}
 function erroreRete(e){if(e.type==='peer-unavailable'){const m=/peer\s+(\S+)/i.exec(e.message||'');const id=m?m[1]:'';const L=Object.values(TEL.linee).find(l=>l&&l.peer===id&&l.stato==='out');if(L)fineRemota(L,'irraggiungibile')}
  else if(e.type==='network'||e.type==='server-error')reteTesto('Connessione a internet instabile, riprovo...')}
@@ -1093,13 +1093,15 @@ function collegaHub(){clearTimeout(hubTimer);if(!peer||peer.destroyed)return;
  c.on('data',daHub);
  c.on('close',()=>{if(hubConn===c){hubConn=null;reteTesto('Collegamento con la classe perso, riprovo...');hubTimer=setTimeout(collegaHub,3000)}});
  c.on('error',()=>{})}
-let ULTIMO=0;
+let ULTIMO=0,POSTO_T=0;
+function controllaPosto(){if(DEMO||isHub||!peer||!TEL.attivo||SOLO.attivo||!TEL.ruolo||TEL.ruolo==='U')return;const me=peer.id;const d=DIR[TEL.ruolo];const ok=TEL.ruolo==='0'?Array.isArray(d)&&d.includes(me):d===me;if(ok||Date.now()-POSTO_T<5000)return;POSTO_T=Date.now();const r=TEL.ruolo==='0'?'0':'uff';TEL.voluto=TEL.voluto||r;aHub({t:'scegli',r})}
+setInterval(()=>{try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},15000);
 setInterval(()=>{if(isHub||!hubConn||!hubConn.open)return;try{hubConn.send({t:'ping'})}catch(e){}if(ULTIMO&&Date.now()-ULTIMO>30000){const c=hubConn;hubConn=null;try{c.close()}catch(e){}ULTIMO=0;reteTesto('Collegamento con la classe perso, mi ricollego...');collegaHub()}},10000);
 function daHub(m){ULTIMO=Date.now();switch(m.t){
  case 'pong':return;
  case 'joinres':return esitoIngresso(m);
  case 'ruolo':return ruoloRicevuto(m);
- case 'dir':{if(!DEMO){DIR=m.map||{};if(m.rub)RUB=m.rub}const prima=CODA_N;STATI=m.stati||{};CODA_N=m.coda||0;OP_TOT=m.opTot||0;OP_LIBERI=m.opLiberi||0;PARCHEGGI=m.park||[];
+ case 'dir':{if(!DEMO){DIR=m.map||{};if(m.rub)RUB=m.rub}controllaPosto();const prima=CODA_N;STATI=m.stati||{};CODA_N=m.coda||0;OP_TOT=m.opTot||0;OP_LIBERI=m.opLiberi||0;PARCHEGGI=m.park||[];
   if(TEL.attivo&&!SOLO.attivo&&TEL.ruolo==='0'&&CODA_N>prima){suono('promemoria');ann('In coda: '+CODA_N+'.','Ci sono '+CODA_N+(CODA_N===1?' chiamata':' chiamate')+' in coda al centralino.')}
   if(CUR==='s-rubrica')disegnaRubrica();if(CUR==='s-telefono')disegnaBLF();return}
  case 'coda-pos':if(TEL.inCoda&&TEL.inCoda.pos!==m.pos){TEL.inCoda.pos=m.pos;ann('Posizione '+m.pos+'.','Sei il numero '+m.pos+' in coda.');aggiornaLinee()}return;
@@ -1125,14 +1127,14 @@ async function avviaHub(){
   if(e.type==='unavailable-id'){annuncia('Questa classe è già aperta su un altro dispositivo. Ti collego come docente.',true);return false}
   reteTesto(e.type==='nolib'?'Non riesco a caricare l\'app: controlla internet.':'Non riesco a collegarmi a internet. Riprovo tra poco.');setTimeout(()=>{if(!peer)avviaHub()},5000);return true}
  S.uffici=S.uffici||{};
- peer.on('connection',c=>{const e={conn:c,peer:c.peer,kind:null,ruolo:null,send:m=>{try{c.send(m)}catch(x){}}};CONNS.set(c.peer,e);
+ peer.on('connection',c=>{const e={conn:c,peer:c.peer,kind:null,ruolo:null,visto:Date.now(),send:m=>{try{c.send(m)}catch(x){}}};const vecchia=CONNS.get(c.peer);CONNS.set(c.peer,e);if(vecchia)try{vecchia.conn.close()}catch(x){}
   c.on('data',m=>hubGestisci(e,m));
-  c.on('close',()=>{CONNS.delete(c.peer);CODA=CODA.filter(x=>x.peer!==c.peer);posizioni();mandaDir();aggiornaPannello()});
+  c.on('close',()=>{if(CONNS.get(c.peer)!==e)return;CONNS.delete(c.peer);CODA=CODA.filter(x=>x.peer!==c.peer);posizioni();mandaDir();aggiornaPannello()});
   c.on('error',()=>{})});
  reteTesto('Classe aperta: i corsisti possono collegarsi.');mandaDir();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}setTimeout(tieniAcceso,100);return true}
 const sanifica=()=>({...S,docenti:S.docenti.map(d=>({nome:d.nome})),corsisti:S.corsisti.map(c=>({id:c.id,nome:c.nome,stato:c.stato,nuovo:c.nuovo,quando:c.quando}))});
 const tutti=()=>[SELF,...CONNS.values()];
-setInterval(()=>{if(!isHub||DEMO)return;let cambiato=false;for(const [k,e] of CONNS){if(e.visto&&Date.now()-e.visto>35000){try{e.conn.close()}catch(x){}CONNS.delete(k);cambiato=true}}if(cambiato){mandaDir();aggiornaPannello()}},10000);
+setInterval(()=>{if(!isHub||DEMO)return;let cambiato=false;for(const [k,e] of CONNS){if(e.visto&&Date.now()-e.visto>75000){try{e.conn.close()}catch(x){}CONNS.delete(k);cambiato=true}}if(cambiato){mandaDir();aggiornaPannello()}},10000);
 function online(){const o={};for(const e of CONNS.values())if(e.kind==='stud'&&e.cid)o[e.cid]=e.ruolo||'collegato';return o}
 function mandaA(cid,m){for(const e of CONNS.values())if(e.cid===cid&&e.kind==='stud')e.send(m)}
 function mandaDocenti(m){for(const e of CONNS.values())if(e.kind==='doc')e.send(m)}
@@ -1183,7 +1185,7 @@ function hubGestisci(e,m){e.visto=Date.now();
   if(r!=='0'&&r!=='U'&&r!==uff)r=null;
   e.ruolo=r;inviaRuolo(e);mandaDir();
   feed(nomeDi(e)+(r?' sceglie il ruolo: '+ruoloTesto(r):' non è al telefono dal vivo'));aggiornaPannello();return}
- case 'ping':e.visto=Date.now();e.send({t:'pong'});return;
+ case 'ping':if(!e.self&&CONNS.get(e.peer)!==e){try{e.conn.close()}catch(x){}return}e.visto=Date.now();e.send({t:'pong'});return;
  case 'occ':{e.libero=!!m.libero;e.linea=m.linea||(m.libero?'libero':'occupato');e.pres=m.pres||'disponibile';e.linee=Array.isArray(m.linee)?m.linee.slice(0,2):[];if(m.libero)e.riservato=0;mandaDir();serviCoda();aggiornaPannello();return}
  case 'coda-entra':{CODA=CODA.filter(x=>x.peer!==e.peer);CODA.push({peer:e.peer,callId:m.callId,scen:m.scen});feed(nomeDi(e)+' è in coda al centralino');posizioni();mandaDir();serviCoda();return}
  case 'coda-esci':{CODA=CODA.filter(x=>x.peer!==e.peer);posizioni();mandaDir();return}
