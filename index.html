@@ -587,11 +587,8 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <p>In alto a destra trovi Rubrica e, sotto, Agenda. Puoi aprirle anche durante una chiamata.</p>
   <p>Rubrica: gli uffici del Comune, con il numero e il nome del corsista. Cerca per ufficio, nome o cognome. Tocca il numero per metterlo sul display.</p>
   <p>Agenda: scrivi un appunto, rileggilo o ascoltalo, e cancellalo quando non serve più.</p>
-  <h3>Il tuo stato</h3>
-  <p>Disponibile: ricevi le chiamate.</p>
-  <p>Non disturbare o Assente: le chiamate non ti arrivano e chi chiama sente il motivo.</p>
   <h3>Pannello interni</h3>
-  <p>In fondo al telefono vedi ogni ufficio con il suo stato: libero, squilla, occupato, non disturbare, assente o non collegato.</p>
+  <p>In fondo al telefono vedi ogni ufficio con il suo stato: libero, squilla, occupato o non collegato.</p>
   <p>Tocca un ufficio per metterlo sul display.</p>
   <h3>La coda</h3>
   <p>Se tutti gli operatori sono occupati, chi chiama entra in coda, sente la musica e la sua posizione, e passa al primo operatore libero.</p>
@@ -830,7 +827,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
     <p id="t-ruolo" class="nota" style="margin:.6rem 0 0"></p>
   </div>
 
-  <div id="t-stato" class="card">
+  <div id="t-stato" class="card" hidden>
     <h2 id="pr-t" style="margin-top:0">Il tuo stato</h2>
     <div class="scelte2 tre" role="group" aria-labelledby="pr-t">
       <button type="button" class="opz" id="pr-disp" aria-pressed="false"><span class="spunta" aria-hidden="true">✓ </span>Disponibile</button>
@@ -1986,7 +1983,7 @@ $('#ch-riapri').onclick=()=>location.reload();
 /* =================== FUNZIONI DA CENTRALINO VERO =================== */
 /* stato di presenza, pannello interni, coda, parcheggio, conferenza, registro, messaggi, supervisione */
 const PRES_NOMI={disponibile:'Disponibile',dnd:'Non disturbare',assente:'Assente'};
-TEL.presenza=LS.get('dny_pres','disponibile');if(!PRES_NOMI[TEL.presenza])TEL.presenza='disponibile';
+TEL.presenza='disponibile';LS.del('dny_pres');
 let STATI={},CODA_N=0,OP_LIBERI=0,OP_TOT=0,PARCHEGGI=[],MSG_N=0;
 const STATO_NOMI={libero:'libero',squilla:'squilla',occupato:'occupato',dnd:'non disturbare',assente:'assente'};
 function disegnaPresenza(){for(const [k,id] of [['disponibile','#pr-disp'],['dnd','#pr-dnd'],['assente','#pr-ass']])premi($(id),TEL.presenza===k)}
