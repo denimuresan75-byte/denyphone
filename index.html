@@ -1082,9 +1082,9 @@ const CONNS=new Map();
 function apriPeer(id){return new Promise((res,rej)=>{if(typeof Peer==='undefined'){rej({type:'nolib'});return}
  const p=new Peer(id||undefined,{debug:1});let ok=false;
  const scad=setTimeout(()=>{if(!ok){ok=null;try{p.destroy()}catch(x){}rej({type:'timeout'})}},20000);
- p.on('open',()=>{if(ok===null)return;clearTimeout(scad);ok=true;res(p)});
+ p.on('open',()=>{if(ok===null)return;if(ok===true){if(isHub&&p===peer)reteTesto('Classe aperta: i corsisti possono collegarsi.');return}clearTimeout(scad);ok=true;res(p)});
  p.on('error',e=>{if(ok===null)return;if(!ok){clearTimeout(scad);ok=null;try{p.destroy()}catch(x){}rej(e)}else erroreRete(e)});
- p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(x){}},2000)});
+ p.on('disconnected',()=>{if(isHub&&p===peer)reteTesto('Collegamento al server perso: chi è già dentro continua, i nuovi ingressi aspettano. Mi ricollego...');setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(x){}},2000)});
  p.on('call',chiamataInArrivo)})}
 function erroreRete(e){if(e.type==='peer-unavailable'){const m=/peer\s+(\S+)/i.exec(e.message||'');const id=m?m[1]:'';const L=Object.values(TEL.linee).find(l=>l&&l.peer===id&&l.stato==='out');if(L)fineRemota(L,'irraggiungibile')}
  else if(e.type==='network'||e.type==='server-error')reteTesto('Connessione a internet instabile, riprovo...')}
@@ -1179,7 +1179,8 @@ function hubGestisci(e,m){e.visto=Date.now();
  case 'join':{
   const n=String(m.nome||'').trim().slice(0,60);if(!n)return;
   let c=m.token&&S.corsisti.find(c=>c.token===m.token);
-  if(!c&&!m.token){const g=S.corsisti.find(x=>x.stato==='ammesso'&&x.token&&norm(x.nome)===norm(n));if(g)c=g}
+  if(!c){const g=S.corsisti.find(x=>x.stato==='ammesso'&&x.token&&norm(x.nome)===norm(n));if(g&&(!m.token||g.aggiunto))c=g}
+  if(c&&c.aggiunto)delete c.aggiunto;
   if(c&&c.stato==='ammesso'){for(const x of [...CONNS.values()])if(x!==e&&x.cid===c.id){if(x.peer!==e.peer)x.send({t:'doppio'});x.cid=null;x.kind=null;x.ruolo=null}
    e.kind='stud';e.cid=c.id;e.ruolo=null;e.send({t:'joinres',stato:'ammesso',nome:c.nome,token:c.token,codice:S.code});inviaRuolo(e);mandaMessaggi(c.id);mandaDir();aggiornaPannello();return}
   c=S.corsisti.find(x=>norm(x.nome)===norm(n));
@@ -1227,7 +1228,7 @@ async function azione(a,p){
  case 'aggiungi':{const n=String(p||'').trim().replace(/\s+/g,' ').slice(0,60);if(!n)return;let c=S.corsisti.find(x=>norm(x.nome)===norm(n));
   if(c&&c.stato==='ammesso'&&c.token&&!c.nuovo){aggiornaPannello();return}
   if(!c){if(S.corsisti.filter(x=>x.stato==='ammesso').length>=20){mandaDocenti({t:'avviso',testo:'La classe è piena: massimo 20 corsisti.'});return}c={id:uid(),nome:n,quando:Date.now()};S.corsisti.push(c)}
-  feed('Il docente aggiunge '+c.nome+' alla classe');return azione('ammetti',c.id)}
+  c.aggiunto=true;feed('Il docente aggiunge '+c.nome+' alla classe');return azione('ammetti',c.id)}
  case 'ammetti':{const c=C(p);if(!c)return;c.stato='ammesso';c.nuovo=false;c.token=uid()+uid();
   for(const e of CONNS.values())if(e.reqCid===c.id){for(const x of CONNS.values())if(x.cid===c.id&&x!==e){if(x.peer!==e.peer)x.send({t:'doppio'});x.cid=null;x.kind=null;x.ruolo=null}
    e.kind='stud';e.cid=c.id;e.reqCid=null;e.ruolo=null;e.send({t:'joinres',stato:'ammesso',nome:c.nome,token:c.token,codice:S.code});inviaRuolo(e)}
