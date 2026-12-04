@@ -386,7 +386,8 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 
   <h2>Che cos'è</h2>
   <p>Denyphone 2 è un simulatore di centralino, pensato per chi si forma come centralinista, anche non vedente.</p>
-  <p>Nelle esercitazioni il centralino è quello di un Comune, con il numero 055&nbsp;055.</p>
+  <p>Nelle esercitazioni il centralino è quello di un Comune.</p>
+  <p>Per chiamare il centralino si compone 0.</p>
   <p>Ci si può esercitare in due modi.</p>
   <p>Da soli: chi chiama e gli uffici sono simulati dall'app.</p>
   <p>Dal vivo, con la classe: i corsisti si chiamano davvero, con la voce, ognuno dal suo telefono, tablet o computer.</p>
@@ -569,8 +570,8 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
   <h3>Il ruolo</h3>
   <p>In alto scegli il tuo ruolo: Operatore, Esterno oppure Ufficio.</p>
   <p>Operatore: sei il centralino, interno 0. Rispondi a chi chiama e passi la chiamata all'ufficio giusto.</p>
-  <p>Possono lavorare fino a 5 operatori insieme: chi chiama lo 055&nbsp;055 trova il primo operatore libero.</p>
-  <p>Esterno: sei un cittadino. Scegli una richiesta e chiami il Comune allo 055&nbsp;055.</p>
+  <p>Possono lavorare fino a 5 operatori insieme: chi compone 0 trova il primo operatore libero.</p>
+  <p>Esterno: sei un cittadino. Scegli una richiesta e chiami il centralino: scrivi 0 e premi Presa, oppure usa il tasto Chiama il centralino.</p>
   <p>Ufficio: rispondi alle chiamate del tuo ufficio, quello che ti ha assegnato il docente.</p>
   <p>Se scegli Operatore o Esterno il tuo numero di ufficio si blocca, e si sblocca quando torni su Ufficio.</p>
   <h3>Display e tastiera</h3>
@@ -843,7 +844,7 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
     <label for="t-scelta">Scegli che cosa chiedere al Comune</label>
     <select id="t-scelta"></select>
     <p id="t-cosa"></p>
-    <button type="button" class="pri" id="t-chiama-comune">Chiama il Comune, 055&nbsp;055</button>
+    <button type="button" class="pri" id="t-chiama-comune">Chiama il centralino, 0</button>
   </div>
 
   <button type="button" class="ok" id="audio-sblocca" hidden style="width:100%;min-height:4rem;font-size:1.3rem">Senti la voce</button>
@@ -1237,7 +1238,7 @@ const DESCR={presa:m=>m.ritorno?'Presa: riprende la chiamata tornata indietro da
  chiama:m=>'Chiama l\'interno '+m.ext+(m.inAttesa?'':' senza mettere in attesa'),collegato:m=>'Parla con l\'interno '+m.ext,
  'fine-consulta':m=>'Chiude con l\'interno '+m.ext+' e torna da chi chiama',
  inoltro:m=>'Inoltra all\'interno '+m.ext+(m.annunciato?', con annuncio':', trasferimento cieco'),
- chiudi:()=>'Chiude la chiamata',conferenza:m=>'Apre una conferenza a tre con l\'interno '+m.ext,parcheggio:()=>'Mette la chiamata in attesa condivisa',messaggio:m=>'Prende un messaggio per l\'interno '+m.ext,'chiude-utente':()=>'Chi chiamava ha chiuso','chiama-comune':m=>'Chiama il Comune'+(m.scen?': '+(RICH.find(r=>r.id===m.scen)||{}).testo:'')};
+ chiudi:()=>'Chiude la chiamata',conferenza:m=>'Apre una conferenza a tre con l\'interno '+m.ext,parcheggio:()=>'Mette la chiamata in attesa condivisa',messaggio:m=>'Prende un messaggio per l\'interno '+m.ext,'chiude-utente':()=>'Chi chiamava ha chiuso','chiama-comune':m=>'Chiama il centralino'+(m.scen?': '+(RICH.find(r=>r.id===m.scen)||{}).testo:'')};
 function registraEvento(e,m){
  const chi=nomeDi(e);const f=DESCR[m.k];
  feed(chi+' ('+(m.ruolo==='0'?'operatore':m.ruolo==='U'?'esterno':'ufficio '+m.ruolo)+'): '+(f?f(m):m.k));
@@ -1590,7 +1591,7 @@ async function chiama(num,o){o=o||{};if(num==='055055'||num==='55055')num='0';
  const L={n,call,peer:target,ext:num,stato:'out',dir:'out',callId:meta.callId,scen:meta.scen,stream:tr,audio:nuovaAudio(),opts:o,ctx:!!ctx};
  TEL.linee[n]=L;aggancia(L);tono('libero');
  L.timer=setTimeout(()=>{if(TEL.linee[L.n]===L&&L.stato==='out'){ann('Nessuna risposta.','Nessuna risposta.',true);chiudiLinea(L.n,true);o.noRisposta&&o.noRisposta()}},o.timeout||40000);
- if(!o.ripeti)ann('Chiamo '+(num==='0'?'il Comune':num)+'.','Chiamo '+(num==='0'?'il Comune':'l\'interno '+num+', '+nomeExt(num))+'. Sulla linea '+n+'.');aggiornaLinee();return L}
+ if(!o.ripeti)ann('Chiamo '+(num==='0'?'il centralino':num)+'.','Chiamo '+(num==='0'?'il centralino':'l\'interno '+num+', '+nomeExt(num))+'. Sulla linea '+n+'.');aggiornaLinee();return L}
 function aggancia(L){
  L.call.on('stream',rs=>{L.audio.srcObject=rs;L.audio.play().catch(()=>sbloccaAudio());
   if(L.stato==='out'&&TEL.linee[L.n]===L){L.stato='parla';L.t1=Date.now();clearTimeout(L.timer);applicaAudio();stopTono();suono('risposta');ann('Risponde '+etich(L)+'.','Ha risposto '+descr(L)+'. Sei in linea.',true);
@@ -1662,7 +1663,7 @@ function daRelay(from,m){
 function presa(){if(SOLO.attivo)return SOLO.manovra('presa');const inArrivo=TEL.linee[1]&&TEL.linee[1].stato==='in'?TEL.linee[1]:TEL.linee[2]&&TEL.linee[2].stato==='in'?TEL.linee[2]:null;
  if(inArrivo)return rispondi(inArrivo);
  const num=numero();if(num){$('#t-numero').value='';aggiornaLinee();return chiama(num,{nuova:true,scen:TEL.ruolo==='U'?($('#t-scelta').value||null):null})}
- suono('errore');ann(TEL.ruolo==='U'?'Nessuna chiamata. Componi 055055.':'Nessuna chiamata. Componi un numero.',TEL.ruolo==='U'?'Nessuna chiamata. Scrivi 055055 sul display e premi Presa, oppure usa Chiama il Comune.':'Nessuna chiamata in arrivo. Per chiamare scrivi un numero e premi Presa.')}
+ suono('errore');ann(TEL.ruolo==='U'?'Nessuna chiamata. Componi 0.':'Nessuna chiamata. Componi un numero.',TEL.ruolo==='U'?'Nessuna chiamata. Per chiamare il centralino scrivi 0 sul display e premi Presa, oppure usa Chiama il centralino.':'Nessuna chiamata in arrivo. Per chiamare scrivi un numero e premi Presa.')}
 function attesa(){if(SOLO.attivo)return SOLO.manovra('attesa');if(TEL.conf){fineConferenza();const L1c=TEL.linee[1];if(L1c&&L1c.stato==='parla'){metti(L1c,false);suono('attesa');return ann('Conferenza chiusa. In attesa: '+etich(L1c)+'.','Conferenza chiusa: '+descr(L1c)+' è in attesa, sei in linea con il collega.')}}const L1=TEL.linee[1],L2=TEL.linee[2];
  if(L2&&(L2.stato==='parla'||L2.stato==='out')&&L1&&L1.stato==='attesa'){const ctx=L2.ctx,eraParla=L2.stato==='parla',ext=L2.ext;chiudiLinea(2,true);if(TEL.ruolo==='0'&&ctx&&eraParla)ev('fine-consulta',{ext});riprendi(L1);if(TEL.ruolo==='0'&&!(ctx&&eraParla))ev('ripresa');suono('ripresa');ann('Di nuovo con '+etich(L1)+'.','Hai chiuso con '+ext+'. Sei di nuovo con '+descr(L1)+'. Di\': grazie per l\'attesa.');return}
  const attiva=[L1,L2].find(l=>l&&l.stato==='parla');if(attiva){metti(attiva,false);suono('attesa');return ann('In attesa: '+etich(attiva)+'.',descr(attiva)+' in attesa. Premi di nuovo Attesa per riprenderlo.')}
