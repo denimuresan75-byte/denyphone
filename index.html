@@ -1037,7 +1037,9 @@ const UFFICI=[
  {ext:'209',ufficio:'Cultura, musei e biblioteche',servizi:'musei civici, biblioteche, eventi',orari:'dal lunedì al sabato, 9-18',finto:'Chiara Romano'},
  {ext:'210',ufficio:'Ufficio relazioni con il pubblico',servizi:'informazioni generali, reclami e segnalazioni',orari:'dal lunedì al venerdì, 8.30-18',finto:'Davide Greco'},
  {ext:'211',ufficio:'Mobilità e trasporti',servizi:'permessi ZTL, parcheggi, contrassegno disabili',orari:'dal lunedì al venerdì, 9-13; giovedì anche 14.30-17',finto:'Francesca Lombardi'},
- {ext:'212',ufficio:'Lavori pubblici',servizi:'buche stradali, illuminazione, marciapiedi',orari:'dal lunedì al venerdì, 8-14',finto:'Simone Costa'}
+ {ext:'212',ufficio:'Lavori pubblici',servizi:'buche stradali, illuminazione, marciapiedi',orari:'dal lunedì al venerdì, 8-14',finto:'Simone Costa'},
+ {ext:'213',ufficio:'Ufficio elettorale',servizi:'tessera elettorale, liste elettorali, scrutatori',orari:'dal lunedì al venerdì, 9-12.30',finto:'Martina Ricci'},
+ {ext:'214',ufficio:'Attività produttive e commercio',servizi:'licenze, mercati, aperture di negozi e locali',orari:'lunedì, mercoledì e venerdì, 9-13',finto:'Roberto Gallo'}
 ];
 let RUB=UFFICI.map(u=>({...u,nome:''}));
 const RICH=[
@@ -1054,6 +1056,8 @@ const RICH=[
  {id:'r11',liv:'difficile',tipo:'trasf',ext:'204',annuncio:true,voce:'Buongiorno... mia madre ha novant\'anni, vive sola e da ieri non riesce più ad alzarsi. Ho bisogno di aiuto, per favore!',testo:'Mia madre ha 90 anni, vive sola e da ieri non riesce più ad alzarsi. Ho bisogno di aiuto. Sei agitato.'},
  {id:'r12',liv:'difficile',tipo:'trasf',ext:'100',annuncio:true,voce:'Buongiorno, sono un giornalista de La Nazione, devo parlare subito con il Sindaco.',testo:'Sono un giornalista de La Nazione, devo parlare subito con il Sindaco.'},
  {id:'r13',liv:'difficile',tipo:'trasf',ext:'210',annuncio:true,voce:'Senta, è la quinta volta che chiamo e nessuno mi risponde! Voglio fare un reclamo.',testo:'Sei arrabbiato: è la quinta volta che chiami e nessuno ti risponde. Vuoi fare un reclamo.'},
+ {id:'r15',liv:'facile',tipo:'trasf',ext:'213',testo:'Ho perso la tessera elettorale e domenica si vota: come faccio?'},
+ {id:'r16',liv:'media',tipo:'trasf',ext:'214',testo:'Vorrei aprire un piccolo bar in centro: a chi chiedo le autorizzazioni?'},
  {id:'r14',liv:'difficile',tipo:'trasf',ext:'201',voce:'Hello, I am a foreign student and I need to register my residence in Florence.',testo:'In inglese: Hello, I\'m a foreign student and I need to register my residence in Florence.'}
 ];
 const nomeExt=x=>{if(x==='0')return 'Centralino';if(x==='U')return 'Utente esterno';const u=UFFICI.find(u=>u.ext===x);return u?u.ufficio:'interno '+x};
