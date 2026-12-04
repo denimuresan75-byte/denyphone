@@ -946,6 +946,8 @@ html[data-tema=scuro] #sc-vivo{background:#0000cc;color:#ececec;border:5px solid
 <p class="nota" style="text-align:center;margin:0 1rem 2rem">Denyphone 2, ideata da Denisa Muresan. Gratuita per uso didattico.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>if(typeof Peer==='undefined')document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
+<script>if(typeof Peer==='undefined')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"><\/script>')</script>
 <script>
 {
 'use strict';
@@ -1079,8 +1081,9 @@ let DEMO=false,peer=null,isHub=false,CODE=null,hubConn=null,hubTimer=null,DIR={}
 const CONNS=new Map();
 function apriPeer(id){return new Promise((res,rej)=>{if(typeof Peer==='undefined'){rej({type:'nolib'});return}
  const p=new Peer(id||undefined,{debug:1});let ok=false;
- p.on('open',()=>{ok=true;res(p)});
- p.on('error',e=>{if(!ok){try{p.destroy()}catch(x){}rej(e)}else erroreRete(e)});
+ const scad=setTimeout(()=>{if(!ok){ok=null;try{p.destroy()}catch(x){}rej({type:'timeout'})}},20000);
+ p.on('open',()=>{if(ok===null)return;clearTimeout(scad);ok=true;res(p)});
+ p.on('error',e=>{if(ok===null)return;if(!ok){clearTimeout(scad);ok=null;try{p.destroy()}catch(x){}rej(e)}else erroreRete(e)});
  p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(x){}},2000)});
  p.on('call',chiamataInArrivo)})}
 function erroreRete(e){if(e.type==='peer-unavailable'){const m=/peer\s+(\S+)/i.exec(e.message||'');const id=m?m[1]:'';const L=Object.values(TEL.linee).find(l=>l&&l.peer===id&&l.stato==='out');if(L)fineRemota(L,'irraggiungibile')}
@@ -1316,7 +1319,8 @@ async function entraDocenteLocale(code,nome,apri){chiudiRete();LS.del('dny_stud'
  const ok=await avviaHub();if(ok===false){const s=LS.get('dny_doc',{});return entraDocenteRemoto(code,nome,s.pw,apri)}
  D.S={...S,online:online()};if(apri||D.vuolePannello){D.vuolePannello=false;vai('s-pannello')}}
 async function entraDocenteRemoto(code,nome,pw,apri){chiudiRete();CODE=code;D.nome=nome;D.remoto=true;D.apri=apri;reteTesto('Mi collego alla classe...');
- try{peer=await apriPeer()}catch(e){return annuncia('Non riesco a collegarmi a internet.',true)}
+ const giro=RIAPRI.giro;
+ try{peer=await apriPeer()}catch(e){reteTesto('Non riesco a collegarmi a internet. Riprovo da sola tra pochi secondi.');setTimeout(()=>{if(RIAPRI.giro===giro&&!peer&&CODE===code)entraDocenteRemoto(code,nome,pw,false)},6000);return}
  ON_OPEN=()=>aHub({t:'tlogin',nome,pw});collegaHub();if(apri)annuncia('Mi collego alla classe. Il dispositivo che ha creato la classe deve avere l\'app aperta.')}
 function esitoLoginDocente(m){if(!m.ok){annuncia('Nome o password non corretti, oppure la classe non esiste.',true);LS.del('dny_doc');chiudiRete();D.S=null;return}
  const primo=!D.S;D.S=m.S;D.nome=m.nome;if((D.apri||D.vuolePannello)&&primo){D.apri=false;D.vuolePannello=false;vai('s-pannello')}}
@@ -1472,9 +1476,10 @@ $('#f-corsista').onsubmit=ev=>{ev.preventDefault();ricordaNome(codiceDa($('#c-co
  if(!code||!n)return annuncia('Scrivi il nome della classe e il tuo nome e cognome.',true);
  const s=LS.get('dny_stud',null);entraCorsista(code,n,s&&s.code===code?s.token:null,true)};
 async function entraCorsista(code,nome,token,mostraAttesa){chiudiRete();D.S=null;CODE=code;const prec=LS.get('dny_stud',{})||{};LS.set('dny_stud',{code,nome,token,attesa:!token&&(prec.attesa||!!mostraAttesa)});STU.stato=token?'collego':'attesa';
- if(mostraAttesa){$('#at-testo').textContent='Mi collego alla classe '+code+'...';vai('s-attesa')}
- try{peer=await apriPeer()}catch(e){reteTesto('Non riesco a collegarmi a internet. Controlla la connessione e riprova.');$('#at-testo').textContent='Non riesco a collegarmi a internet. Controlla la connessione e riprova.';return}
- ON_OPEN=()=>aHub({t:'join',nome,token});collegaHub()}
+ if(mostraAttesa){$('#at-testo').textContent='Mi collego alla classe '+vis(code)+'...';vai('s-attesa')}
+ const giro=RIAPRI.giro;
+ try{peer=await apriPeer()}catch(e){const t='Non riesco a collegarmi a internet. Riprovo da sola tra pochi secondi.';reteTesto(t);$('#at-testo').textContent=t;setTimeout(()=>{if(RIAPRI.giro===giro&&!peer&&CODE===code){const s=LS.get('dny_stud',null);if(s&&s.code===code)entraCorsista(code,s.nome,s.token||null)}},6000);return}
+ ON_OPEN=()=>aHub({t:'join',nome,token:LS.get('dny_stud',{}).token||token});collegaHub()}
 function esitoIngresso(m){const s=LS.get('dny_stud',{});STU.stato=m.stato;
  if(m.stato==='ammesso'){LS.set('dny_stud',{code:m.codice||s.code,nome:m.nome,token:m.token});
   if(CUR==='s-attesa'||CUR==='s-corsista'){annuncia('Il docente ti ha ammesso. Sei nella classe, '+m.nome+'.',true);STORIA.length=0;STORIA.push('s-home');mostra('s-corsista-info')}}
